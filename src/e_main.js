@@ -2,7 +2,7 @@
 /* ---------- pages ---------- */
 const RENDER = {
   l1: (it, m, c) => rMatch(it, m, c, "l1"), l2: rL2, l3: (it, m, c) => rMatch(it, m, c, "l3"), l4: rL4,
-  b: (it, m, c) => rBeschwerde(it, m, c, "quiz"), bw: (it, m, c) => rBeschwerde(it, m, c, "write"), s1: rS1, s2: rS2, f: rForum, h1: rH1, h2: rH2, h3: rH3, h4: rH4, n: rNotiz, sp1: (it, m, c) => rSprechen1(it, m, c), sp2: (it) => rSprechen2(it), sp3: (it) => rSprechen3(it),
+  b: (it, m, c) => rBeschwerde(it, m, c, "quiz"), bw: (it, m, c) => rBeschwerde(it, m, c, "write"), s1: rS1, s2: rS2, f: rForum, h1: rH1, h2: rH2, h3: rH3, h4: rH4, n: rNotiz, sp1: rSprechen1, sp2: rSprechen2, sp3: rSprechen3,
 };
 const NO_MODE = { f: 1, bw: 1, sp1: 1, sp2: 1, sp3: 1 };
 const vidOf = (sec, it) => sec === "bw" || sec === "sp1" ? "w-" + it.id : it.id || "w-F" + it.n;
@@ -290,24 +290,37 @@ function newExam() {
     { sec: "s1", it: pick(DB.S1), part: "Schreiben", t: "Sprachbausteine 1", per: 0.5 },
     { sec: "s2", it: pick(DB.S2), part: "Schreiben", t: "Sprachbausteine 2", per: 0.5 },
     { sec: "f", it: pick(DB.F), part: "Schreiben", t: "Форум 58", write: true },
+    { sec: "sp1", it: pick(DB.SP1), part: "Sprechen", t: "Sprechen 1" },
+    { sec: "sp2", it: pick(DB.SP2), part: "Sprechen", t: "Sprechen 2" },
+    { sec: "sp3", it: pick(DB.SP3), part: "Sprechen", t: "Sprechen 3" },
   ];
   return { steps, i: -1, res: {} };
 }
 function examScore(E) {
   const P = { Lesen: 0, "Hören": 0, Schreiben: 0 };
-  const notes = [];
+  const notes = [], talk = [];
   E.steps.forEach((s, i) => {
-    const r = E.res[i]; if (!r) { if (s.write) notes.push(s.t + ": не оценено"); return; }
+    const r = E.res[i]; if (!r) { if (s.write) notes.push(s.t); return; }
+    if (s.part === "Sprechen") { talk.push(r.pts.speak); return; }
     if (s.part === "Notiz") { if (r.pts) { P["Hören"] += r.pts.h; P.Schreiben += r.pts.s; } else { const f = r.sc / r.mx; P["Hören"] += 3 * f; P.Schreiben += 6 * f; } }
     else if (s.write) P.Schreiben += r.sc;
     else P[s.part] += r.sc * s.per;
   });
+  // Sprechen: criterion I per Teil, criteria II–IV over everything said, in proportion to the parts that were done
+  let lang = null;
+  if (talk.length) {
+    E.steps.forEach((s, i) => { if (s.part === "Sprechen" && !E.res[i]) notes.push(s.t); });
+    const all = pxLanguage(talk.flatMap(d => d.texts), talk.reduce((a, d) => a + d.hints, 0));
+    const share = talk.reduce((a, d) => a + d.max, 0) / 30;
+    lang = { ...all, points: Math.round(all.sum * share * 10) / 10 };
+    P.Sprechen = talk.reduce((a, d) => a + d.pts, 0) + lang.points;
+  }
   Object.keys(P).forEach(k => P[k] = Math.round(P[k] * 10) / 10);
-  return { P, notes };
+  return { P, notes, lang };
 }
-// the written exam runs in three timed blocks (telc DTB B2): Lesen 65 min, Hören 25 min, Sprachbausteine und Schreiben 35 min
-const EXAM_BLOCKS = { A: ["Lesen · Lesen und Schreiben", 65], B: ["Hören · Hören und Schreiben", 25], C: ["Sprachbausteine und Schreiben", 35] };
-const blockOf = (sec) => /^(l|b)/.test(sec) ? "A" : /^(h|n)/.test(sec) ? "B" : "C";
+// the written exam runs in three timed blocks (telc DTB B2): Lesen 65 min, Hören 25 min, Sprachbausteine und Schreiben 35 min; then the oral exam
+const EXAM_BLOCKS = { A: ["Lesen · Lesen und Schreiben", 65], B: ["Hören · Hören und Schreiben", 25], C: ["Sprachbausteine und Schreiben", 35], D: ["Sprechen", 16] };
+const blockOf = (sec) => /^sp/.test(sec) ? "D" : /^(l|b)/.test(sec) ? "A" : /^(h|n)/.test(sec) ? "B" : "C";
 function blockTimer(E, sec) {
   const k = blockOf(sec), [name, min] = EXAM_BLOCKS[k];
   E.t0 = E.t0 || {}; if (!E.t0[k]) E.t0[k] = Date.now();
@@ -341,10 +354,11 @@ function viewExam() {
     return h("div", { class: "wrap narrow" },
       crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен"),
       h("h1", null, "Пробный экзамен"),
-      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяет ИИ; если нет времени, письмо можно пропустить."),
+      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются без ИИ или с ИИ, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
       steps,
       h("div", { class: "card stack" }, h("div", { class: "eyebrow" }, "Время на экзамене"),
         h("p", { style: "margin:0" }, "Lesen + Lesen und Schreiben: 65 минут · Hören + Hören und Schreiben: 25 минут · Sprachbausteine + Schreiben: 35 минут. Всего 125 минут. Таймер блока идёт с первой части блока, паузу между блоками можно делать."),
+        h("p", { class: "small muted", style: "margin:0" }, "После письменной части идёт Sprechen: около 16 минут. Для голосовых ответов откройте страницу в Chrome, Edge или Safari и разрешите микрофон."),
         coverEl(),
         h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { E.i = 0; render(); } }, "Начать экзамен"), h("button", { class: "btn", onclick: () => { EXAM = newExam(); render(); } }, "🎲 Другие варианты"))));
   }
@@ -353,9 +367,11 @@ function viewExam() {
   const done = !!E.res[E.i];
   const last = E.i === E.steps.length - 1;
   const label = (d) => last ? (d ? "Посмотреть результат →" : "Пропустить и посмотреть результат →") : d ? "Следующая часть →" : "Пропустить часть →";
-  const nexts = [0, 1].map(() => h("button", { class: "btn " + (done ? "primary" : ""), onclick: () => { E.i++; render(); } }, label(done)));
+  let leave = null; // a letter or a conversation that was not rated yet is rated when the part is left
+  const nexts = [0, 1].map(() => h("button", { class: "btn " + (done ? "primary" : ""), onclick: () => { if (leave) leave(); E.i++; render(); } }, label(done)));
   const mark = (sc, mx, pts) => { E.res[E.i] = { sc, mx, pts }; nexts.forEach(b => { b.className = "btn primary"; b.textContent = label(true); }); };
-  const ctx = { onDone: mark, onWriteDone: mark, onSkip: () => { E.i++; render(); } };
+  const ctx = { onDone: mark, onWriteDone: mark, onSpeakDone: (d) => mark(d.pts, d.max, { speak: d }), onLeave: (fn) => { leave = fn; }, onSkip: () => { E.i++; render(); } };
+  const talking = s.part === "Sprechen";
   const S = SEC[s.sec];
   const timer = blockTimer(E, s.sec);
   LAST_QZ = null;
@@ -365,31 +381,42 @@ function viewExam() {
   return h("div", { class: "wrap" },
     crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен", `часть ${E.i + 1} из ${E.steps.length}`),
     steps, timer,
-    h("div", { class: "spread" }, h("div", { class: "stack", style: "gap:4px" }, h("div", { class: "eyebrow" }, `${S.grp} · задания ${s.only === "quiz" ? "19–20" : s.only === "write" ? "21" : S.nums}`), h("h1", null, s.t)), nexts[0]),
-    h("p", { class: "lead", style: "margin:0" }, s.only === "quiz" ? "Прочитайте записку и письмо клиента и ответьте на вопросы 19–20. Письмо напишете на следующем шаге." : S.task),
+    h("div", { class: "spread" }, h("div", { class: "stack", style: "gap:4px" }, h("div", { class: "eyebrow" }, talking ? `Sprechen · Teil ${s.sec.slice(2)}` : `${S.grp} · задания ${s.only === "quiz" ? "19–20" : s.only === "write" ? "21" : S.nums}`), h("h1", null, s.t)), nexts[0]),
+    h("p", { class: "lead", style: "margin:0" }, talking ? "Устный экзамен: вместо партнёра и экзаменатора здесь виртуальный собеседник. Отвечайте вслух, как на экзамене." : s.only === "quiz" ? "Прочитайте записку и письмо клиента и ответьте на вопросы 19–20. Письмо напишете на следующем шаге." : S.task),
     paperOn(s.sec === "b" || !s.only ? s.sec : "x") ? sheetEl(s.sec, S, shown, body, qz) : body,
     h("div", { class: "row", style: "justify-content:flex-end" }, nexts[1]));
 }
 function examResult(E, steps) {
-  const { P, notes } = examScore(E);
+  const { P, notes, lang } = examScore(E);
   const cls = (v) => v >= 36 ? "ok" : v >= 24 ? "warn" : "bad";
   const parts = Object.entries(P);
   const strong = parts.filter(([, v]) => v >= 36).length, mid = parts.filter(([, v]) => v >= 24 && v < 36).length;
   const sum = Math.round(parts.reduce((a, [, v]) => a + v, 0) * 10) / 10;
-  const pass = strong === 3 || (strong === 2 && mid === 1);
-  const rows = E.steps.map((s, i) => { const r = E.res[i]; const pts = !r ? null : s.write ? r.sc : s.part === "Notiz" ? (r.pts ? Math.round((r.pts.h + r.pts.s) * 10) / 10 : Math.round(9 * r.sc / r.mx * 10) / 10) : r.sc * s.per;
-    const mx = s.write ? (s.sec === "f" ? 29 : 19) : s.part === "Notiz" ? 9 : (r ? r.mx : 0) * s.per;
+  // at most one subtest may be between 24 and 36; with Sprechen the whole exam needs 144 of 240
+  const full = parts.length === 4;
+  const pass = strong >= parts.length - 1 && strong + mid === parts.length && (!full || sum >= 144);
+  const SP_MAX = { sp1: 12, sp2: 8, sp3: 10 };
+  const rows = E.steps.map((s, i) => { const r = E.res[i], talking = s.part === "Sprechen"; const pts = !r ? null : s.write || talking ? r.sc : s.part === "Notiz" ? (r.pts ? Math.round((r.pts.h + r.pts.s) * 10) / 10 : Math.round(9 * r.sc / r.mx * 10) / 10) : r.sc * s.per;
+    const mx = talking ? SP_MAX[s.sec] : s.write ? (s.sec === "f" ? 29 : 19) : s.part === "Notiz" ? 9 : (r ? r.mx : 0) * s.per;
     return h("tr", null, h("td", null, s.t), h("td", null, SEC[s.sec].label(s.it)), h("td", { class: "mono" }, pts == null ? "—" : `${pts}${mx ? " / " + mx : ""}`)); });
+  if (lang) rows.push(h("tr", null, h("td", null, "Sprechen II–IV"), h("td", null, "Беглость, грамматика, словарный запас"), h("td", { class: "mono" }, `${lang.points} / 30`)));
+  // the detailed corrections of the letters and conversations stay available after the exam
+  const reviews = E.steps.map((s, i) => { const p = E.res[i] && E.res[i].pts; const d = p && p.letter ? ltReport(p.letter) : p && p.speak ? pxReport(p.speak) : null;
+    return d ? h("details", { class: "card px-review" }, h("summary", null, h("span", null, "Разбор ошибок"), " · ", h("span", null, s.t)), d) : null; });
   return h("div", { class: "wrap narrow" },
     crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен", "Результат"),
     steps,
     h("h1", null, "Результат пробного экзамена"),
     h("div", { class: "card stack" },
       h("div", { class: "stats" }, parts.map(([k, v]) => h("div", { class: "stat" }, h("div", { class: "v" }, `${v}`, h("span", { class: "small muted" }, " / 60")), h("div", { class: "l" }, h("span", { class: "chip " + cls(v) }, k))))),
-      h("div", { class: "note " + (pass ? "info" : "") }, pass ? `Письменная часть сдана: ${sum} из 180. Так держать!` : `Пока ${sum} из 180. Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.`),
-      notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.join(" · ") + ". Неоценённые письма считаются как 0.") : null,
-      h("p", { class: "small muted", style: "margin:0" }, "Sprechen (ещё 60 баллов) здесь не считается: тренируйте его в разделе Sprechen с ИИ.")),
+      h("div", { class: "note " + (pass ? "info" : "") },
+        h("b", null, pass ? (full ? "Экзамен сдан. Так держать!" : "Письменная часть сдана. Так держать!") : "Пока не сдано."),
+        " ", h("span", { class: "mono" }, `${sum} / ${parts.length * 60}`), " ",
+        pass ? null : h("span", null, full ? "Нужно от 144 баллов из 240 и от 36 в каждой части (одна может быть 24–36). Посмотрите разбор и повторите слабые части." : "Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.")),
+      notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.map(x => [h("span", null, x), ": ", h("span", null, "не оценено"), ". "]), h("span", null, "Неоценённые части считаются как 0.")) : null,
+      h("p", { class: "small muted", style: "margin:0" }, full ? "Проверка без ИИ и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
     h("div", { class: "card tw" }, h("table", { class: "score" }, h("tr", null, h("th", null, "Часть"), h("th", null, "Вариант"), h("th", null, "Баллы")), rows)),
+    reviews,
     h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { EXAM = newExam(); render(); } }, "Новый пробный экзамен"), h("a", { class: "btn", href: "#review" }, "Мои ошибки")));
 }
 

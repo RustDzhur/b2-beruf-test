@@ -717,3 +717,151 @@ x283|Service-Satz · Willingness to answer questions|Service-Satz
 x284|You can contact us at any time with any questions.|Für Rückfragen stehen wir Ihnen jederzeit gerne zur Verfügung.
 x285|Grußformel · Polite closing of the letter|Grußformel
 x286|Kind regards,\n[Your first and last name]|Mit freundlichen Grüßen\n[Ihr Vorname und Nachname]
+x287|A comma is needed before this conjunction.|Vor dieser Konjunktion steht ein Komma.
+x288|No comma after the closing formula.|Nach der Grußformel steht kein Komma.
+x289|A comma is needed after the salutation.|Nach der Anrede steht ein Komma.
+x290|After a salutation with a comma, the letter continues with a lower-case letter.|Nach der Anrede mit Komma geht es klein weiter.
+x291|No space before a punctuation mark.|Vor dem Satzzeichen steht kein Leerzeichen.
+x292|A space is needed after the punctuation mark.|Nach dem Satzzeichen steht ein Leerzeichen.
+x293|Extra space.|Doppeltes Leerzeichen.
+x294|The full stop at the end of the sentence is missing.|Am Satzende fehlt der Punkt.
+x295|A new sentence starts with a capital letter.|Ein neuer Satz beginnt groß.
+x296|German nouns are written with a capital letter.|Nomen schreibt man groß.
+x297|The polite forms Sie, Ihnen, Ihr are capitalised.|Die Höflichkeitsformen Sie, Ihnen, Ihr schreibt man groß.
+x298|Spelling mistake.|Rechtschreibfehler.
+x299|Possibly a typo: this word is not in the trainer's dictionary.|Vielleicht ein Tippfehler: Das Wort steht nicht im Wörterbuch des Trainers.
+x300|Write with the umlaut or ß: ä, ö, ü, ß.|Schreiben Sie mit Umlaut oder ß: ä, ö, ü, ß.
+x301|The word is written twice in a row.|Das Wort steht doppelt.
+x302|mit, von, zu, bei, nach, aus, seit take the dative.|Nach mit, von, zu, bei, nach, aus, seit steht der Dativ.
+x303|für, ohne, gegen, durch, um take the accusative.|Nach für, ohne, gegen, durch, um steht der Akkusativ.
+x304|The article does not match the gender of the noun.|Der Artikel passt nicht zum Genus des Nomens.
+x305|The verb must be in second position: after this word comes the verb, then the subject.|Das Verb steht an zweiter Stelle: nach diesem Wort kommt zuerst das Verb, dann das Subjekt.
+x306|After a comparative use als, not wie.|Nach dem Komparativ steht als, nicht wie.
+x307|The conjunction dass (double s) is needed here.|Hier steht die Konjunktion dass (mit ss).
+x308|In a formal letter use the genitive after wegen.|Im offiziellen Brief steht nach wegen der Genitiv.
+x309|Too colloquial for a formal letter to a customer.|Zu umgangssprachlich für einen Brief an Kunden.
+x310|A letter to a customer uses only Sie, never du.|Kunden schreibt man nur mit Sie, nicht mit du.
+x311|Three sentences in a row start with «Ich». Vary the start: Außerdem, Deshalb, Leider.|Drei Sätze nacheinander beginnen mit «Ich». Beginnen Sie anders: Außerdem, Deshalb, Leider.
+x312|Grammar|Grammatik
+x313|Spelling|Rechtschreibung
+x314|Punctuation|Zeichensetzung
+x315|Style|Stil
+x316|Typo?|Tippfehler?
+x317|Salutation with the surname|Anrede mit Nachnamen
+x318|Thanks and reference to the customer's e-mail|Dank und Bezug auf die E-Mail des Kunden
+x319|Apology or regret|Entschuldigung oder Bedauern
+x320|Explanation of the cause|Erklärung der Ursache
+x321|Solution to the problem|Lösung des Problems
+x322|Polite closing sentence|Höflicher Schlusssatz
+x323|Closing formula|Grußformel
+x324|Name after the closing|Name nach der Grußformel
+x325|Salutation|Anrede
+x326|Introduction: what it is about|Einleitung: Worum geht es?
+x327|The task topic is covered|Das Thema der Aufgabe wird behandelt
+x328|Argument in favour|Argument dafür
+x329|Argument against|Argument dagegen
+x330|Your own opinion|Eigene Meinung
+x331|Reason for your opinion|Begründung der Meinung
+x332|Suggestion or conclusion at the end|Vorschlag oder Fazit am Ende
+x333|Closing and name|Gruß und Name
+x334|This does not look like a coherent German text.|Das sieht nicht wie ein zusammenhängender deutscher Text aus.
+x335|Do not copy the customer's e-mail: answer in your own words.|Schreiben Sie die Kundenmail nicht ab: Antworten Sie mit eigenen Worten.
+x336|Add text to reach the required length.|Ergänzen Sie den Text bis zur nötigen Länge.
+x337|Shorten the text: in the exam a long letter costs time and adds mistakes.|Kürzen Sie den Text: In der Prüfung kostet ein langer Brief Zeit und bringt Fehler.
+x338|Carry out all of the manager's instructions.|Erfüllen Sie alle Aufträge der Chefin oder des Chefs.
+x339|The manager did not mention a discount: do not offer one.|Von einem Rabatt war keine Rede: Bieten Sie keinen an.
+x340|Add the missing parts of the letter.|Ergänzen Sie die fehlenden Teile des Briefs.
+x341|Correct the underlined mistakes.|Korrigieren Sie die unterstrichenen Fehler.
+x342|Choose one form of address, ihr or Sie, and do not mix them.|Wählen Sie eine Anrede, ihr oder Sie, und mischen Sie nicht.
+x343|Check the style in the marked places.|Prüfen Sie den Stil an den markierten Stellen.
+x344|Divide the text into paragraphs.|Gliedern Sie den Text in Absätze.
+x345|Link the sentences: weil, dass, deshalb, außerdem, trotzdem.|Verbinden Sie die Sätze: weil, dass, deshalb, außerdem, trotzdem.
+x346|Replace repetitions with synonyms.|Ersetzen Sie Wiederholungen durch Synonyme.
+x347|I · Task fulfilment|I · Aufgabenerfüllung
+x348|II · Coherence and layout|II · Zusammenhang und Gestaltung
+x349|III · Grammar and spelling|III · Grammatik und Rechtschreibung
+x350|IV · Vocabulary and sentences|IV · Wortschatz und Satzbau
+x351|Letter check without AI|Briefprüfung ohne KI
+x352|A check by rules and a dictionary. It does not judge meaning or find every mistake: an examiner may give different points.|Prüfung nach Regeln und Wörterbuch. Sinn und alle Fehler kann sie nicht bewerten: Prüfende können anders punkten.
+x353|characters with spaces|Zeichen mit Leerzeichen
+x354|characters without spaces|Zeichen ohne Leerzeichen
+x355|sentences|Sätze
+x356|paragraphs|Absätze
+x357|Target length in words:|Zielumfang in Wörtern:
+x358|What to improve|Was noch fehlt
+x359|Your text with marks|Ihr Text mit Markierungen
+x360|No mistakes found by the rules|Nach den Regeln keine Fehler gefunden
+x361|Manager's instructions (by keywords)|Aufträge der Chefin / des Chefs (nach Stichwörtern)
+x362|The point is only partly mentioned.|Der Punkt wird nur teilweise genannt.
+x363|This point was not found in the letter.|Dieser Punkt fehlt im Brief.
+x364|For example:|Zum Beispiel:
+x365|B2-level language|Sprache auf Niveau B2
+x366|Connectors|Konnektoren
+x367|Subordinate clauses|Nebensätze
+x368|Average words per sentence|Wörter pro Satz im Schnitt
+x369|Presentation|Präsentation
+x370|All points of the presentation are covered|Alle Punkte der Präsentation behandelt
+x371|About two minutes of speaking|Umfang etwa zwei Minuten Sprechzeit
+x372|Introduction with an outline|Einleitung mit Gliederung vorhanden
+x373|Conclusion and thanks|Schluss und Dank vorhanden
+x374|Detailed answers to the questions|Ausführliche Antworten auf die Fragen
+x375|Answers with reasons|Antworten mit Begründung
+x376|Aspect from your partner's talk|Aspekt aus dem Vortrag der Partnerin
+x377|The aspect is summarised in your own words|Aspekt in eigenen Worten wiedergegeben
+x378|A question on the topic was asked|Frage zum Thema gestellt
+x379|Talk with a colleague|Gespräch unter Kollegen
+x380|Detailed answers to your partner's questions|Ausführliche Antworten auf die Fragen des Gegenübers
+x381|You asked questions back|Gegenfragen gestellt
+x382|You reacted to what your partner said|Auf das Gegenüber reagiert
+x383|The conversation was ended politely|Gespräch höflich beendet
+x384|Finding a solution|Lösung finden
+x385|All points were discussed|Alle Punkte besprochen
+x386|You made your own suggestions|Eigene Vorschläge gemacht
+x387|You reacted to your partner's ideas and objections|Auf Ideen und Einwände reagiert
+x388|Suggestions are justified|Vorschläge begründet
+x389|An agreement was reached|Einigung erreicht
+x390|II · Fluency and interaction|II · Flüssigkeit und Interaktion
+x391|III · Grammar|III · Grammatik
+x392|Enough knowledge: a confident performance|Die Kenntnisse reichen: sichere Leistung
+x393|Enough knowledge to pass this part|Die Kenntnisse reichen, um diesen Teil zu bestehen
+x394|Borderline for now: practise more|Noch knapp: Üben Sie weiter
+x395|Not yet enough to pass|Noch nicht genug zum Bestehen
+x396|Conversation rating without AI|Gesprächsbewertung ohne KI
+x397|A rule-based rating: it does not check pronunciation or meaning. An examiner may give different points.|Bewertung nach Regeln: Aussprache und Sinn prüft sie nicht. Prüfende können anders punkten.
+x398|words in German|deutsche Wörter
+x399|different connectors|verschiedene Konnektoren
+x400|subordinate clauses|Nebensätze
+x401|hints|Hilfen
+x402|What worked and what to improve|Was gelungen ist und was fehlt
+x403|Mistakes in your contributions|Fehler in Ihren Beiträgen
+x404|Examiner (virtual)|Prüferin (virtuell)
+x405|Partner (virtual)|Gesprächspartner (virtuell)
+x406|You have not said anything yet, so there is nothing to rate.|Sie haben noch nichts gesagt, daher gibt es nichts zu bewerten.
+x407|Start again|Neu beginnen
+x408|I have finished my presentation|Ich bin mit der Präsentation fertig
+x409|Hint|Hilfe
+x410|🔊 Repeat|🔊 Wiederholen
+x411|Finish and rate|Beenden und bewerten
+x412|Virtual conversation partner (no AI)|Virtueller Gesprächspartner (ohne KI)
+x413|Answer by voice or text, in German. The partner follows the task points, asks again and objects according to a prepared script, and rates the conversation at the end.|Antworten Sie gesprochen oder schriftlich auf Deutsch. Der Partner geht die Punkte der Aufgabe durch, fragt nach und widerspricht nach einem festen Drehbuch und bewertet am Ende das Gespräch.
+x414|characters|Zeichen
+x415|Write at least 15 words for a useful check.|Schreiben Sie mindestens 15 Wörter, damit die Prüfung sinnvoll ist.
+x416|Check the letter without AI|Brief ohne KI prüfen
+x417|The check without AI works for everyone: structure, instructions, spelling, grammar and punctuation. The AI additionally judges meaning and rewrites the text.|Die Prüfung ohne KI steht allen offen: Aufbau, Aufträge, Rechtschreibung, Grammatik und Zeichensetzung. Die KI bewertet zusätzlich den Inhalt und schreibt den Text neu.
+x418|The AI check is not available in this view. Use the check without AI and compare your text with the sample.|Die KI-Prüfung ist in dieser Ansicht nicht verfügbar. Nutzen Sie die Prüfung ohne KI und vergleichen Sie mit dem Muster.
+x419|A random variant of every part, as in the real exam: answers are checked at the end of a part, each audio plays once, the transcript is hidden. Letters are checked with or without AI, and in Sprechen a virtual partner talks with you. Any part can be skipped.|Zu jedem Teil eine zufällige Version wie in der echten Prüfung: Antworten werden am Ende eines Teils geprüft, jedes Audio läuft einmal, das Transkript ist verborgen. Briefe werden ohne oder mit KI geprüft, im Sprechen spricht ein virtueller Partner mit Ihnen. Jeder Teil kann übersprungen werden.
+x420|Sprechen follows the written part: about 16 minutes. For spoken answers open the page in Chrome, Edge or Safari and allow the microphone.|Nach dem schriftlichen Teil folgt Sprechen: etwa 16 Minuten. Für gesprochene Antworten öffnen Sie die Seite in Chrome, Edge oder Safari und erlauben das Mikrofon.
+x421|Oral exam: a virtual partner stands in for your exam partner and the examiner. Answer aloud, as in the exam.|Mündliche Prüfung: Ein virtueller Partner ersetzt Prüfungspartner und Prüferin. Antworten Sie laut wie in der Prüfung.
+x422|Fluency, grammar, vocabulary|Flüssigkeit, Grammatik, Wortschatz
+x423|Mistake review|Fehleranalyse
+x424|Exam passed. Keep it up!|Prüfung bestanden. Weiter so!
+x425|Written part passed. Keep it up!|Schriftlicher Teil bestanden. Weiter so!
+x426|Not passed yet.|Noch nicht bestanden.
+x427|You need at least 144 of 240 points and 36 in each part (one may be 24–36). Look at the review and repeat the weak parts.|Nötig sind 144 von 240 Punkten und 36 in jedem Teil (einer darf bei 24–36 liegen). Sehen Sie die Analyse an und wiederholen Sie schwache Teile.
+x428|You need at least 36 points in each part (one may be 24–36). Look at «Mistakes» and repeat the weak parts.|Nötig sind 36 Punkte in jedem Teil (einer darf bei 24–36 liegen). Sehen Sie unter «Fehler» nach und wiederholen Sie schwache Teile.
+x429|not rated|nicht bewertet
+x430|Unrated parts count as 0.|Nicht bewertete Teile zählen als 0.
+x431|The check without AI and the virtual partner count points by rules: this is a guide, not an examiner's grade.|Die Prüfung ohne KI und der virtuelle Partner vergeben Punkte nach Regeln: Das ist eine Orientierung, keine Prüferbewertung.
+x432|Sprechen (another 60 points) was not taken, so the result counts the written part only.|Sprechen (weitere 60 Punkte) wurde nicht absolviert, daher zählt nur der schriftliche Teil.
+x433|Read the boss's note and the customer's e-mail and write the reply to the customer yourself. The check without AI shows mistakes and structure; the AI additionally judges meaning and B2 level.|Lesen Sie die Notiz und die Kundenmail und schreiben Sie die Antwort an den Kunden selbst. Die Prüfung ohne KI zeigt Fehler und Aufbau, die KI bewertet zusätzlich Inhalt und B2-Niveau.
+x434|Write a post on the internal forum: what happened, advantages, disadvantages, your opinion. You can check the text with or without AI.|Schreiben Sie einen Beitrag im Intranet-Forum: Anlass, Vorteile, Nachteile, Ihre Meinung. Den Text können Sie ohne oder mit KI prüfen.

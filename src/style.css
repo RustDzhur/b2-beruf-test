@@ -220,6 +220,25 @@ input.in, textarea.in { width: 100%; }
 .errlist { display: flex; flex-direction: column; gap: 8px; }
 .err { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 3px; }
 .err s { color: var(--bad); } .err ins { color: var(--ok); text-decoration: none; font-weight: 600; }
+/* letter check without AI (d7_check.js): one colour and underline per kind of mistake */
+.letterview mark.lt-gram, .letterview mark.lt-orth, .letterview mark.lt-punct, .letterview mark.lt-style, .letterview mark.lt-typo { color: inherit; border: 0; border-radius: 3px; padding: 0 1px; text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.letterview mark.lt-gram { background: var(--bad-soft); text-decoration-color: var(--bad); }
+.letterview mark.lt-orth { background: var(--bad-soft); text-decoration-color: var(--bad); text-decoration-style: wavy; text-decoration-thickness: 1px; }
+.letterview mark.lt-punct { background: var(--warn-soft); text-decoration-color: var(--warn); }
+.letterview mark.lt-style { background: var(--accent-soft); text-decoration-color: var(--accent); }
+.letterview mark.lt-typo { background: var(--soft); text-decoration-color: var(--muted); text-decoration-style: dotted; }
+.letterview mark.on { background: var(--marker); }
+.lt-view sup { font-family: var(--f-ui); font-size: 10px; font-weight: 700; margin-left: 1px; user-select: none; }
+.chip.lt-gram, .chip.lt-orth { background: var(--bad-soft); color: var(--bad); }
+.chip.lt-punct { background: var(--warn-soft); color: var(--warn); }
+.chip.lt-style { background: var(--accent-soft); color: var(--accent); }
+.chip.lt-typo { border: 1px dashed var(--muted); }
+.lt-legend { gap: 6px; flex-wrap: wrap; }
+.lt-todo { margin: 0; padding-left: 20px; }
+.px-hint { white-space: pre-line; }
+.px-review > summary { cursor: pointer; font-weight: 600; }
+.px-review[open] > summary { margin-bottom: 10px; }
+.px-review > .card { border: 0; box-shadow: none; padding: 0; }
 .thinking { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
 .dots { display: inline-flex; gap: 4px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: d 1.2s infinite; }
 .dots i:nth-child(2) { animation-delay: .2s } .dots i:nth-child(3) { animation-delay: .4s }
@@ -239,7 +258,7 @@ input.in, textarea.in { width: 100%; }
 .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-family: var(--f-read); font-size: 15.5px; line-height: 1.5; white-space: pre-wrap; }
 .msg.me { align-self: flex-end; background: var(--accent-soft); }
 .msg.cl { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); }
-.msg .who { font-family: var(--f-ui); font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 2px; }
+.msg .who { font-family: var(--f-ui); font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 2px; padding: 0; border: 0; border-radius: 0; max-width: none; } /* not the profile pill (.who) of the header */
 
 /* lists */
 .list { display: flex; flex-direction: column; }

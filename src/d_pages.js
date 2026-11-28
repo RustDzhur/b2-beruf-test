@@ -50,11 +50,31 @@ function writeTask(t) {
     fb.replaceChildren(spReport(spCheck(text, { points: t.points, rede: REDEMITTEL[t.kind], model: t.modelText, target: t.target, seconds: dict.seconds(), conn: t.conn })));
     fb.scrollIntoView({ behavior: "smooth", block: "start" });
   } }, "Проверить бесплатно") : null;
+  // letters: a rule check in the browser, without AI; in the mock exam its estimate counts as the points
+  const letter = !t.speak && (t.kind === "beschwerde" || t.kind === "forum");
+  const lt = h("div", { class: "stack" });
+  const chars = h("span", { class: "small mono muted" });
+  const charN = h("span");
+  chars.append(charN, " ", h("span", null, "знаков"));
+  const updChars = () => { charN.textContent = String(ta.value.length); };
+  ta.addEventListener("input", updChars); updChars();
+  let aiScored = false;
+  const runLetter = () => ltCheck(ta.value.trim(), { kind: t.kind, id: t.id.slice(2), target: t.target, topic: t.topic, known: t.context, rede: REDEMITTEL[t.kind].flatMap(g => g.items) });
+  const grade = (d) => { if (!aiScored && t.onDone) t.onDone(d.total, d.max, { letter: d }); };
+  const ltBtn = letter ? h("button", { class: "btn primary", onclick: () => {
+    if (words(ta.value) < 15) { lt.replaceChildren(h("div", { class: "note" }, "Напишите хотя бы 15 слов, тогда проверка будет полезной.")); return; }
+    const d = runLetter();
+    lt.replaceChildren(ltReport(d)); grade(d);
+    lt.scrollIntoView({ behavior: "smooth", block: "start" });
+  } }, "Проверить письмо без ИИ") : null;
+  // leaving the exam step checks the letter by itself, but only one written now: an untouched older draft earns nothing
+  const draftBefore = ta.value;
+  if (letter && t.onLeave) t.onLeave(() => { if (ta.value !== draftBefore && words(ta.value) >= 15) grade(runLetter()); });
   const prev = store.get("feedback", {})[t.id];
   if (prev && prev.data) fb.append(renderFeedback(prev.data, prev.text, t.kind));
   let ctl = null;
   const stopBtn = h("button", { class: "btn", hidden: true, onclick: () => ctl && ctl.abort() }, "Остановить");
-  const checkBtn = aiButton(t.speak ? "Проверить с ИИ" : "Проверить письмо", async () => {
+  const checkBtn = aiButton("Проверить с ИИ", async () => {
     if (dict) dict.stop();
     const text = ta.value.trim();
     if (t.speak && words(text) < 25) { fb.replaceChildren(h("div", { class: "note" }, "Скажите хотя бы 25 слов, тогда проверка ИИ будет полезной.")); return; }
@@ -68,6 +88,7 @@ function writeTask(t) {
       const mx = WMAX[t.kind], pts = Math.min(+d.inhalt.punkte || 0, mx.inhalt) + Math.min(+d.sprache.punkte || 0, mx.sprache);
       saveRes(t.id, pts, mx.inhalt + mx.sprache);
       fb.replaceChildren(renderFeedback(d, text, t.kind));
+      aiScored = true;
       t.onDone && t.onDone(pts, mx.inhalt + mx.sprache);
     } catch (e) { fb.replaceChildren(h("div", { class: "note" }, errText(e))); }
     checkBtn.disabled = false; stopBtn.hidden = true;
@@ -85,11 +106,12 @@ function writeTask(t) {
   return h("div", { class: "stack" },
     h("div", { class: "card stack" }, h("div", { class: "spread" }, h("h2", null, t.title), h("div", { class: "row" }, tb, tl)), t.taskEl),
     h("div", { class: "two" },
-      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, counter, h("div", { class: "row" }, freeBtn, checkBtn, stopBtn, modelBtn, genBtn, skip)),
+      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, h("div", { class: "row" }, counter, chars), h("div", { class: "row" }, freeBtn, ltBtn, checkBtn, stopBtn, modelBtn, genBtn, skip)),
+        letter ? h("p", { class: "small muted", style: "margin:0" }, "Проверка без ИИ работает у всех: структура, поручения, орфография, грамматика и пунктуация. ИИ дополнительно оценивает смысл и переписывает текст.") : null,
         t.speak ? h("p", { class: "small muted", style: "margin:0" }, "Бесплатная проверка работает у всех и без ИИ. Проверка ИИ (грамматика, уровень B2, исправленный вариант) входит в тариф «Тренажёр + ИИ», 10 € в месяц.") : null,
-        noAiNote(t.speak ? "Проверка ответа через ИИ недоступна в этом просмотре. Используйте бесплатную проверку и сравните ответ с образцом." : "Проверка письма через ИИ недоступна в этом просмотре. Сравните текст с образцом и пройдитесь по Redemittel."), models, genBox),
+        noAiNote(t.speak ? "Проверка ответа через ИИ недоступна в этом просмотре. Используйте бесплатную проверку и сравните ответ с образцом." : "Проверка письма через ИИ недоступна в этом просмотре. Используйте проверку без ИИ и сравните текст с образцом."), models, genBox),
       h("div", { class: "card sticky" }, rm)),
-    fb);
+    lt, fb);
 }
 function feedbackPrompt(t, text) {
   const mx = WMAX[t.kind];
@@ -165,6 +187,7 @@ function rForum(it, mode, ctx) {
     taskEl: h("div", { class: "stack" }, h("p", { class: "doc", style: "margin:0;padding:14px 16px" }, it.desc || it.title),
       h("p", { class: "small muted", style: "margin:0" }, "Напишите сообщение коллегам на форуме: что планируется, плюсы, минусы, ваше мнение с обоснованием. Выберите один стиль: ihr/euch или Sie, и не смешивайте их.")),
     context: `Thema: ${it.title}\nSituation: ${it.desc || it.title}`,
+    topic: it.title + " " + (it.desc || ""), onLeave: ctx.onLeave,
     gen: `Schreibe einen Musterbeitrag (ca. 150 Wörter, Niveau B2) für ein firmeninternes Forum zum Thema "${it.title}": ${it.desc || ""}\nAufbau: Anrede (Liebe Kolleginnen und Kollegen,), Einleitung, Vorteile, Nachteile, eigene Meinung mit Begründung, Schluss, Gruß. Einheitlich ihr/euch. Nur der Text, ohne Überschrift, ohne Markdown. ${glossaryDe("5 nützliche Wendungen")}`,
     models: [DB.F_MODEL], modelNote: null,
     onDone: ctx.onWriteDone, onSkip: ctx.onSkip });
@@ -332,7 +355,13 @@ const SP_HEAD = {
 const spHead = (k) => h("div", { class: "sp-head" }, h("span", { class: "sp-ico" }, icon("talk")),
   h("div", null, h("div", { class: "sp-k" }, T("Устный экзамен · Sprechen · в паре, около 16 минут · без подготовки")),
     SP_HEAD[k].map(([t, d, m]) => h("div", { class: "sp-p" }, h("b", null, t), " " + T(d), m ? h("span", null, ` (${T(m)})`) : null))));
-function rSprechen3(it) {
+// in the mock exam only the task sheet and the virtual partner are shown: no samples, no AI
+const spExam = (part, it, ctx, ...task) => h("div", { class: "stack" }, spHead(part), h("div", { class: "card stack" }, task),
+  partnerTalk({ part, it, exam: true, onDone: ctx.onSpeakDone, onLeave: ctx.onLeave }));
+const spList = (points) => h("ul", { style: "margin:0;padding-left:20px" }, points.map(p => h("li", null, p)));
+
+function rSprechen3(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp3", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.text), h("div", { class: "eyebrow" }, T("Эти пункты помогут вам")), spList(it.points));
   const m = modelBlock(it.model, "Образец диалога", "A — это вы, B — ваш партнёр. Это один из возможных вариантов: берите структуру и фразы, но говорите своими словами.");
   // first the learner speaks their own part (free check or AI check), then can train the dialogue with the AI partner
   const speak = writeTask({
@@ -349,10 +378,11 @@ function rSprechen3(it) {
     start: "Beginne du das Gespräch: Begrüße mich kurz, beschreibe das Problem in 2 Sätzen und frage mich, was wir tun sollen.",
     rateIntro: `Bewerte meine Beiträge in einem Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 3 (gemeinsam Lösungen finden, 10 Punkte). Situation: ${it.text}. Stichpunkte: ${it.points.join("; ")}. Kriterien: alle Stichpunkte behandelt, eigene Vorschläge, auf die Partnerin eingehen, Einigung erzielen, Sprache.`,
   });
-  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, chat);
+  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, partnerTalk({ part: "sp3", it }), chat);
 }
 
-function rSprechen2(it) {
+function rSprechen2(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp2", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.situation), spList(it.points));
   const m = modelBlock(it.model, "Образец разговора", "A — это вы, B — собеседник. Берите фразы и структуру, а ответы делайте про себя.");
   const speak = writeTask({
     id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [80, 180], conn: 3,
@@ -368,10 +398,11 @@ function rSprechen2(it) {
     start: "Beginne du das Gespräch mit einem natürlichen Einstieg zum Thema.",
     rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: auf den Partner eingehen, Gespräch am Laufen halten, Fragen stellen, eigene Erfahrungen erzählen, Wortschatz und Grammatik.`,
   });
-  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, chat);
+  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }), chat);
 }
 
 function rSprechen1(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp1", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.title), spList(it.points));
   const m = modelBlock(it.model, "Образец презентации", "Пример структуры: приветствие и план, основная часть с примерами, мнение, заключение. Ваш текст должен быть про вас.");
   const write = writeTask({
     id: "w-" + it.id, kind: "praesentation", speak: true, title: "Teil 1 · " + it.title, minutes: 2, target: [150, 260], conn: 5,
@@ -389,5 +420,5 @@ function rSprechen1(it, mode, ctx) {
     rateIntro: `Bewerte meine Antworten auf die Fragen nach einer Präsentation (telc DTB B2 Beruf, Sprechen Teil 1, Thema: ${it.title}). Kriterien: Frage beantwortet, Begründung und Beispiele, flüssig und verständlich, Wortschatz und Grammatik.`,
   });
   const audio = h("div", { class: "stack" }, h("div", { class: "row" }, m.btn), m.box);
-  return h("div", { class: "stack" }, spHead("sp1"), write, audio, qa);
+  return h("div", { class: "stack" }, spHead("sp1"), write, audio, partnerTalk({ part: "sp1", it }), qa);
 }

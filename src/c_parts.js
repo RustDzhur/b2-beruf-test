@@ -18,9 +18,9 @@ const SECS = [
   { id: "b", grp: "Lesen", t: "Beschwerde: вопросы 19–20", ru: "Записка шефа и письмо клиента", nums: "19–20", per: 3, list: () => DB.B.filter(b => b.qs.length), label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 10,
     task: "Прочитайте записку шефа и письмо клиента и ответьте на вопросы 19 и 20." },
   { id: "bw", grp: "Schreiben", t: "Письмо клиенту (Beschwerde)", ru: "Пишете сами, ИИ проверяет", nums: "21", list: () => DB.B, label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 25, write: true,
-    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. ИИ проверит грамматику, построение предложений и уровень B2." },
+    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. Проверка без ИИ покажет ошибки и структуру, а ИИ дополнительно оценит смысл и уровень B2." },
   { id: "f", grp: "Schreiben", t: "Forumsbeitrag", ru: "Мнение на форуме: пишете сами", nums: "58", list: () => DB.F, label: (it) => `${it.n}. ${it.title}`, min: 30, write: true,
-    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. ИИ проверит текст." },
+    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. Текст можно проверить без ИИ или с ИИ." },
   { id: "s1", grp: "Schreiben", t: "Sprachbausteine 1", ru: "Пропуски: слова a–j", nums: "46–51", per: 0.5, list: () => DB.S1, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject}` : ""), min: 10,
     task: "Какое слово (a–j) подходит в пропуск? Каждое слово используется один раз, некоторые лишние." },
   { id: "s2", grp: "Schreiben", t: "Sprachbausteine 2", ru: "Пропуски: a, b или c", nums: "52–57", per: 0.5, list: () => DB.S2, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject.slice(0, 32)}` : ""), min: 10,
@@ -89,7 +89,7 @@ function rBeschwerde(it, mode, ctx, onlyPart) {
       taskEl: h("div", { class: "stack" }, h("p", { style: "margin:0" }, "Вы — сотрудник(ца), которому адресована записка. Напишите ответ клиенту и выполните ", h("b", null, "все поручения руководителя"), ". Ничего лишнего: если шеф не просил скидку, не предлагайте её."),
         h("p", { class: "small muted", style: "margin:0" }, "Структура: обращение → благодарность и извинение → причина → решение по каждому пункту шефа → заключение → Mit freundlichen Grüßen + имя.")),
       context: "Notiz der Chefin / des Chefs:\n" + it.chef.join("\n") + "\n\nE-Mail des Kunden:\n" + it.mail.join("\n"),
-      models: it.models.map(m => m.join("\n")), modelNote: null, onDone: ctx.onWriteDone,  onSkip: ctx.onSkip,
+      models: it.models.map(m => m.join("\n")), modelNote: null, onDone: ctx.onWriteDone, onSkip: ctx.onSkip, onLeave: ctx.onLeave,
     }));
   }
   return h("div", { class: "stack" }, parts);

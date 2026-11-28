@@ -717,3 +717,151 @@ x283|Service-Satz · Disponibilità per eventuali domande
 x284|Per qualsiasi domanda può contattarci in qualsiasi momento.
 x285|Grußformel · Chiusura cortese della lettera
 x286|Distinti saluti,\n[Nome e cognome]
+x287|Prima di questa congiunzione serve una virgola.
+x288|Dopo la formula di saluto non va la virgola.
+x289|Dopo l'intestazione serve una virgola.
+x290|Dopo l'intestazione con la virgola si continua con la minuscola.
+x291|Niente spazio prima del segno di punteggiatura.
+x292|Dopo il segno di punteggiatura serve uno spazio.
+x293|Spazio in più.
+x294|Manca il punto alla fine della frase.
+x295|La nuova frase inizia con la maiuscola.
+x296|In tedesco i sostantivi si scrivono con la maiuscola.
+x297|Le forme di cortesia Sie, Ihnen, Ihr si scrivono con la maiuscola.
+x298|Errore di ortografia.
+x299|Forse un refuso: la parola non è nel dizionario del trainer.
+x300|Scrivete con l'Umlaut o la ß: ä, ö, ü, ß.
+x301|La parola è scritta due volte di seguito.
+x302|Dopo mit, von, zu, bei, nach, aus, seit serve il dativo.
+x303|Dopo für, ohne, gegen, durch, um serve l'accusativo.
+x304|L'articolo non concorda con il genere del sostantivo.
+x305|Il verbo va in seconda posizione: dopo questa parola viene prima il verbo, poi il soggetto.
+x306|Dopo il comparativo si usa als, non wie.
+x307|Qui serve la congiunzione dass (con due s).
+x308|In una lettera formale dopo wegen usate il genitivo.
+x309|Troppo colloquiale per una lettera formale a un cliente.
+x310|A un cliente ci si rivolge solo con Sie, non con du.
+x311|Tre frasi di seguito iniziano con «Ich». Variate: Außerdem, Deshalb, Leider.
+x312|Grammatica
+x313|Ortografia
+x314|Punteggiatura
+x315|Stile
+x316|Refuso?
+x317|Intestazione con il cognome
+x318|Ringraziamento e riferimento alla mail del cliente
+x319|Scuse o rammarico
+x320|Spiegazione della causa
+x321|Soluzione del problema
+x322|Frase di cortesia finale
+x323|Formula di saluto
+x324|Nome dopo il saluto
+x325|Intestazione
+x326|Introduzione: di che si tratta
+x327|Il tema del compito è trattato
+x328|Argomento a favore
+x329|Argomento contro
+x330|Opinione personale
+x331|Motivazione dell'opinione
+x332|Proposta o conclusione finale
+x333|Saluto e nome
+x334|Non sembra un testo tedesco coerente.
+x335|Non copiate la mail del cliente: rispondete con parole vostre.
+x336|Allungate il testo fino alla lunghezza richiesta.
+x337|Accorciate: all'esame una lettera lunga costa tempo e aggiunge errori.
+x338|Eseguite tutti gli incarichi del responsabile.
+x339|Il responsabile non ha parlato di sconti: non offriteli.
+x340|Aggiungete le parti mancanti della lettera.
+x341|Correggete gli errori sottolineati.
+x342|Scegliete ihr o Sie e non mescolateli.
+x343|Controllate lo stile nei punti segnati.
+x344|Dividete il testo in paragrafi.
+x345|Collegate le frasi: weil, dass, deshalb, außerdem, trotzdem.
+x346|Sostituite le ripetizioni con sinonimi.
+x347|I · Svolgimento del compito
+x348|II · Coerenza e forma
+x349|III · Grammatica e ortografia
+x350|IV · Lessico e frasi
+x351|Controllo della lettera senza IA
+x352|Controllo con regole e dizionario. Non valuta il senso né trova tutti gli errori: l'esaminatore può dare punti diversi.
+x353|caratteri con spazi
+x354|caratteri senza spazi
+x355|frasi
+x356|paragrafi
+x357|Lunghezza prevista in parole:
+x358|Cosa migliorare
+x359|Il vostro testo con le segnalazioni
+x360|Nessun errore trovato con le regole
+x361|Incarichi del responsabile (per parole chiave)
+x362|Il punto è citato solo in parte.
+x363|Questo punto non si trova nella lettera.
+x364|Per esempio:
+x365|Lingua di livello B2
+x366|Connettivi
+x367|Frasi subordinate
+x368|Parole per frase in media
+x369|Presentazione
+x370|Tutti i punti della presentazione trattati
+x371|Circa due minuti di parlato
+x372|C'è un'introduzione con scaletta
+x373|Ci sono conclusione e ringraziamento
+x374|Risposte articolate alle domande
+x375|Risposte motivate
+x376|Un aspetto dell'intervento del partner
+x377|L'aspetto è riassunto con parole vostre
+x378|È stata fatta una domanda sul tema
+x379|Conversazione con un collega
+x380|Risposte articolate alle domande dell'interlocutore
+x381|Sono state fatte domande di rimando
+x382|C'è una reazione alle parole dell'interlocutore
+x383|Conversazione chiusa con cortesia
+x384|Ricerca di una soluzione
+x385|Tutti i punti discussi
+x386|Ci sono proposte proprie
+x387|C'è una reazione a idee e obiezioni del partner
+x388|Le proposte sono motivate
+x389|Si è raggiunto un accordo
+x390|II · Scioltezza e interazione
+x391|III · Grammatica
+x392|Conoscenze sufficienti: prova sicura
+x393|Conoscenze sufficienti per superare questa parte
+x394|Per ora al limite: esercitatevi ancora
+x395|Non ancora sufficiente per superare
+x396|Valutazione della conversazione senza IA
+x397|Valutazione a regole: non controlla pronuncia né senso. L'esaminatore può dare punti diversi.
+x398|parole in tedesco
+x399|connettivi diversi
+x400|subordinate
+x401|suggerimenti
+x402|Cosa è riuscito e cosa migliorare
+x403|Errori nelle vostre battute
+x404|Esaminatore (virtuale)
+x405|Interlocutore (virtuale)
+x406|Non avete ancora detto nulla, quindi non c'è niente da valutare.
+x407|Ricomincia
+x408|Ho finito la presentazione
+x409|Suggerimento
+x410|🔊 Ripeti
+x411|Termina e valuta
+x412|Interlocutore virtuale (senza IA)
+x413|Rispondete a voce o per iscritto, in tedesco. L'interlocutore segue i punti del compito, chiede chiarimenti e obietta secondo un copione e alla fine valuta la conversazione.
+x414|caratteri
+x415|Scrivete almeno 15 parole perché il controllo sia utile.
+x416|Controlla la lettera senza IA
+x417|Il controllo senza IA è per tutti: struttura, incarichi, ortografia, grammatica e punteggiatura. L'IA valuta inoltre il senso e riscrive il testo.
+x418|Il controllo con IA non è disponibile qui. Usate il controllo senza IA e confrontate con il modello.
+x419|Una versione casuale di ogni parte, come all'esame: le risposte si controllano a fine parte, ogni audio si sente una volta, il testo è nascosto. Le lettere si controllano con o senza IA e nello Sprechen parla con voi un interlocutore virtuale. Ogni parte si può saltare.
+x420|Dopo la parte scritta c'è lo Sprechen: circa 16 minuti. Per rispondere a voce aprite la pagina in Chrome, Edge o Safari e consentite il microfono.
+x421|Esame orale: un interlocutore virtuale sostituisce il partner e l'esaminatore. Rispondete ad alta voce, come all'esame.
+x422|Scioltezza, grammatica, lessico
+x423|Analisi degli errori
+x424|Esame superato. Avanti così!
+x425|Parte scritta superata. Avanti così!
+x426|Non ancora superato.
+x427|Servono 144 punti su 240 e 36 in ogni parte (una può essere 24–36). Guardate l'analisi e ripassate le parti deboli.
+x428|Servono 36 punti in ogni parte (una può essere 24–36). Guardate «Errori» e ripassate le parti deboli.
+x429|non valutato
+x430|Le parti non valutate contano 0.
+x431|Il controllo senza IA e l'interlocutore virtuale assegnano punti con regole: è un'indicazione, non il voto di un esaminatore.
+x432|Lo Sprechen (altri 60 punti) non è stato svolto, quindi il risultato riguarda solo la parte scritta.
+x433|Leggete la nota del responsabile e la mail del cliente e scrivete voi la risposta. Il controllo senza IA mostra errori e struttura; l'IA valuta inoltre il senso e il livello B2.
+x434|Scrivete un post sul forum interno: i fatti, i pro, i contro, la vostra opinione. Potete controllare il testo con o senza IA.

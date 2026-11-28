@@ -717,3 +717,151 @@ x283|Service-Satz · Sorulara hazır olma
 x284|Sorularınız için bize her zaman başvurabilirsiniz.
 x285|Grußformel · Mektubun nazik kapanışı
 x286|Saygılarımla,\n[Adınız ve soyadınız]
+x287|Bu bağlaçtan önce virgül gerekir.
+x288|Veda ifadesinden sonra virgül konmaz.
+x289|Hitaptan sonra virgül gerekir.
+x290|Virgüllü hitaptan sonra mektup küçük harfle devam eder.
+x291|Noktalama işaretinden önce boşluk olmaz.
+x292|Noktalama işaretinden sonra boşluk gerekir.
+x293|Fazladan boşluk.
+x294|Cümle sonunda nokta yok.
+x295|Yeni cümle büyük harfle başlar.
+x296|Almancada isimler büyük harfle yazılır.
+x297|Nezaket biçimleri Sie, Ihnen, Ihr büyük harfle yazılır.
+x298|Yazım hatası.
+x299|Yazım yanlışı olabilir: bu kelime programın sözlüğünde yok.
+x300|Umlaut veya ß ile yazın: ä, ö, ü, ß.
+x301|Kelime art arda iki kez yazılmış.
+x302|mit, von, zu, bei, nach, aus, seit sonrasında Dativ gerekir.
+x303|für, ohne, gegen, durch, um sonrasında Akkusativ gerekir.
+x304|Artikel ismin cinsiyetine uymuyor.
+x305|Fiil ikinci sırada olmalı: bu kelimeden sonra önce fiil, sonra özne gelir.
+x306|Karşılaştırma derecesinden sonra wie değil als kullanılır.
+x307|Burada dass bağlacı (iki s ile) gerekir.
+x308|Resmi mektupta wegen sonrasında Genitiv kullanın.
+x309|Müşteriye resmi mektup için fazla gündelik.
+x310|Müşteriye yalnızca Sie ile hitap edilir, du ile değil.
+x311|Art arda üç cümle «Ich» ile başlıyor. Farklı başlayın: Außerdem, Deshalb, Leider.
+x312|Dilbilgisi
+x313|Yazım
+x314|Noktalama
+x315|Üslup
+x316|Yazım yanlışı mı?
+x317|Soyadıyla hitap
+x318|Teşekkür ve müşterinin mektubuna atıf
+x319|Özür veya üzüntü ifadesi
+x320|Nedenin açıklanması
+x321|Sorunun çözümü
+x322|Nazik kapanış cümlesi
+x323|Veda ifadesi
+x324|Veda ifadesinden sonra isim
+x325|Hitap
+x326|Giriş: konu ne
+x327|Görev konusu işlenmiş
+x328|Lehte argüman
+x329|Aleyhte argüman
+x330|Kendi görüşünüz
+x331|Görüşün gerekçesi
+x332|Sonda öneri veya sonuç
+x333|Veda ve isim
+x334|Bu, tutarlı bir Almanca metne benzemiyor.
+x335|Müşterinin mektubunu kopyalamayın: kendi sözlerinizle yanıtlayın.
+x336|Metni istenen uzunluğa tamamlayın.
+x337|Metni kısaltın: sınavda uzun mektup zaman kaybettirir ve hata ekler.
+x338|Yöneticinin tüm talimatlarını yerine getirin.
+x339|Yönetici indirimden söz etmedi: indirim önermeyin.
+x340|Mektubun eksik bölümlerini ekleyin.
+x341|Altı çizili hataları düzeltin.
+x342|Tek bir hitap seçin, ihr veya Sie; karıştırmayın.
+x343|İşaretli yerlerde üslubu kontrol edin.
+x344|Metni paragraflara ayırın.
+x345|Cümleleri bağlayın: weil, dass, deshalb, außerdem, trotzdem.
+x346|Tekrarları eş anlamlılarla değiştirin.
+x347|I · Görevin yerine getirilmesi
+x348|II · Bağlantılılık ve biçim
+x349|III · Dilbilgisi ve yazım
+x350|IV · Kelime bilgisi ve cümleler
+x351|Yapay zekâsız mektup kontrolü
+x352|Kurallar ve sözlükle kontrol. Anlamı ve olası tüm hataları değerlendirmez: sınav görevlisi farklı puan verebilir.
+x353|boşluklu karakter
+x354|boşluksuz karakter
+x355|cümle
+x356|paragraf
+x357|Hedef kelime sayısı:
+x358|Geliştirilecekler
+x359|İşaretlenmiş metniniz
+x360|Kurallara göre hata bulunmadı
+x361|Yönetici talimatları (anahtar kelimelere göre)
+x362|Madde yalnızca kısmen anılmış.
+x363|Bu madde mektupta bulunamadı.
+x364|Örneğin:
+x365|B2 düzeyinde dil
+x366|Bağlaçlar
+x367|Yan cümleler
+x368|Cümle başına ortalama kelime
+x369|Sunum
+x370|Sunumun tüm maddeleri işlendi
+x371|Yaklaşık iki dakikalık konuşma
+x372|Plan içeren giriş var
+x373|Sonuç ve teşekkür var
+x374|Sorulara ayrıntılı yanıtlar
+x375|Gerekçeli yanıtlar
+x376|Partnerin sunumundan bir yön
+x377|Yön kendi sözlerinizle özetlendi
+x378|Konuyla ilgili soru soruldu
+x379|Meslektaşla sohbet
+x380|Karşıdakinin sorularına ayrıntılı yanıtlar
+x381|Karşı sorular soruldu
+x382|Karşıdakinin sözlerine tepki var
+x383|Sohbet nazikçe bitirildi
+x384|Çözüm bulma
+x385|Tüm maddeler konuşuldu
+x386|Kendi önerileriniz var
+x387|Partnerin fikir ve itirazlarına tepki var
+x388|Öneriler gerekçelendirildi
+x389|Anlaşmaya varıldı
+x390|II · Akıcılık ve etkileşim
+x391|III · Dilbilgisi
+x392|Bilgi yeterli: kendinden emin yanıt
+x393|Bu bölümü geçmek için bilgi yeterli
+x394|Şimdilik sınırda: biraz daha çalışın
+x395|Geçmek için henüz yeterli değil
+x396|Yapay zekâsız konuşma değerlendirmesi
+x397|Kurallara dayalı değerlendirme: telaffuzu ve anlamı denetlemez. Sınav görevlisi farklı puan verebilir.
+x398|Almanca kelime
+x399|farklı bağlaç
+x400|yan cümle
+x401|ipucu
+x402|Neler oldu, neler geliştirilmeli
+x403|Konuşmalarınızdaki hatalar
+x404|Sınav görevlisi (sanal)
+x405|Konuşma partneri (sanal)
+x406|Henüz bir şey söylemediniz, değerlendirilecek bir şey yok.
+x407|Yeniden başla
+x408|Sunumumu bitirdim
+x409|İpucu
+x410|🔊 Tekrarla
+x411|Bitir ve değerlendir
+x412|Sanal konuşma partneri (yapay zekâsız)
+x413|Sesle veya yazıyla, Almanca yanıtlayın. Partner görev maddelerini izler, hazır senaryoya göre tekrar sorar ve itiraz eder, sonunda konuşmayı değerlendirir.
+x414|karakter
+x415|Kontrolün yararlı olması için en az 15 kelime yazın.
+x416|Mektubu yapay zekâsız kontrol et
+x417|Yapay zekâsız kontrol herkese açık: yapı, talimatlar, yazım, dilbilgisi ve noktalama. Yapay zekâ ayrıca anlamı değerlendirir ve metni yeniden yazar.
+x418|Bu görünümde yapay zekâ kontrolü yok. Yapay zekâsız kontrolü kullanın ve metni örnekle karşılaştırın.
+x419|Her bölümden gerçek sınavdaki gibi rastgele bir sürüm: yanıtlar bölüm sonunda kontrol edilir, her ses bir kez çalar, metni gizlidir. Mektuplar yapay zekâlı veya yapay zekâsız kontrol edilir, Sprechen bölümünde sanal bir partner sizinle konuşur. Her bölüm atlanabilir.
+x420|Yazılı bölümden sonra Sprechen gelir: yaklaşık 16 dakika. Sesli yanıt için sayfayı Chrome, Edge veya Safari'de açın ve mikrofona izin verin.
+x421|Sözlü sınav: sınav partneri ve görevlisi yerine sanal bir partner var. Sınavdaki gibi sesli yanıtlayın.
+x422|Akıcılık, dilbilgisi, kelime bilgisi
+x423|Hata incelemesi
+x424|Sınav geçildi. Böyle devam!
+x425|Yazılı bölüm geçildi. Böyle devam!
+x426|Henüz geçilmedi.
+x427|240 üzerinden en az 144 puan ve her bölümde 36 gerekir (biri 24–36 olabilir). İncelemeye bakın ve zayıf bölümleri tekrarlayın.
+x428|Her bölümde en az 36 puan gerekir (biri 24–36 olabilir). «Hatalar»a bakın ve zayıf bölümleri tekrarlayın.
+x429|değerlendirilmedi
+x430|Değerlendirilmeyen bölümler 0 sayılır.
+x431|Yapay zekâsız kontrol ve sanal partner puanı kurallara göre verir: bu bir fikir verir, sınav görevlisinin notu değildir.
+x432|Sprechen (60 puan daha) yapılmadı, bu yüzden sonuç yalnızca yazılı bölüme göre.
+x433|Yöneticinin notunu ve müşterinin mektubunu okuyup yanıtı kendiniz yazın. Yapay zekâsız kontrol hataları ve yapıyı gösterir; yapay zekâ ayrıca anlamı ve B2 düzeyini değerlendirir.
+x434|Şirket forumunda bir ileti yazın: ne oldu, artılar, eksiler, görüşünüz. Metni yapay zekâlı veya yapay zekâsız kontrol edebilirsiniz.

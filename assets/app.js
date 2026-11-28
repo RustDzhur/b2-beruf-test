@@ -615,9 +615,9 @@ const SECS = [
   { id: "b", grp: "Lesen", t: "Beschwerde: вопросы 19–20", ru: "Записка шефа и письмо клиента", nums: "19–20", per: 3, list: () => DB.B.filter(b => b.qs.length), label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 10,
     task: "Прочитайте записку шефа и письмо клиента и ответьте на вопросы 19 и 20." },
   { id: "bw", grp: "Schreiben", t: "Письмо клиенту (Beschwerde)", ru: "Пишете сами, ИИ проверяет", nums: "21", list: () => DB.B, label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 25, write: true,
-    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. ИИ проверит грамматику, построение предложений и уровень B2." },
+    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. Проверка без ИИ покажет ошибки и структуру, а ИИ дополнительно оценит смысл и уровень B2." },
   { id: "f", grp: "Schreiben", t: "Forumsbeitrag", ru: "Мнение на форуме: пишете сами", nums: "58", list: () => DB.F, label: (it) => `${it.n}. ${it.title}`, min: 30, write: true,
-    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. ИИ проверит текст." },
+    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. Текст можно проверить без ИИ или с ИИ." },
   { id: "s1", grp: "Schreiben", t: "Sprachbausteine 1", ru: "Пропуски: слова a–j", nums: "46–51", per: 0.5, list: () => DB.S1, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject}` : ""), min: 10,
     task: "Какое слово (a–j) подходит в пропуск? Каждое слово используется один раз, некоторые лишние." },
   { id: "s2", grp: "Schreiben", t: "Sprachbausteine 2", ru: "Пропуски: a, b или c", nums: "52–57", per: 0.5, list: () => DB.S2, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject.slice(0, 32)}` : ""), min: 10,
@@ -686,7 +686,7 @@ function rBeschwerde(it, mode, ctx, onlyPart) {
       taskEl: h("div", { class: "stack" }, h("p", { style: "margin:0" }, "Вы — сотрудник(ца), которому адресована записка. Напишите ответ клиенту и выполните ", h("b", null, "все поручения руководителя"), ". Ничего лишнего: если шеф не просил скидку, не предлагайте её."),
         h("p", { class: "small muted", style: "margin:0" }, "Структура: обращение → благодарность и извинение → причина → решение по каждому пункту шефа → заключение → Mit freundlichen Grüßen + имя.")),
       context: "Notiz der Chefin / des Chefs:\n" + it.chef.join("\n") + "\n\nE-Mail des Kunden:\n" + it.mail.join("\n"),
-      models: it.models.map(m => m.join("\n")), modelNote: null, onDone: ctx.onWriteDone,  onSkip: ctx.onSkip,
+      models: it.models.map(m => m.join("\n")), modelNote: null, onDone: ctx.onWriteDone, onSkip: ctx.onSkip, onLeave: ctx.onLeave,
     }));
   }
   return h("div", { class: "stack" }, parts);
@@ -802,11 +802,31 @@ function writeTask(t) {
     fb.replaceChildren(spReport(spCheck(text, { points: t.points, rede: REDEMITTEL[t.kind], model: t.modelText, target: t.target, seconds: dict.seconds(), conn: t.conn })));
     fb.scrollIntoView({ behavior: "smooth", block: "start" });
   } }, "Проверить бесплатно") : null;
+  // letters: a rule check in the browser, without AI; in the mock exam its estimate counts as the points
+  const letter = !t.speak && (t.kind === "beschwerde" || t.kind === "forum");
+  const lt = h("div", { class: "stack" });
+  const chars = h("span", { class: "small mono muted" });
+  const charN = h("span");
+  chars.append(charN, " ", h("span", null, "знаков"));
+  const updChars = () => { charN.textContent = String(ta.value.length); };
+  ta.addEventListener("input", updChars); updChars();
+  let aiScored = false;
+  const runLetter = () => ltCheck(ta.value.trim(), { kind: t.kind, id: t.id.slice(2), target: t.target, topic: t.topic, known: t.context, rede: REDEMITTEL[t.kind].flatMap(g => g.items) });
+  const grade = (d) => { if (!aiScored && t.onDone) t.onDone(d.total, d.max, { letter: d }); };
+  const ltBtn = letter ? h("button", { class: "btn primary", onclick: () => {
+    if (words(ta.value) < 15) { lt.replaceChildren(h("div", { class: "note" }, "Напишите хотя бы 15 слов, тогда проверка будет полезной.")); return; }
+    const d = runLetter();
+    lt.replaceChildren(ltReport(d)); grade(d);
+    lt.scrollIntoView({ behavior: "smooth", block: "start" });
+  } }, "Проверить письмо без ИИ") : null;
+  // leaving the exam step checks the letter by itself, but only one written now: an untouched older draft earns nothing
+  const draftBefore = ta.value;
+  if (letter && t.onLeave) t.onLeave(() => { if (ta.value !== draftBefore && words(ta.value) >= 15) grade(runLetter()); });
   const prev = store.get("feedback", {})[t.id];
   if (prev && prev.data) fb.append(renderFeedback(prev.data, prev.text, t.kind));
   let ctl = null;
   const stopBtn = h("button", { class: "btn", hidden: true, onclick: () => ctl && ctl.abort() }, "Остановить");
-  const checkBtn = aiButton(t.speak ? "Проверить с ИИ" : "Проверить письмо", async () => {
+  const checkBtn = aiButton("Проверить с ИИ", async () => {
     if (dict) dict.stop();
     const text = ta.value.trim();
     if (t.speak && words(text) < 25) { fb.replaceChildren(h("div", { class: "note" }, "Скажите хотя бы 25 слов, тогда проверка ИИ будет полезной.")); return; }
@@ -820,6 +840,7 @@ function writeTask(t) {
       const mx = WMAX[t.kind], pts = Math.min(+d.inhalt.punkte || 0, mx.inhalt) + Math.min(+d.sprache.punkte || 0, mx.sprache);
       saveRes(t.id, pts, mx.inhalt + mx.sprache);
       fb.replaceChildren(renderFeedback(d, text, t.kind));
+      aiScored = true;
       t.onDone && t.onDone(pts, mx.inhalt + mx.sprache);
     } catch (e) { fb.replaceChildren(h("div", { class: "note" }, errText(e))); }
     checkBtn.disabled = false; stopBtn.hidden = true;
@@ -837,11 +858,12 @@ function writeTask(t) {
   return h("div", { class: "stack" },
     h("div", { class: "card stack" }, h("div", { class: "spread" }, h("h2", null, t.title), h("div", { class: "row" }, tb, tl)), t.taskEl),
     h("div", { class: "two" },
-      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, counter, h("div", { class: "row" }, freeBtn, checkBtn, stopBtn, modelBtn, genBtn, skip)),
+      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, h("div", { class: "row" }, counter, chars), h("div", { class: "row" }, freeBtn, ltBtn, checkBtn, stopBtn, modelBtn, genBtn, skip)),
+        letter ? h("p", { class: "small muted", style: "margin:0" }, "Проверка без ИИ работает у всех: структура, поручения, орфография, грамматика и пунктуация. ИИ дополнительно оценивает смысл и переписывает текст.") : null,
         t.speak ? h("p", { class: "small muted", style: "margin:0" }, "Бесплатная проверка работает у всех и без ИИ. Проверка ИИ (грамматика, уровень B2, исправленный вариант) входит в тариф «Тренажёр + ИИ», 10 € в месяц.") : null,
-        noAiNote(t.speak ? "Проверка ответа через ИИ недоступна в этом просмотре. Используйте бесплатную проверку и сравните ответ с образцом." : "Проверка письма через ИИ недоступна в этом просмотре. Сравните текст с образцом и пройдитесь по Redemittel."), models, genBox),
+        noAiNote(t.speak ? "Проверка ответа через ИИ недоступна в этом просмотре. Используйте бесплатную проверку и сравните ответ с образцом." : "Проверка письма через ИИ недоступна в этом просмотре. Используйте проверку без ИИ и сравните текст с образцом."), models, genBox),
       h("div", { class: "card sticky" }, rm)),
-    fb);
+    lt, fb);
 }
 function feedbackPrompt(t, text) {
   const mx = WMAX[t.kind];
@@ -917,6 +939,7 @@ function rForum(it, mode, ctx) {
     taskEl: h("div", { class: "stack" }, h("p", { class: "doc", style: "margin:0;padding:14px 16px" }, it.desc || it.title),
       h("p", { class: "small muted", style: "margin:0" }, "Напишите сообщение коллегам на форуме: что планируется, плюсы, минусы, ваше мнение с обоснованием. Выберите один стиль: ihr/euch или Sie, и не смешивайте их.")),
     context: `Thema: ${it.title}\nSituation: ${it.desc || it.title}`,
+    topic: it.title + " " + (it.desc || ""), onLeave: ctx.onLeave,
     gen: `Schreibe einen Musterbeitrag (ca. 150 Wörter, Niveau B2) für ein firmeninternes Forum zum Thema "${it.title}": ${it.desc || ""}\nAufbau: Anrede (Liebe Kolleginnen und Kollegen,), Einleitung, Vorteile, Nachteile, eigene Meinung mit Begründung, Schluss, Gruß. Einheitlich ihr/euch. Nur der Text, ohne Überschrift, ohne Markdown. ${glossaryDe("5 nützliche Wendungen")}`,
     models: [DB.F_MODEL], modelNote: null,
     onDone: ctx.onWriteDone, onSkip: ctx.onSkip });
@@ -1084,7 +1107,13 @@ const SP_HEAD = {
 const spHead = (k) => h("div", { class: "sp-head" }, h("span", { class: "sp-ico" }, icon("talk")),
   h("div", null, h("div", { class: "sp-k" }, T("Устный экзамен · Sprechen · в паре, около 16 минут · без подготовки")),
     SP_HEAD[k].map(([t, d, m]) => h("div", { class: "sp-p" }, h("b", null, t), " " + T(d), m ? h("span", null, ` (${T(m)})`) : null))));
-function rSprechen3(it) {
+// in the mock exam only the task sheet and the virtual partner are shown: no samples, no AI
+const spExam = (part, it, ctx, ...task) => h("div", { class: "stack" }, spHead(part), h("div", { class: "card stack" }, task),
+  partnerTalk({ part, it, exam: true, onDone: ctx.onSpeakDone, onLeave: ctx.onLeave }));
+const spList = (points) => h("ul", { style: "margin:0;padding-left:20px" }, points.map(p => h("li", null, p)));
+
+function rSprechen3(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp3", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.text), h("div", { class: "eyebrow" }, T("Эти пункты помогут вам")), spList(it.points));
   const m = modelBlock(it.model, "Образец диалога", "A — это вы, B — ваш партнёр. Это один из возможных вариантов: берите структуру и фразы, но говорите своими словами.");
   // first the learner speaks their own part (free check or AI check), then can train the dialogue with the AI partner
   const speak = writeTask({
@@ -1101,10 +1130,11 @@ function rSprechen3(it) {
     start: "Beginne du das Gespräch: Begrüße mich kurz, beschreibe das Problem in 2 Sätzen und frage mich, was wir tun sollen.",
     rateIntro: `Bewerte meine Beiträge in einem Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 3 (gemeinsam Lösungen finden, 10 Punkte). Situation: ${it.text}. Stichpunkte: ${it.points.join("; ")}. Kriterien: alle Stichpunkte behandelt, eigene Vorschläge, auf die Partnerin eingehen, Einigung erzielen, Sprache.`,
   });
-  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, chat);
+  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, partnerTalk({ part: "sp3", it }), chat);
 }
 
-function rSprechen2(it) {
+function rSprechen2(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp2", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.situation), spList(it.points));
   const m = modelBlock(it.model, "Образец разговора", "A — это вы, B — собеседник. Берите фразы и структуру, а ответы делайте про себя.");
   const speak = writeTask({
     id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [80, 180], conn: 3,
@@ -1120,10 +1150,11 @@ function rSprechen2(it) {
     start: "Beginne du das Gespräch mit einem natürlichen Einstieg zum Thema.",
     rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: auf den Partner eingehen, Gespräch am Laufen halten, Fragen stellen, eigene Erfahrungen erzählen, Wortschatz und Grammatik.`,
   });
-  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, chat);
+  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }), chat);
 }
 
 function rSprechen1(it, mode, ctx) {
+  if (mode === "exam") return spExam("sp1", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.title), spList(it.points));
   const m = modelBlock(it.model, "Образец презентации", "Пример структуры: приветствие и план, основная часть с примерами, мнение, заключение. Ваш текст должен быть про вас.");
   const write = writeTask({
     id: "w-" + it.id, kind: "praesentation", speak: true, title: "Teil 1 · " + it.title, minutes: 2, target: [150, 260], conn: 5,
@@ -1141,7 +1172,7 @@ function rSprechen1(it, mode, ctx) {
     rateIntro: `Bewerte meine Antworten auf die Fragen nach einer Präsentation (telc DTB B2 Beruf, Sprechen Teil 1, Thema: ${it.title}). Kriterien: Frage beantwortet, Begründung und Beispiele, flüssig und verständlich, Wortschatz und Grammatik.`,
   });
   const audio = h("div", { class: "stack" }, h("div", { class: "row" }, m.btn), m.box);
-  return h("div", { class: "stack" }, spHead("sp1"), write, audio, qa);
+  return h("div", { class: "stack" }, spHead("sp1"), write, audio, partnerTalk({ part: "sp1", it }), qa);
 }
 /* ---------- Sprechen: speak the answer, the browser turns it into text (Web Speech API, de-DE) ----------
    The recognition runs in the browser and its own service (Google in Chrome, Microsoft in Edge, Apple in Safari).
@@ -1370,6 +1401,966 @@ function spReport(d) {
 
 // the model answer as plain text: the whole monologue (Teil 1) or the lines of speaker A (Teil 2 and 3)
 const spModel = (model, who) => (model || []).filter(s => !who || s.who === who).map(s => s.t).join(" ");
+/* ---------- free letter check without AI: Aufgabe 21 (Beschwerde) and 58 (Forum) ----------
+   Everything runs in the browser: rules for structure, the chef's instructions, spelling, grammar, punctuation and register,
+   plus a dictionary built from the German texts of the trainer. It is a rule check, so it cannot judge the meaning. */
+
+// instructions of the chef per task: l = the point in German, kw = groups of alternatives, every group must appear
+const BW_TASKS = {
+  BV1: { to: "Herr Lassner", discount: true, points: [
+    { l: "Mit den Mitarbeitern gesprochen, Ursache geklärt", kw: [["gesprochen", "geklärt", "geprüft", "untersucht", "nachgefragt", "herausgefunden", "festgestellt"]] },
+    { l: "Zusage: Das kommt nie wieder vor", kw: [["nie wieder", "nicht wieder", "nicht mehr vorkomm", "nicht noch einmal", "nicht wiederhol", "nicht mehr passier", "nie mehr", "nicht erneut", "in zukunft nicht"]] },
+    { l: "20 % Rabatt auf die nächste Rechnung", kw: [["20", "zwanzig"], ["rabatt", "nachlass", "gutschrift"]] }] },
+  BV2: { to: "Frau Lutz", points: [
+    { l: "Grund für die Lieferschwierigkeiten erklären", kw: [["lieferschwierig", "lieferproblem", "lieferant", "hersteller", "engpass", "produktion", "verzöger", "grund"]] },
+    { l: "Bitte, bis nächste Woche zu warten", kw: [["warten", "geduld", "gedulden"], ["woche", "montag"]] },
+    { l: "Den Auftrag nicht stornieren", kw: [["stornier", "storno", "bestellung nicht absag", "an der bestellung fest"]] },
+    { l: "Ähnliches Modell vom Lager anbieten", kw: [["modell", "lampe", "alternative"], ["lager", "ähnlich", "vergleichbar", "alternativ"]] }] },
+  BV3: { to: "Herr Stiller", points: [
+    { l: "Bestätigen: Die vertauschten Namen werden korrigiert", kw: [["namen"], ["korrigier", "verbesser", "änder", "berichtig", "behoben", "beheben"]] },
+    { l: "Mehr nicht: Die Vorgaben wurden eingehalten", kw: [["vorgabe", "vereinbar", "vertrag", "farbschema", "abgesprochen"]] },
+    { l: "Weitere Änderungen nur gegen Bezahlung (200/300 €)", kw: [["200", "300"], ["euro", "€", "aufpreis", "zusätzlich", "extra", "kosten", "bezahl"]] },
+    { l: "Um das Einverständnis des Kunden bitten", kw: [["einverstand", "einverstanden", " ok", "okay", "zustimm", "bestätigen sie", "rückmeldung", "bescheid", "teilen sie uns"]] }] },
+  BV4: { to: "Herr Krüger", noReason: true, points: [
+    { l: "Techniker ankündigen", kw: [["techniker", "monteur", "fachmann"]] },
+    { l: "Entschuldigung für die Unannehmlichkeiten", kw: [["entschuldig", "bedauer", "leid"]] },
+    { l: "Zusage: Die Forderungen werden geprüft", kw: [["prüfen", "geprüft", "prüfung"]] },
+    { l: "Reparatur eventuell nicht sofort (Ersatzteile)", kw: [["ersatzteil"]] }] },
+  BV5: { to: "Herr Zaun", points: [
+    { l: "Erklären, warum es zu den Fehlern gekommen ist", kw: [["grund", "weil", "aufgrund", "wegen", "ursache", "krank", "stau", "ausgefallen", " da "]] },
+    { l: "Mittwochmorgen kommen pünktlich zwei Männer", kw: [["mittwoch"], ["zwei", " 2 "], ["mitarbeiter", "männer", "mann", "person", "kollegen", "monteur"]] },
+    { l: "Verantwortung für die Schäden übernehmen", kw: [["schaden", "schäden", "glasplatte", "schrank", "schränke", "beschädigt", "möbel"], ["verantwort", "kosten", "übernehm", "ersetz", "erstatt", "bezahl"]] }] },
+  BV6: { to: "Herr Schmidt", softSorry: true, points: [
+    { l: "Ursache: falsche Bedienung des Geräts", kw: [["bedienung", "bedient"]] },
+    { l: "Höflich: Das liegt nicht in unserer Verantwortung", kw: [["verantwort", "zuständig", "nicht an uns", "kein technischer", "nicht unsere schuld"]] },
+    { l: "Techniker kommt und weist kostenfrei ein", kw: [["techniker"], ["einweis", "einzuweisen", "weist", "schulung", "schulen", "erklär", "zeig"], ["kostenlos", "kostenfrei", "gratis", "ohne kosten"]] },
+    { l: "Die Kosten der Überprüfung trägt der Kunde", kw: [["kosten"], ["überprüf", "prüfung", "untersuch", "einsatz", "einsätze", "besuch"]] }] },
+  BV6b: { to: "Frau Zeller", softSorry: true, points: [
+    { l: "Höflich: Das liegt nicht in unserer Verantwortung", kw: [["verantwort", "zuständig", "nicht an uns", "kein technischer", "nicht unsere schuld"]] },
+    { l: "Techniker kommt wieder und erklärt kostenlos die Bedienung", kw: [["techniker"], ["einweis", "weist", "schulung", "schulen", "erklär", "zeig", "führt", "führen", "bedienung"], ["kostenlos", "kostenfrei", "gratis", "ohne kosten"]] },
+    { l: "Die Kosten der Untersuchung trägt die Cavone GmbH", kw: [["kosten"], ["überprüf", "prüfung", "untersuch", "einsatz", "einsätze", "besuch", "cavone"]] }] },
+  BV7: { to: "Herr Schmidt", discount: true, points: [
+    { l: "Das Computerproblem erklären", kw: [["computer", "system", "software", "technisch"]] },
+    { l: "Wie das Problem gelöst wurde", kw: [["gelöst", "behoben", "korrigier", "berichtig", "repariert", "neue rechnung"]] },
+    { l: "Rabatt wie gewohnt", kw: [["rabatt"]] }] },
+  BV7b: { to: "Herr Schmidt", discount: true, points: [
+    { l: "Die Computerprobleme erklären", kw: [["computer", "system", "software", "technisch"]] },
+    { l: "Wie die Probleme gelöst wurden", kw: [["gelöst", "behoben", "korrigier", "berichtig", "repariert", "neue rechnung"]] },
+    { l: "Rabatt wie immer", kw: [["rabatt"]] }] },
+  BV8: { to: "Herr Schramm", discount: true, points: [
+    { l: "Entschuldigung für die verschmutzte Ware", kw: [["entschuldig", "bedauer", "leid"], ["ware", "t-shirt", "shirts", "verschmutz", "lieferung", "artikel"]] },
+    { l: "Statt 60 % eine andere Lösung anbieten", kw: [["stattdessen", "alternativ", "anbieten", "bieten", "preisnachlass", "ersatz", "gutschein", "umtausch", "zurücksend", "zurückschick"]] },
+    { l: "Nachlieferung erst bis zum 12.05.", kw: [["12.05", "12. mai", "12.5", "12. 05"]] },
+    { l: "Grund: die Personalsituation erklären", kw: [["personal", "mitarbeiter", "krank", "engpass"]] }] },
+  BV9: { to: "Frau Talheim", discount: true, points: [
+    { l: "Entschuldigung und Erklärung", kw: [["entschuldig", "bedauer", "leid"]] },
+    { l: "Vorschläge für die weitere Zusammenarbeit", kw: [["zusammenarbeit", "zukunft", "künftig", "zukünftig", "weiterhin zu", "nächste bestellung", "nächsten bestellung"]] },
+    { l: "Entschädigung anbieten", kw: [["entschädig", "rabatt", "gutschein", "gutschrift", "kostenlos", "nachlass", "wiedergutmach"]] }] },
+};
+
+// every message is a Russian interface string, the language pass translates it
+const LT_MSG = {
+  comma: "Перед этим союзом нужна запятая.",
+  greetComma: "После формулы прощания запятая не ставится.",
+  anredeComma: "После обращения нужна запятая.",
+  afterAnrede: "После обращения с запятой письмо продолжается со строчной буквы.",
+  spaceBefore: "Перед знаком препинания пробел не нужен.",
+  spaceAfter: "После знака препинания нужен пробел.",
+  doubleSpace: "Лишний пробел.",
+  noDot: "В конце предложения нет точки.",
+  start: "Новое предложение начинается с заглавной буквы.",
+  noun: "Существительные в немецком пишутся с заглавной буквы.",
+  polite: "Вежливое обращение Sie, Ihnen, Ihr пишется с заглавной буквы.",
+  spell: "Орфографическая ошибка.",
+  typo: "Возможно, опечатка: такого слова нет в словаре тренажёра.",
+  umlaut: "Пишите с умлаутом или ß: ä, ö, ü, ß.",
+  double: "Слово написано дважды подряд.",
+  dative: "После mit, von, zu, bei, nach, aus, seit нужен Dativ.",
+  akk: "После für, ohne, gegen, durch, um нужен Akkusativ.",
+  gender: "Артикль не подходит к роду существительного.",
+  v2: "Глагол должен стоять на втором месте: после этого слова сначала глагол, потом подлежащее.",
+  verbEnd: "В придаточном предложении (weil, dass, obwohl, wenn …) спрягаемый глагол стоит в конце.",
+  als: "После сравнительной степени нужно als, а не wie.",
+  dass: "Здесь нужен союз dass (с двумя s).",
+  wegen: "После wegen в официальном письме используйте Genitiv.",
+  informal: "Слишком разговорно для официального письма клиенту.",
+  duForm: "В письме клиенту обращаются только на Sie, не на du.",
+  ichStart: "Три предложения подряд начинаются с «Ich». Начните иначе: Außerdem, Deshalb, Leider.",
+};
+const LT_TYPE = { gram: "Грамматика", orth: "Орфография", punct: "Пунктуация", style: "Стиль", typo: "Опечатка?" };
+const LT_RANK = { gram: 4, orth: 3, punct: 2, style: 1, typo: 0 };
+
+const LT_MISSPELT = { vieleicht: "vielleicht", villeicht: "vielleicht", vileicht: "vielleicht", endschuldigen: "entschuldigen", endschuldigung: "Entschuldigung", entschuldiegung: "Entschuldigung", entschludigung: "Entschuldigung", enschuldigung: "Entschuldigung", nähmlich: "nämlich", zimlich: "ziemlich", wiederspruch: "Widerspruch", standart: "Standard", unanehmlichkeiten: "Unannehmlichkeiten", unannemlichkeiten: "Unannehmlichkeiten", unanehmlichkeit: "Unannehmlichkeit", packet: "Paket", addresse: "Adresse", bischen: "bisschen", garnicht: "gar nicht", garkein: "gar kein", wiederrum: "wiederum", vorraus: "voraus", aufjedenfall: "auf jeden Fall", zumbeispiel: "zum Beispiel", liferung: "Lieferung", lifern: "liefern", geliffert: "geliefert", rechnug: "Rechnung", terminn: "Termin", mitarbeier: "Mitarbeiter", probem: "Problem", sofrot: "sofort", leidr: "leider", frundlichen: "freundlichen", freundlichn: "freundlichen", intresse: "Interesse", intressant: "interessant", entäuscht: "enttäuscht", agressiv: "aggressiv", repratur: "Reparatur", reperatur: "Reparatur", reklamtion: "Reklamation", zusamenarbeit: "Zusammenarbeit", zusammenarbeitt: "Zusammenarbeit", rückmeldug: "Rückmeldung", verstendnis: "Verständnis", verständniss: "Verständnis", ergebniss: "Ergebnis", wirglich: "wirklich", wirklch: "wirklich", nemen: "nehmen", rabat: "Rabatt", anbitten: "anbieten", geerter: "geehrter", geerte: "geehrte", geehrtr: "geehrter" };
+const LT_UMLAUT = { fuer: "für", ueber: "über", koennen: "können", koennte: "könnte", moechte: "möchte", moechten: "möchten", muessen: "müssen", waere: "wäre", haette: "hätte", naechste: "nächste", naechsten: "nächsten", spaeter: "später", gruessen: "Grüßen", gruesse: "Grüße", grüssen: "Grüßen", grüsse: "Grüße", ausserdem: "außerdem", schliesslich: "schließlich", gross: "groß", weiss: "weiß", heisst: "heißt", strasse: "Straße", zurueck: "zurück", natuerlich: "natürlich", selbstverstaendlich: "selbstverständlich", persoenlich: "persönlich", loesung: "Lösung", pruefen: "prüfen", bestaetigen: "bestätigen", aendern: "ändern", moeglich: "möglich", waehrend: "während", geraet: "Gerät", bemuehen: "bemühen" };
+const ltOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
+
+const LT_FEM = "(?!(?:Sprung|Schwung|Stadion|Spion|Ursprung|Vorsprung)(?![a-zäöüß]))(?:[A-ZÄÖÜ][a-zäöüß]*(?:ung|heit|keit|schaft|ion|tät)|(?:[A-ZÄÖÜ][a-zäöüß]*)?(?:E-Mail|Mail|Nachricht|Beschwerde|Frage|Lampe|Firma|Woche|Reparatur|Antwort|Ware|Bitte))";
+const LT_NEUT = "(?:[A-ZÄÖÜ][a-zäöüß]*)?(?:Problem|Angebot|Modell|Gerät|Büro|Produkt|Verständnis|Paket)";
+const LT_MASC = "(?:[A-ZÄÖÜ][a-zäöüß]*)?(?:Termin|Rabatt|Auftrag|Grund|Vorschlag|Service|Preisnachlass|Umzug)";
+const LT_ADJ = "(?:neu|alt|nächst|letzt|gut|groß|klein|schnell|ähnlich|ander|dringend|wichtig|technisch|falsch|aktuell|kostenlos|passend|besonder|zusätzlich|gesamt|freundlich|ausführlich)(?:e|en|er|es|em)";
+const LT_DET = new Set("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem mein meine unser unsere unseren unserem unserer ihr ihre ihren ihrem ihrer dein deine euer eure dieser diese dieses diesen diesem im am zum zur vom beim ins ans".split(" "));
+const LT_FINITE = new Set(("habe hast hat haben habt bin bist ist sind seid wird werden werde kann können kannst muss müssen musst will wollen soll sollen möchte möchten war waren hatte hatten konnte konnten musste mussten würde würden " +
+  "sollte sollten könnte könnten darf dürfen durfte dürfte wäre wären hätte hätten müsste müssten wurde wurden").split(" "));
+
+let LT_LEX = null;
+function ltLexicon() {
+  if (LT_LEX) return LT_LEX;
+  const lex = new Map();
+  const add = (str) => {
+    if (/[А-Яа-яЁё]/.test(str)) return;
+    const rx = /[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
+    let m;
+    while ((m = rx.exec(str))) {
+      const w = m[0], k = w.toLowerCase(), before = str.slice(Math.max(0, m.index - 3), m.index);
+      const e = lex.get(k) || { n: 0, cap: 0, low: 0, form: w };
+      e.n++;
+      if (w[0] === k[0]) { e.low++; e.form = w; }
+      else if (m.index > 0 && !/[.!?:\n"„]\s*$/.test(before)) e.cap++;
+      lex.set(k, e);
+    }
+  };
+  const walk = (o) => { if (typeof o === "string") add(o); else if (o && typeof o === "object") for (const k in o) walk(o[k]); };
+  walk(DB);
+  if (typeof REDEMITTEL === "object") walk(REDEMITTEL);
+  if (typeof SP_REDE === "object") walk(SP_REDE);
+  walk(BW_TASKS);
+  return (LT_LEX = lex);
+}
+const LT_END = /(?:innen|ern|en|em|er|es|et|st|te|in|e|n|s|t|m|r)$/;
+const ltStem = (w) => w.replace(LT_END, "").replace(LT_END, "");
+const ltKnown = (lex, w) => {
+  if (lex.has(w) || SP_STOP.has(norm(w))) return true;
+  // compounds: two known parts, with or without the linking s
+  for (let i = 4; i <= w.length - 4; i++) {
+    const a = w.slice(0, i), b = w.slice(i);
+    if ((lex.has(a) || (a.endsWith("s") && lex.has(a.slice(0, -1)))) && lex.has(b)) return true;
+  }
+  return false;
+};
+// a frequent word one edit away that is not just another ending of the same word
+function ltNear(lex, w) {
+  const abc = "abcdefghijklmnopqrstuvwxyzäöüß", out = new Set();
+  for (let i = 0; i < w.length - 2; i++) {
+    const a = w.slice(0, i), b = w.slice(i);
+    out.add(a + b.slice(1));
+    out.add(a + b[1] + b[0] + b.slice(2));
+    for (const c of abc) { out.add(a + c + b.slice(1)); out.add(a + c + b); }
+  }
+  let best = null;
+  out.forEach(c => { const e = lex.get(c); if (c !== w && e && e.n >= 3 && ltStem(c) !== ltStem(w) && (!best || e.n > best.n)) best = e; });
+  return best;
+}
+
+// all errors with positions: {s, e, type, key, fix}. cfg: {kind, known}
+function ltErrors(text, cfg) {
+  const lex = ltLexicon(), out = [];
+  const add = (s, e, type, key, fix) => { if (e > s) out.push({ s, e, type, key, fix: fix || "" }); };
+  // run a global rx whose first group is the text before the marked part (no lookbehind: older Safari)
+  const each = (rx, fn) => { rx.lastIndex = 0; let m; while ((m = rx.exec(text))) { const s = m.index + (m[1] || "").length; fn(m, s); rx.lastIndex = Math.max(m.index + 1, s + 1); } };
+  const L = "A-Za-zÄÖÜäöüß";
+  const formal = cfg.kind === "beschwerde";
+
+  // punctuation
+  each(new RegExp(`(([${L}]+)[ \\t]+)(weil|dass|obwohl|sodass|nachdem|bevor|falls|sobald|sondern|wenn|ob)(?![${L}])`, "g"), (m, s) => {
+    if (/^(und|oder|so|als|auch|nur|selbst|außer|ohne|statt|anstatt|aber|denn|sondern|doch|wie|erst|besonders|immer|vor|allem|kurz|gerade|nicht|dass|weil|ob)$/i.test(m[2])) return;
+    add(s, s + m[3].length, "punct", "comma", ", " + m[3]);
+  });
+  each(/((?:Mit freundlichen Grüßen|Freundliche Grüße|Viele Grüße|Liebe Grüße|Beste Grüße|Mit besten Grüßen))(,)/gi, (m, s) => add(s - m[1].length, s + 1, "punct", "greetComma", m[1]));
+  each(/([^\s])([ \t]+)(?=[,.;:!?](?:\s|$))/g, (m, s) => add(s, s + m[2].length + 1, "punct", "spaceBefore", text[s + m[2].length]));
+  each(new RegExp(`([${L}]{2})([,;:!?])(?=[${L}])`, "g"), (m, s) => add(s - 2, s + 2, "punct", "spaceAfter", m[1] + m[2] + " " + text[s + 1]));
+  each(/([a-zäöüß]{3})(\.)(?=[A-ZÄÖÜ][a-zäöüß])/g, (m, s) => add(s - 3, s + 2, "punct", "spaceAfter", m[1] + ". " + text[s + 1]));
+  each(/(\S)( {2,})(?=\S)/g, (m, s) => add(s - 1, s + m[2].length + 1, "punct", "doubleSpace", m[1] + " " + text[s + m[2].length]));
+
+  // lines: salutation, line ends, capital letters at the start
+  const lines = []; let off = 0;
+  for (const raw of text.split("\n")) { if (raw.trim()) lines.push({ s: off + raw.length - raw.trimStart().length, t: raw.trim() }); off += raw.length + 1; }
+  const first = lines[0];
+  const isAnrede = first && /^(sehr geehrte|liebe[rs]?\s|hallo|guten tag|moin|hi\s)/i.test(first.t) && first.t.length < 70;
+  if (isAnrede) {
+    if (!/[,!:]$/.test(first.t)) add(first.s, first.s + first.t.length, "punct", "anredeComma", first.t + ",");
+    const next = lines[1];
+    const m = next && /^(Vielen|Ich|Wir|Leider|Es|Danke|Hiermit|Wie|Zunächst|Bezüglich|Gerne|Heute|Gerade|Habt|Vor|Zu|In|Mit|Als|Seit)(?![A-Za-zäöüß])/.exec(next.t);
+    if (m && /,$/.test(first.t)) add(next.s, next.s + m[1].length, "orth", "afterAnrede", m[1].toLowerCase());
+  }
+  lines.forEach((ln, i) => {
+    const prev = lines[i - 1], next = lines[i + 1], head = ln.t.split(/\s/)[0];
+    if (prev && /[.!?]$/.test(prev.t) && /^[a-zäöü]/.test(ln.t)) add(ln.s, ln.s + head.length, "orth", "start", head[0].toUpperCase() + head.slice(1));
+    if (words(ln.t) >= 5 && !/[.!?,:;…"“)]$/.test(ln.t) && !/grüße|grüßen|gruß|^betreff/i.test(ln.t) && (!next || /^[A-ZÄÖÜ]/.test(next.t))) { const last = ln.t.split(/\s/).pop(); add(ln.s + ln.t.length - last.length, ln.s + ln.t.length, "punct", "noDot", last + "."); }
+  });
+  each(new RegExp(`([.!?]["“]?[ \\t]+)([a-zäöü][${L}]*)`, "g"), (m, s) => {
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(?:[a-zA-Z]|bzw|usw|ca|Nr|ggf|evtl|inkl|Dr|St|Hr|Fr|etc|vgl)\.\s*$|\d\.\s*$/.test(text.slice(0, s))) return;
+    add(s, s + m[2].length, "orth", "start", m[2][0].toUpperCase() + m[2].slice(1));
+  });
+
+  // words: misspellings, umlauts, nouns, doubles, typos
+  const tokens = []; { const rx = new RegExp(`[${L}]+(?:-[${L}]+)*`, "g"); let m; while ((m = rx.exec(text))) tokens.push({ w: m[0], s: m.index }); }
+  const own = new Set((cfg.known || "").toLowerCase().match(/[a-zäöüß]+(?:-[a-zäöüß]+)*/g) || []);
+  tokens.forEach((t, i) => {
+    const k = t.w.toLowerCase(), end = t.s + t.w.length, prev = tokens[i - 1];
+    const keepCase = (f) => /^[A-ZÄÖÜ]/.test(t.w) ? f[0].toUpperCase() + f.slice(1) : f;
+    if (ltOwn(LT_MISSPELT, k)) return add(t.s, end, "orth", "spell", keepCase(LT_MISSPELT[k]));
+    if (ltOwn(LT_UMLAUT, k)) return add(t.s, end, "orth", "umlaut", keepCase(LT_UMLAUT[k]));
+    if (prev && prev.w.toLowerCase() === k && /^[ \t]+$/.test(text.slice(prev.s + prev.w.length, t.s)) && !/^(die|das|sie|der)$/.test(k)) add(prev.s, end, "orth", "double", prev.w);
+    const e = lex.get(k);
+    if (t.w[0] === k[0] && k.length >= 4 && !SP_STOP.has(norm(k))) {
+      const det = prev && LT_DET.has(prev.w.toLowerCase());
+      const bySuffix = k.length >= 7 && /(?:ung|heit|keit|schaft|ungen|heiten|keiten|ionen|tät|ion)$/.test(k);
+      if ((e && e.low === 0 && (e.cap >= 3 || (e.cap >= 1 && det))) || (bySuffix && (!e || e.low === 0))) return add(t.s, end, "orth", "noun", t.w[0].toUpperCase() + t.w.slice(1));
+    }
+    if (k.length >= 5 && !own.has(k) && !ltKnown(lex, k) && !(prev && /^(Herr|Herrn|Frau|Firma)$/.test(prev.w))) {
+      const near = ltNear(lex, k);
+      if (near) add(t.s, end, "typo", "typo", keepCase(near.form));
+    }
+  });
+
+  each(/((?:[Vv]ielen|[Hh]erzlichen|[Bb]esten) )(dank)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + 4, "orth", "noun", "Dank"));
+
+  // polite forms in a letter to a customer
+  if (formal) {
+    each(/(^|[^A-Za-zÄÖÜäöüß])(ihnen)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + 5, "orth", "polite", "Ihnen"));
+    each(/((?:bitten|danken|informieren|versichern|benachrichtigen|kontaktieren) )(sie)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + 3, "orth", "polite", "Sie"));
+    each(/((?:für|über|auf|an|um) )(ihr(?:e[rnm]?)?)(?= (?:E-Mail|Mail|Verständnis|Nachricht|Geduld|Rückmeldung|Bestellung|Anfrage|Schreiben|Beschwerde|Antwort|Auftrag))/g, (m, s) => add(s, s + m[2].length, "orth", "polite", "I" + m[2].slice(1)));
+  }
+
+  // grammar
+  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Mm]it|[Vv]on|[Bb]ei|[Aa]us|[Ss]eit|[Gg]egenüber) (?:die|das))(?= [A-ZÄÖÜa-zäöü])/g, (m, s) => add(s, s + m[2].length, "gram", "dative", m[2].replace(/die$/, "der / den").replace(/das$/, "dem")));
+  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Ff]ür|[Oo]hne|[Gg]egen|[Dd]urch) (?:dem|einem|meinem|unserem|Ihrem|ihrem|seinem|diesem))(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "gram", "akk"));
+  const gender = (arts, nouns, map) => each(new RegExp(`(^|[^${L}])((?:${arts}) (?:${LT_ADJ} )?${nouns})(?![${L}-])`, "g"), (m, s) => {
+    // with an adjective the endings change too, so only the article is hinted then
+    const a = m[2].split(" "), art = ltOwn(map, a[0]) || a[0]; add(s, s + m[2].length, "gram", "gender", a.length > 2 ? art + " …" : art + " " + a[1]);
+  });
+  gender("[Dd]as|[Dd]em|[Ee]in|[Ee]inen|[Ee]inem|[Dd]ieses|[Dd]iesen|[Kk]ein|[Kk]einen|Ihr|ihr|[Uu]nser|[Mm]ein|[Dd]ein", LT_FEM, { das: "die", Das: "Die", dem: "der", Dem: "Der", ein: "eine", Ein: "Eine", einen: "eine", einem: "einer", dieses: "diese", diesen: "diese", kein: "keine", keinen: "keine", Ihr: "Ihre", ihr: "ihre", unser: "unsere", Unser: "Unsere", mein: "meine", dein: "deine" });
+  gender("[Dd]ie|[Ee]ine|[Ee]inen|[Dd]er|[Dd]iese", LT_NEUT, { die: "das", Die: "Das", eine: "ein", Eine: "Ein", einen: "ein", der: "das", diese: "dieses" });
+  gender("[Dd]ie|[Dd]as|[Ee]ine|[Dd]ieses", LT_MASC, { die: "der / den", das: "der / den", Die: "Der", Das: "Der", eine: "ein / einen", Eine: "Ein", dieses: "dieser / diesen" });
+  each(/(^|[.!?]\s+|\n\s*)((?:Leider|Deshalb|Deswegen|Außerdem|Danach|Dann|Heute|Morgen|Gestern|Natürlich|Selbstverständlich|Trotzdem|Daher|Darum|Zudem|Zunächst|Anschließend|Jetzt) (?:ich|wir|du|er|sie|es|man|Sie))(?![A-Za-zäöüß])/g,
+    (m, s) => add(s, s + m[2].length, "gram", "v2"));
+  each(/((?:,\s*|^|[.!?]\s+|\n\s*))((?:[Ww]eil|[Dd]ass|[Oo]bwohl|[Ww]enn|[Nn]achdem|[Bb]evor|[Oo]b|[Ff]alls|[Ss]obald|[Dd]amit) )/g, (m, s) => {
+    const from = s + m[2].length;
+    const clause = text.slice(from).split(/[,.!?;:\n]| und | oder | aber | denn /)[0];
+    const parts = clause.trim().split(/\s+/);
+    const i = parts.findIndex((w, n) => n >= 1 && LT_FINITE.has(w));
+    if (i < 1 || i >= parts.length - 1 || LT_FINITE.has(parts[parts.length - 1])) return;
+    // spoken answers have no commas, so only a verb right after the subject is safe to report
+    if (cfg.kind === "speech" && i > 2) return;
+    // a verb in second place is followed by an object or an adverb; "haben sollten" or "ist bzw. …" is not
+    const next = parts[i + 1];
+    if (!(LT_DET.has(next.toLowerCase()) || /^(nicht|kein|keine|keinen|sehr|noch|schon|leider|gerade|heute|morgen|viel|viele|zu|so|auch|immer|jetzt)$/.test(next) || /^[A-ZÄÖÜ]/.test(next))) return;
+    const at = clause.indexOf(" " + parts[i] + " ");
+    if (at >= 0) add(s, from + at + 1 + parts[i].length, "gram", "verbEnd");
+  });
+  each(/(^|[^A-Za-zÄÖÜäöüß])((?:besser|mehr|weniger|größer|kleiner|schneller|später|früher|länger|teurer|billiger|höher|anders|lieber) wie)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "gram", "als", m[2].replace(/wie$/, "als")));
+  each(/((?:hoffen?|denken?|glauben?|finden?|weiß|wissen|versichern|bedauern|schade|sicher),? )(das)(?= (?:ich|du|er|sie|Sie|wir|ihr|es|unser|Ihre?) )/g, (m, s) => add(s, s + 3, "gram", "dass", "dass"));
+  each(/(^|[^A-Za-zÄÖÜäöüß])([Ww]egen (?:dem|einem|meinem|Ihrem|unserem))(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "style", "wegen", "wegen des / eines …"));
+  for (const r of SP_RULES) {
+    if (/придаточном/.test(r.hint)) continue; // covered by the clause rule above
+    r.rx.lastIndex = 0;
+    for (const m of text.matchAll(r.rx)) out.push({ s: m.index, e: m.index + m[0].length, type: "gram", hint: r.hint, fix: r.ex });
+  }
+
+  // register and style
+  if (formal) {
+    each(/(^|[^A-Za-zÄÖÜäöüß])([Dd]u|[Dd]ich|[Dd]ir|[Dd]ein(?:e|en|em|er)?)(?![A-Za-zäöüß-])/g, (m, s) => add(s, s + m[2].length, "style", "duForm", "Sie / Ihnen / Ihr"));
+    each(/(^|[^A-Za-zÄÖÜäöüß])(Hallo|Hi|Hey|Tschüss|LG|MfG|VG|[Ss]uper|[Kk]rass|[Hh]alt|[Ee]cht|[Kk]ein Ding)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "style", "informal"));
+  }
+  each(/((?:^|[.!?]\s+)Ich [^.!?]*[.!?]\s+Ich [^.!?]*[.!?]\s+)(Ich)(?![A-Za-zäöüß])/g, (m, s) => add(s, s + 3, "style", "ichStart"));
+
+  // one mark per place: the more serious kind wins
+  out.sort((a, b) => LT_RANK[b.type] - LT_RANK[a.type] || a.s - b.s);
+  const keep = [];
+  for (const e of out) if (!keep.some(k => e.s < k.e && e.e > k.s)) keep.push(e);
+  return keep.sort((a, b) => a.s - b.s);
+}
+
+// parts of the text type: {l: Russian label, st: ok|warn|bad, ex: German example}
+function ltStructure(text, cfg) {
+  const n = " " + norm(text) + " ", lines = text.split("\n").map(s => s.trim()).filter(Boolean);
+  const has = (...xs) => xs.some(x => n.includes(norm(x)) && (x[0] !== " " || n.includes(" " + norm(x) + " ")));
+  const first = lines[0] || "", end = text.trim().slice(-120);
+  const greeted = /(grüße|grüßen|gruß)(?![a-zäöüß])/i.test(end);
+  const signed = /(?:[Gg]rüße|[Gg]rüßen|[Gg]ruß)\s*,?\s+(?:(?:[Ii]hre?|[Dd]eine?|[Ee]uer|[Ee]ure)\s+)?[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+[^\n]{0,40}$/.test(end);
+  const row = (id, l, ok, ex, st) => ({ id, l, st: st || (ok ? "ok" : "bad"), ex });
+  if (cfg.kind === "beschwerde") {
+    const to = (cfg.task && cfg.task.to) || "";
+    const [anr, name] = to.split(" ");
+    const anrOk = /^sehr geehrte/i.test(first);
+    const nameOk = name ? new RegExp(`^Sehr geehrte${anr === "Herr" ? "r Herr" : " Frau"} (?:\\S+ )?${name}`).test(first) : anrOk;
+    const formalEnd = /(mit freundlichen grüßen|freundliche grüße|mit besten grüßen)/i.test(text);
+    const sorry = has("entschuldig", "bedauer", "leid tut") || /tut (uns|mir) [^.!?]{0,30}leid(?![a-z])/i.test(text);
+    return [
+      row("anrede", "Обращение по фамилии", nameOk, name ? `Sehr geehrte${anr === "Herr" ? "r Herr" : " Frau"} ${name},` : "Sehr geehrte Frau …,", nameOk ? "ok" : anrOk || /^(liebe|guten tag)/i.test(first) ? "warn" : "bad"),
+      row("bezug", "Благодарность и ссылка на письмо клиента", has("vielen dank für", "danke für", "herzlichen dank", "ihre e-mail", "ihre mail", "ihre nachricht", "ihr schreiben", "bezug", "ihre beschwerde"), "vielen Dank für Ihre E-Mail vom …"),
+      row("sorry", "Извинение или сожаление", sorry, "Wir bedauern die entstandenen Unannehmlichkeiten sehr.", sorry ? "ok" : cfg.task && cfg.task.softSorry ? "warn" : "bad"),
+      cfg.task && cfg.task.noReason ? null : row("reason", "Объяснение причины", has("weil", "grund", "aufgrund", "wegen", " da ", "ursache", "herausgestellt", "festgestellt"), "Der Grund dafür war, dass …"),
+      row("solve", "Решение проблемы", has("wir werden", "ich werde", "wir bieten", "bieten wir", "selbstverständlich", "wir schicken", "senden wir", "liefern", "techniker", "lösung", "korrigier", "übernehmen wir", "wir übernehmen", "wir sorgen", "versichern"), "Selbstverständlich werden wir …"),
+      row("close", "Заключительная вежливая фраза", has("wir hoffen", "ich hoffe", "freuen uns", "freue mich", "rückfragen", "verständnis", "zur verfügung", "bei fragen", "weitere gute zusammenarbeit", "würden uns freuen", "lassen sie uns wissen"), "Wir freuen uns auf eine weitere gute Zusammenarbeit."),
+      row("greet", "Формула прощания", formalEnd, "Mit freundlichen Grüßen", formalEnd ? "ok" : greeted ? "warn" : "bad"),
+      row("sign", "Имя после прощания", signed, "Mit freundlichen Grüßen\nMax Muster", signed ? "ok" : greeted ? "warn" : "bad"),
+    ].filter(Boolean);
+  }
+  const topic = spKeys(cfg.topic || ""), ans = spWords(text), hit = topic.filter(k => spHas(ans, k));
+  const need = Math.min(4, Math.ceil(topic.length * 0.25));
+  const topicOk = hit.length >= need;
+  return [
+    row("anrede", "Обращение", /^(liebe|hallo|sehr geehrte|guten tag|hi\s|moin)/i.test(first), "Liebe Kolleginnen und Kollegen,"),
+    row("intro", "Вступление: о чём идёт речь", has("gehört", "gelesen", "erfahren", "thema", "plant", "möchte", "vorschlag", "diskussion", "mitbekommen", "firma will", "geschäftsleitung"), "Ich habe gehört, dass unsere Firma plant, …"),
+    row("topic", "Тема задания раскрыта", topicOk, topic.slice(0, 6).join(", "), topicOk ? "ok" : hit.length ? "warn" : "bad"),
+    row("pro", "Аргумент «за»", has("einerseits", "vorteil", "positiv", "dafür", "gut finde", "finde es gut", "ist gut", "praktisch", "nützlich", "sinnvoll", "gute idee"), "Ein Vorteil ist, dass …"),
+    row("contra", "Аргумент «против»", has("andererseits", "nachteil", "allerdings", "negativ", "dagegen", "problem", "aber", "jedoch", "schwierig"), "Andererseits muss man bedenken, dass …"),
+    row("opinion", "Собственное мнение", has("meiner meinung", "ich finde", "ich denke", "ich glaube", "ich bin dafür", "ich bin dagegen", "aus meiner sicht", "persönlich", "ich halte", "meiner ansicht"), "Meiner Meinung nach …"),
+    row("why", "Обоснование мнения", has("weil", "denn", " da ", "deshalb", "deswegen", "aus diesem grund", "darum", "daher"), "…, weil …"),
+    row("close", "Предложение или вывод в конце", has("was denkt", "was denken", "wie seht", "wie sehen", "schlage vor", "vorschlagen", "zusammenfass", "abschließend", "zum schluss", "was haltet", "freue mich auf", "was meint", "insgesamt"), "Was denkt ihr darüber?"),
+    row("greet", "Прощание и имя", signed, "Viele Grüße\nMax", signed ? "ok" : greeted ? "warn" : "bad"),
+  ];
+}
+
+const LT_PTS = { beschwerde: [7, 5, 3, 0], forum: [14, 10.5, 5.5, 0] };
+const LT_CRIT = [9, 7, 3.5, 0];
+const LT_LV = ["A", "B", "C", "D"];
+
+// the whole check; ltReport() draws it. cfg: {kind, id, target:[lo,hi], topic, known, rede}
+function ltCheck(text, cfg) {
+  const task = cfg.kind === "beschwerde" ? ltOwn(BW_TASKS, cfg.id) : null;
+  const lex = ltLexicon();
+  const ws = spWords(text), n = words(text);
+  const raw = text.toLowerCase().match(/[a-zäöüß]{2,}/g) || [];
+  const known = raw.length ? raw.filter(w => ltKnown(lex, w) || ltOwn(LT_UMLAUT, w)).length / raw.length : 0;
+  const german = raw.length >= 5 && known >= 0.55;
+  // a text copied from the customer's e-mail is not an answer
+  const src = " " + spWords(cfg.known || "").join(" ") + " ";
+  let copied = 0; for (let i = 0; i + 6 <= ws.length; i++) if (src.includes(" " + ws.slice(i, i + 6).join(" ") + " ")) copied++;
+  const copy = ws.length >= 20 && copied / (ws.length - 5) > 0.4;
+
+  const errs = ltErrors(text, { kind: cfg.kind, known: cfg.known });
+  const struct = ltStructure(text, { kind: cfg.kind, task, topic: cfg.topic });
+  const nt = " " + norm(text) + " ";
+  // a keyword with a leading space must start a word, with a trailing space also end it
+  const find = (a) => nt.includes((a[0] === " " ? " " : "") + norm(a) + (/ $/.test(a) ? " " : ""));
+  const points = task ? task.points.map(p => { const hit = p.kw.filter(g => g.some(find)).length; return { l: p.l, st: hit === p.kw.length ? "ok" : hit ? "warn" : "bad" }; }) : [];
+  const discount = !!(task && !task.discount && /rabatt|preisnachlass|gutschein|gutschrift/.test(nt));
+  const mixed = cfg.kind === "forum" && /(^|[^A-Za-zäöüß])(ihr seid|ihr habt|euch|eure?[nmr]?|du|dich|dir)(?![A-Za-zäöüß])/i.test(text) && /[a-zäöüß,] (Sie|Ihnen)(?![A-Za-zäöüß])/.test(text);
+
+  const flat = " " + ws.join(" ") + " ";
+  const conn = SP_CONN.filter(c => flat.includes(" " + c + " "));
+  const sub = (text.match(/(^|[^A-Za-zäöüß])(weil|dass|obwohl|wenn|damit|nachdem|bevor|ob|falls|sobald|sodass|während|indem)(?![A-Za-zäöüß])/gi) || []).length;
+  const sents = text.split(/[.!?]+(?:\s+|$)|\n+/).map(s => s.trim()).filter(s => words(s) >= 3);
+  const avg = sents.length ? Math.round(n / sents.length) : n;
+  const paras = text.split("\n").filter(s => words(s) >= 6).length;
+  const ttr = ws.length ? new Set(ws).size / ws.length : 0;
+  const freq = Object.create(null); ws.forEach(w => { if ((w.length >= 4 && !SP_STOP.has(w)) || ltOwn(SP_SYN, w)) freq[w] = (freq[w] || 0) + 1; });
+  const reps = Object.entries(freq).filter(([w, c]) => c >= (ltOwn(SP_SYN, w) ? 3 : 4)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const rede = [...new Set((cfg.rede || []).filter(s => { const c = rmCore(s); return c && flat.includes(" " + c + " "); }))].slice(0, 8);
+
+  const [lo, hi] = cfg.target;
+  const val = (x) => x.st === "ok" ? 1 : x.st === "warn" ? 0.5 : 0;
+  const share = (a) => a.length ? a.reduce((s, x) => s + val(x), 0) / a.length : 0;
+  // I: content
+  const ratio = points.length ? 0.65 * share(points) + 0.35 * share(struct) : share(struct);
+  let i = ratio >= 0.85 ? 0 : ratio >= 0.65 ? 1 : ratio >= 0.4 ? 2 : 3;
+  if (n < lo * 0.7) i = Math.max(i, 1);
+  if (n < lo * 0.5) i = Math.max(i, 2);
+  if (discount && i === 0) i = 1;
+  if (copy) i = Math.max(i, 2);
+  // II: coherence and register
+  const style = errs.filter(e => e.type === "style").length;
+  const two = (conn.length >= 5 ? 2 : conn.length >= 3 ? 1 : 0) + (paras >= 3 ? 2 : paras >= 2 ? 1 : 0) + (rede.length >= 3 ? 2 : rede.length >= 1 ? 1 : 0) - Math.min(3, style + (mixed ? 2 : 0));
+  let ii = two >= 5 ? 0 : two >= 3 ? 1 : two >= 1 ? 2 : 3;
+  // III: correctness, weighted errors per 100 words
+  const weight = errs.reduce((s, e) => s + (e.type === "gram" || e.type === "orth" ? 1 : e.type === "punct" || e.type === "typo" ? 0.5 : 0), 0);
+  const rate = n ? weight * 100 / n : 100;
+  let iii = rate <= 2 ? 0 : rate <= 5 ? 1 : rate <= 10 ? 2 : 3;
+  // IV: range of vocabulary and sentence building
+  const four = (sub >= 4 ? 2 : sub >= 2 ? 1 : 0) + (ttr >= 0.55 ? 2 : ttr >= 0.42 ? 1 : 0) + (avg >= 10 && avg <= 24 ? 2 : avg >= 7 && avg <= 30 ? 1 : 0) - (reps.length >= 3 ? 1 : 0);
+  let iv = four >= 5 ? 0 : four >= 3 ? 1 : four >= 2 ? 2 : 3;
+  if (n < lo * 0.7) { ii = Math.max(ii, 2); iii = Math.max(iii, 1); iv = Math.max(iv, 2); }
+  if (n < 30 || !german || ratio < 0.15) i = ii = iii = iv = 3;
+
+  const mx = WMAX[cfg.kind];
+  const inhalt = LT_PTS[cfg.kind][i];
+  const sprache = Math.round((LT_CRIT[ii] + LT_CRIT[iii] + LT_CRIT[iv]) / 27 * mx.sprache * 2) / 2;
+  const total = inhalt + sprache, max = mx.inhalt + mx.sprache;
+
+  const todo = [];
+  if (!german) todo.push("Это не похоже на связный немецкий текст.");
+  if (copy) todo.push("Не переписывайте письмо клиента: ответьте своими словами.");
+  if (n < lo) todo.push("Добавьте текст до нужного объёма.");
+  if (n > hi + 60) todo.push("Сократите текст: на экзамене длинное письмо отнимает время и добавляет ошибки.");
+  if (points.some(p => p.st !== "ok")) todo.push("Выполните все поручения руководителя.");
+  if (discount) todo.push("Руководитель не просил о скидке: не предлагайте её.");
+  if (struct.some(p => p.st !== "ok")) todo.push("Добавьте недостающие части письма.");
+  if (errs.some(e => e.type !== "style")) todo.push("Исправьте подчёркнутые ошибки.");
+  if (mixed) todo.push("Выберите один стиль обращения: ihr или Sie, и не смешивайте их.");
+  if (style) todo.push("Проверьте стиль в отмеченных местах.");
+  if (paras < 3) todo.push("Разделите текст на абзацы.");
+  if (conn.length < 4 || sub < 2) todo.push("Свяжите предложения: weil, dass, deshalb, außerdem, trotzdem.");
+  if (reps.length) todo.push("Замените повторы синонимами.");
+
+  return { kind: cfg.kind, text, n, lo, hi, chars: text.length, charsNs: text.replace(/\s/g, "").length, sentences: sents.length, paras, avg, errs, struct, points, discount, mixed, conn, sub, reps, rede, german, copy,
+    levels: [i, ii, iii, iv].map(x => LT_LV[x]), inhalt, sprache, total, max, todo };
+}
+
+// the learner's text with numbered coloured marks, and the matching list of corrections
+function ltMarked(text, errs) {
+  const view = h("div", { class: "letterview lt-view", lang: "de" }), marks = [], rows = [];
+  let p = 0;
+  errs.forEach((e, i) => {
+    view.append(text.slice(p, e.s));
+    marks[i] = h("mark", { class: "lt-" + e.type, title: e.fix, onclick: () => rows[i] && rows[i].scrollIntoView({ behavior: "smooth", block: "center" }) }, text.slice(e.s, e.e), h("sup", null, String(i + 1)));
+    view.append(marks[i]); p = e.e;
+  });
+  view.append(text.slice(p));
+  // a correction of spaces only would look identical on both sides: show them as ␣
+  const pair = (e) => { const a = text.slice(e.s, e.e), b = e.fix; return b && a.replace(/\s/g, "") === b.replace(/\s/g, "") ? [a, b].map(x => x.replace(/\s/g, "␣")) : [a, b]; };
+  const list = errs.length ? h("div", { class: "errlist" }, errs.map((e, i) => (rows[i] = h("div", { class: "err", onmouseenter: () => marks[i].classList.add("on"), onmouseleave: () => marks[i].classList.remove("on") },
+    h("div", { class: "row" }, h("span", { class: "chip lt-" + e.type }, String(i + 1)), h("span", { class: "chip" }, LT_TYPE[e.type]),
+      h("span", { lang: "de" }, h("s", null, pair(e)[0]), e.fix ? "  →  " : null, e.fix ? h("ins", null, pair(e)[1]) : null)),
+    h("span", { class: "small muted" }, e.hint || LT_MSG[e.key]))))) : null;
+  return { view, list };
+}
+
+function ltReport(d) {
+  const chip = (st, t) => h("span", { class: "chip " + st }, t);
+  const row = (st, mark, ...kids) => h("div", { class: "err sp-row" }, h("div", { class: "sp-line" }, chip(st, mark), h("div", { class: "grow" }, kids)));
+  const sec = (title, ...kids) => h("div", { class: "stack" }, h("div", { class: "eyebrow" }, title), kids);
+  const mark = (st) => st === "ok" ? "✓" : st === "warn" ? "~" : "✗";
+  const lvSt = (l) => l === "A" || l === "B" ? "ok" : l === "C" ? "warn" : "bad";
+  const pct = d.total / d.max;
+  const marked = ltMarked(d.text, d.errs);
+  const count = (t) => d.errs.filter(e => e.type === t).length;
+  const crit = ["I · Выполнение задания", "II · Связность и оформление", "III · Грамматика и правописание", "IV · Словарный запас и предложения"];
+  const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
+  return h("div", { class: "card stack sp-report lt-report" },
+    h("div", { class: "spread" }, h("h2", null, "Проверка письма без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "result" }, h("span", { class: "big" }, `${d.total}/${d.max}`), chip(pct >= .6 ? "ok" : pct >= .4 ? "warn" : "bad", pct >= .6 ? "на уровне сдачи" : "пока ниже 60%"),
+      h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Проверка по правилам и словарю. Смысл и все возможные ошибки она не оценивает: экзаменатор может поставить другие баллы.")),
+    h("div", { class: "crit" }, crit.map((c, i) => h("div", null, h("span", { class: "small muted" }, c), h("span", null, chip(lvSt(d.levels[i]), d.levels[i]))))),
+    h("div", { class: "stats" }, stat(d.n, "слов"), stat(d.chars, "знаков с пробелами"), stat(d.charsNs, "знаков без пробелов"), stat(d.sentences, "предложений"), stat(d.paras, "абзацев")),
+    h("p", { class: "small muted", style: "margin:0" }, h("span", null, "Цель по объёму в словах:"), ` ${d.lo}–${d.hi}`),
+    d.todo.length ? sec("Что доработать", h("ul", { class: "lt-todo" }, d.todo.map(t => h("li", null, t)))) : null,
+    sec("Ваш текст с пометками",
+      h("div", { class: "row lt-legend" }, Object.keys(LT_TYPE).map(t => count(t) ? h("span", { class: "chip lt-" + t }, h("span", null, LT_TYPE[t]), " " + count(t)) : null), d.errs.length ? null : chip("ok", "Ошибок по правилам не найдено")),
+      marked.view),
+    marked.list,
+    d.points.length ? sec("Поручения руководителя (по ключевым словам)", h("div", { class: "errlist" },
+      d.points.map(x => row(x.st, mark(x.st), h("span", { lang: "de" }, x.l), x.st === "ok" ? null : h("div", { class: "small muted" }, x.st === "warn" ? "Пункт упомянут не полностью." : "Этот пункт не найден в письме."))),
+      d.discount ? row("bad", "!", h("span", null, "Руководитель не просил о скидке: не предлагайте её.")) : null)) : null,
+    sec("Структура", h("div", { class: "errlist" }, d.struct.map(x => row(x.st, mark(x.st), h("span", null, x.l), x.st === "ok" ? null : h("div", { class: "small muted", style: "white-space:pre-line" }, h("span", null, "Например:"), " ", h("span", { lang: "de" }, x.ex)))))),
+    sec("Язык уровня B2", h("div", { class: "errlist" },
+      row(d.conn.length >= 4 ? "ok" : "warn", String(d.conn.length), h("b", null, "Связки"), d.conn.length ? h("div", { class: "small", lang: "de" }, d.conn.join(", ")) : null),
+      row(d.sub >= 3 ? "ok" : "warn", String(d.sub), h("b", null, "Придаточные предложения")),
+      row(d.rede.length >= 3 ? "ok" : "warn", String(d.rede.length), h("b", null, "Redemittel"), d.rede.length ? h("div", { class: "small", lang: "de" }, d.rede.join(" · ")) : null),
+      row(d.avg >= 10 && d.avg <= 24 ? "ok" : "warn", String(d.avg), h("span", null, "Слов в предложении в среднем")),
+      d.reps.map(([w, c]) => row("warn", "×" + c, h("b", { lang: "de" }, w), ltOwn(SP_SYN, w) ? h("div", { class: "small muted" }, h("span", null, "Синонимы:"), " ", h("span", { lang: "de" }, SP_SYN[w])) : null)))));
+}
+/* ---------- virtual conversation partner for Sprechen without AI ----------
+   A scripted partner in the browser: it leads through the task, asks again, objects, answers questions and at the end rates
+   the learner by rules (content, interaction, grammar, vocabulary). No AI service is called. */
+
+// Teil 1 per topic: k = word stems that show a point was covered, q = examiner questions (1B), talk = the colleague's part (1C), ans = the reply to a question
+const PX_SP1 = {
+  "SP1-1": { k: [["beruf", "arbeite", "ich bin", "ausbildung"], ["tag", "morgens", "uhr", "beginn", "danach", "feierabend"], ["gefällt", "spaß", "schwierig", "anstrengend", "mag", "stress"], ["zukunft", "möchte", "plane", "weiterbildung", "später", "ziel"]],
+    q: ["Welche Eigenschaften braucht man in Ihrem Beruf?", "Würden Sie Ihren Beruf weiterempfehlen? Warum?"],
+    talk: "Ich arbeite als Pflegekraft in einem Altenheim. Mein Dienst beginnt oft schon um sechs Uhr, und die Schichten wechseln jede Woche. Besonders gefällt mir der Kontakt mit den Menschen, aber der Personalmangel macht die Arbeit anstrengend.",
+    ans: "Am schwierigsten finde ich die Nachtschichten, weil ich danach schlecht schlafe." },
+  "SP1-2": { k: [["arbeite", "firma", "büro", "werkstatt", "betrieb", "arbeitsplatz"], ["gefällt", "mag", "toll", "angenehm", "gut"], ["ändern", "verbessern", "würde", "lieber", "wünsche"], ["atmosphäre", "team", "kollegen", "klima", "stimmung"]],
+    q: ["Was brauchen Sie, um gut arbeiten zu können?", "Wie lösen Sie Konflikte in Ihrem Team?"],
+    talk: "Ich arbeite in einem Großraumbüro mit zwölf Personen. Die Zusammenarbeit finde ich sehr angenehm, weil man schnell Hilfe bekommt. Leider ist es oft laut, deshalb würde ich gern ruhige Räume einrichten.",
+    ans: "Wenn es zu laut ist, benutze ich Kopfhörer oder arbeite einen Tag zu Hause." },
+  "SP1-3": { k: [["wichtig", "wissen", "neu", "entwickl"], ["kurs", "weiterbildung", "seminar", "schulung", "plane"], ["bezahl", "kosten", "arbeitgeber", "selbst", "jobcenter", "euro"], ["vorteil", "chance", "gehalt", "besser", "karriere"]],
+    q: ["Sollte jeder Betrieb Weiterbildungen anbieten? Warum?", "Wie lernen Sie am liebsten: in einem Kurs oder allein?"],
+    talk: "Ich habe letztes Jahr einen Computerkurs besucht. Der Kurs fand abends statt und dauerte drei Monate. Mein Arbeitgeber hat die Hälfte bezahlt, und jetzt arbeite ich viel schneller.",
+    ans: "Die andere Hälfte habe ich selbst bezahlt, das waren ungefähr zweihundert Euro." },
+  "SP1-4": { k: [["lieber", "allein", "team", "gern"], ["vorteil", "hilfe", "gemeinsam", "ideen", "unterstütz"], ["nachteil", "konflikt", "streit", "dauert", "schwierig", "problem"], ["beispiel", "erfahrung", "einmal", "bei uns", "letzte"]],
+    q: ["Welche Rolle übernehmen Sie meistens in einem Team?", "Was tun Sie, wenn jemand im Team seine Aufgaben nicht erledigt?"],
+    talk: "Ich arbeite lieber allein, weil ich mich dann besser konzentrieren kann. Bei Teamarbeit dauern Entscheidungen oft sehr lange. Trotzdem frage ich gern meine Kollegen, wenn ich ein Problem habe.",
+    ans: "Wenn es eilt, entscheide ich selbst und informiere danach das Team." },
+  "SP1-5": { k: [["homeoffice", "zu hause", "zuhause", "bedeutet"], ["vorteil", "spar", "flexib", "ruhe", "fahrzeit"], ["nachteil", "einsam", "kontakt", "ablenk", "fehl", "schwierig"], ["meinung", "finde", "denke", "glaube", "persönlich"]],
+    q: ["Für welche Berufe ist Homeoffice nicht geeignet?", "Wie kann man im Homeoffice Arbeit und Privatleben trennen?"],
+    talk: "In meiner Firma darf man zwei Tage pro Woche zu Hause arbeiten. Dadurch spare ich fast zwei Stunden Fahrzeit. Allerdings fehlen mir manchmal die Gespräche mit den Kollegen.",
+    ans: "Deshalb treffen wir uns jeden Dienstag alle im Büro." },
+  "SP1-6": { k: [["problem", "fehler", "schwierig", "passiert"], ["reagiert", "angerufen", "informiert", "gesprochen", "entschieden", "dann habe"], ["am ende", "schließlich", "gelöst", "ergebnis", "zum glück"], ["gelernt", "seitdem", "zukunft", "daraus"]],
+    q: ["Würden Sie heute anders reagieren? Wie?", "Wer hat Ihnen bei dem Problem geholfen?"],
+    talk: "Einmal habe ich eine Bestellung falsch eingegeben, und der Kunde bekam doppelt so viel Ware. Ich habe sofort meine Chefin informiert und den Kunden angerufen. Wir haben die Ware abgeholt, und seitdem prüfe ich jede Bestellung zweimal.",
+    ans: "Zum Glück war der Kunde freundlich und hat sich sogar für den schnellen Anruf bedankt." },
+  "SP1-7": { k: [["ausbildung", "studium", "schule", "studiert", "gelernt"], ["erste", "erfahrung", "praktikum", "angefangen"], ["weil", "interess", "entschieden", "spaß"], ["ziel", "zukunft", "möchte", "plane", "später"]],
+    q: ["Wer hat Sie bei der Berufswahl unterstützt?", "Welchen Beruf wollten Sie als Kind haben?"],
+    talk: "Nach der Schule habe ich zuerst ein Praktikum in einer Werkstatt gemacht. Dort habe ich gemerkt, dass ich gern mit den Händen arbeite. Danach habe ich eine Ausbildung zum Mechatroniker begonnen.",
+    ans: "Die Ausbildung hat dreieinhalb Jahre gedauert." },
+  "SP1-8": { k: [["gefahr", "unfall", "verletz", "risiko", "gefährlich"], ["regel", "vorschrift", "schutz", "helm", "schulung"], ["verantwort", "chef", "arbeitgeber", "zuständig", "beauftragte"], ["jeder", "selbst", "aufpassen", "vorsichtig", "achten"]],
+    q: ["Was würden Sie tun, wenn ein Kollege keine Schutzkleidung trägt?", "Haben Sie schon einmal einen Arbeitsunfall erlebt?"],
+    talk: "In unserem Lager müssen alle Sicherheitsschuhe und Warnwesten tragen. Einmal im Jahr gibt es eine Sicherheitsschulung. Ich finde, dass jeder selbst aufpassen muss, aber die Firma sollte die Ausrüstung bezahlen.",
+    ans: "Ja, bei uns bezahlt die Firma die Schuhe und die Westen." },
+  "SP1-9": { k: [["branche", "firma", "betrieb", "unternehmen", "arbeitgeber"], ["produkt", "dienstleistung", "verkauf", "herstell", "biete"], ["abteilung", "buchhaltung", "lager", "personal", "produktion"], ["besonder", "bekannt", "groß", "klein", "seit"]],
+    q: ["Warum haben Sie sich für diesen Arbeitgeber entschieden?", "Was könnte Ihr Arbeitgeber verbessern?"],
+    talk: "Mein Arbeitgeber ist ein Familienunternehmen, das Möbel herstellt. Wir haben eine Produktion, ein Lager und eine kleine Verkaufsabteilung. Das Besondere ist, dass wir nur Holz aus der Region verwenden.",
+    ans: "Insgesamt arbeiten bei uns ungefähr sechzig Leute." },
+  "SP1-10": { k: [["sicher", "vertrag", "befristet"], ["lohn", "gehalt", "verdien", "geld", "bezahl"], ["karriere", "aufstieg", "chance", "beförder", "weiterbildung"], ["kommunikation", "besprechung", "informier", "gespräch"], ["beispiel", "erfahrung", "bei uns", "einmal", "früher"]],
+    q: ["Was ist Ihnen wichtiger: ein sicherer Arbeitsplatz oder ein hohes Gehalt?", "Wie erfahren Sie wichtige Neuigkeiten in Ihrer Firma?"],
+    talk: "Für mich ist die Kommunikation in der Firma besonders wichtig. Bei meiner früheren Stelle haben wir Änderungen oft zu spät erfahren. Jetzt gibt es jede Woche eine kurze Besprechung, und alle können Fragen stellen.",
+    ans: "Die Besprechung dauert nur fünfzehn Minuten, deshalb kommen alle gern." },
+  "SP1-11": { k: [["zuerst", "danach", "schule", "ausbildung", "praktikum", "stelle"], ["eltern", "mutter", "vater", "lehrer", "freund", "person", "onkel", "tante"], ["motiv", "interess", "spaß", "wollte"], ["folge", "heute", "dadurch", "deshalb", "ergebnis"]],
+    q: ["Würden Sie heute denselben Beruf wählen?", "Welchen Rat geben Sie jungen Menschen bei der Berufswahl?"],
+    talk: "Meine Tante war Köchin, und ich durfte ihr oft helfen. Deshalb habe ich nach der Schule eine Ausbildung in einem Restaurant gemacht. Die Arbeitszeiten sind schwierig, aber ich bereue meine Entscheidung nicht.",
+    ans: "Am meisten motiviert mich, wenn die Gäste zufrieden sind." },
+  "SP1-12": { k: [["vorbild", "mutter", "vater", "lehrer", "chef", "freund", "onkel", "tante", "oma", "opa"], ["eigenschaft", "geduld", "ehrlich", "fleißig", "freundlich", "mutig", "hilfsbereit", "zuverlässig"], ["einfluss", "gelernt", "beeinflusst", "seitdem", "motiviert"]],
+    q: ["Was würde Ihr Vorbild zu Ihrer heutigen Arbeit sagen?", "Können Sie ein Beispiel erzählen, in dem Ihnen diese Person geholfen hat?"],
+    talk: "Mein Vorbild ist meine frühere Ausbilderin. Sie war sehr geduldig und hat jeden Fehler ruhig erklärt. Durch sie habe ich gelernt, keine Angst vor Fragen zu haben.",
+    ans: "Wir schreiben uns noch heute jedes Jahr zu Weihnachten." },
+  "SP1-13": { k: [["stellenanzeige", "internet", "angebot", "suche", "portal", "jobcenter", "agentur", "zeitung"], ["kontakt", "angerufen", "anrufen", "geschrieben", "messe"], ["bewerbung", "lebenslauf", "zeugnis", "gespräch", "anschreiben", "unterlagen"]],
+    q: ["Was war bei Ihrer Arbeitssuche am schwierigsten?", "Welche Rolle spielen persönliche Kontakte bei der Suche?"],
+    talk: "Ich habe meine letzte Stelle über eine Bekannte gefunden. Zuerst habe ich in der Firma angerufen und gefragt, ob sie jemanden suchen. Danach habe ich meinen Lebenslauf per E-Mail geschickt und wurde zum Gespräch eingeladen.",
+    ans: "Die Einladung kam schon nach einer Woche." },
+  "SP1-14": { k: [["beruf", "stelle", "firma", "beworben"], ["vorbereit", "informiert", "gelesen", "geübt", "recherch"], ["kleidung", "anzug", "hemd", "bluse", "angezogen", "getragen"], ["frage", "stärke", "schwäche", "gefragt"]],
+    q: ["Welche Frage sollte man selbst im Gespräch stellen?", "Wie gehen Sie mit Nervosität um?"],
+    talk: "Vor meinem Gespräch habe ich die Internetseite der Firma genau gelesen. Ich habe eine saubere Jeans und ein Hemd getragen, weil es eine Werkstatt war. Die schwierigste Frage war, was meine Schwächen sind.",
+    ans: "Ich habe ehrlich gesagt, dass ich manchmal zu ungeduldig bin, aber daran arbeite." },
+  "SP1-15": { k: [["dienstleistung", "angebot", "biete", "service", "merkmal"], ["kunde", "nutzen", "hilft", "spart", "bequem"], ["vorteil", "nachteil", "teuer", "günstig"], ["erfolg", "beliebt", "nachfrage", "zufrieden", "bewertung"]],
+    q: ["Wie könnte man diese Dienstleistung noch verbessern?", "Wie gewinnt man dafür neue Kunden?"],
+    talk: "Ich möchte über einen Lieferservice für ältere Menschen sprechen. Die Kunden bestellen am Telefon, und wir bringen die Einkäufe bis in die Küche. Das ist sehr praktisch, aber die Fahrten kosten viel Zeit.",
+    ans: "Die Lieferung kostet fünf Euro, ab fünfzig Euro Einkauf ist sie kostenlos." },
+  "SP1-16": { k: [["produkt", "dienstleistung", "idee", "anbieten", "verkaufen", "eröffnen", "gründen"], ["besonder", "anders", "neu", "vorteil", "einzigartig"], ["zielgruppe", "kunden", "familien", "studenten", "senioren", "menschen"]],
+    q: ["Wie würden Sie Ihre Idee finanzieren?", "Welche Risiken sehen Sie bei Ihrer Idee?"],
+    talk: "Meine Geschäftsidee ist ein kleines Café mit einer Fahrradwerkstatt. Während man Kaffee trinkt, wird das Rad repariert. Meine Zielgruppe sind vor allem Pendler und Studierende.",
+    ans: "Am Anfang würde ich allein arbeiten und nur an Wochentagen öffnen." },
+};
+
+// Teil 2 per topic: open = start with the first question, say[i] = the partner's own answer to point i, q = questions for the other points
+const PX_SP2 = {
+  "SP2-1": { open: "Guten Morgen! Schön, dich zu sehen. Na, was hast du am Wochenende gemacht?", q: ["Und wie war das Wetter bei dir?", "Hast du für das nächste Wochenende schon etwas vor?"], say: ["Ich war mit Freunden wandern.", "Bei uns hat zum Glück die Sonne geschienen.", "Wir wollen nächstes Wochenende ein kleines Grillfest machen."] },
+  "SP2-2": { open: "Hallo! Ich bin gerade aus dem Urlaub zurück. Und du, wohin bist du in deinem letzten Urlaub gefahren?", q: ["Was hat dir dort am besten gefallen?", "Wohin möchtest du gern einmal fahren?"], say: ["Ich war eine Woche an der Ostsee.", "Mir hat besonders die Ruhe am Strand gefallen.", "Ich träume schon lange von einer Reise nach Norwegen."] },
+  "SP2-3": { open: "Hallo, du bist neu hier, oder? Was machst du eigentlich gern in deiner Freizeit?", q: ["Seit wann machst du das schon?", "Und warum gefällt dir das so gut?"], say: ["Ich spiele gern Volleyball in einem Verein.", "Ich bin seit ungefähr drei Jahren in meinem Verein.", "Mir gefällt vor allem, dass ich dabei mit anderen Menschen zusammen bin."] },
+  "SP2-4": { open: "Sag mal, du wohnst doch hier in der Gegend. Wie lange lebst du schon in deiner Stadt?", q: ["Was gefällt dir dort besonders?", "Und was fehlt dir in deiner Stadt?"], say: ["Ich lebe seit fünf Jahren hier.", "Ich mag die vielen Parks und die kurzen Wege.", "Mir fehlt ein gutes Schwimmbad in der Nähe."] },
+  "SP2-5": { open: "Guten Morgen! Ich habe heute wieder im Stau gestanden. Wie kommst du eigentlich zur Arbeit?", q: ["Und wie lange brauchst du für den Weg?", "Welche Vor- und Nachteile hat das für dich?"], say: ["Ich fahre meistens mit dem Auto.", "Ich brauche etwa vierzig Minuten, wenn die Straßen frei sind.", "Mit dem Auto bin ich flexibel, aber das Benzin ist ziemlich teuer."] },
+  "SP2-6": { open: "Mahlzeit! Das sieht lecker aus. Was isst du denn am liebsten in der Mittagspause?", q: ["Kochst du eigentlich selbst?", "Hast du ein Lieblingsgericht?"], say: ["Ich nehme oft einen Salat oder eine Suppe.", "Am Wochenende koche ich gern, aber unter der Woche fehlt mir die Zeit.", "Mein Lieblingsgericht ist Gemüselasagne."] },
+  "SP2-7": { open: "Stell dir vor, ich habe mit Sport angefangen! Machst du auch Sport? Welchen?", q: ["Wie oft trainierst du denn?", "Warum ist Bewegung deiner Meinung nach wichtig?"], say: ["Ich gehe seit Kurzem joggen.", "Ich laufe zweimal pro Woche, meistens abends.", "Ich finde, Bewegung hilft gegen Stress, und man schläft besser."] },
+  "SP2-8": { sie: true, open: "Guten Tag! Der Bus lässt wieder auf sich warten. Wie finden Sie das Wetter heute?", q: ["Welche Jahreszeit mögen Sie am liebsten?", "Und was machen Sie gern bei so einem Wetter?"], say: ["Mir ist es heute ehrlich gesagt zu windig.", "Ich mag den Frühling, weil dann alles blüht.", "Bei diesem Wetter bleibe ich gern zu Hause und lese ein Buch."] },
+  "SP2-9": { open: "Am Wochenende hatten wir die ganze Familie zu Besuch. Erzähl mir doch ein bisschen von deiner Familie!", q: ["Hast du Kinder, oder gibt es Kinder in deiner Familie?", "Wie findest du Zeit für deine Familie?"], say: ["Meine Eltern wohnen leider ziemlich weit weg.", "Ich habe zwei Neffen, die sehr lebhaft sind.", "Wir telefonieren oft, und sonntags essen wir manchmal zusammen."] },
+  "SP2-10": { open: "Du sprichst schon richtig gut! Wie lernst du eigentlich Deutsch?", q: ["Was findest du beim Deutschlernen schwierig?", "Hast du einen Tipp für mich? Ich lerne gerade auch eine Sprache."], say: ["Ich lerne gerade Spanisch, meistens mit einer App.", "Beim Sprachenlernen fällt mir die Grammatik am schwersten.", "Mir hilft es, jeden Tag zehn Minuten laut zu sprechen."] },
+};
+
+// Teil 3 per task: open, then for every point [question, the partner's own idea, an objection]
+const PX_SP3 = {
+  "SP3-1": { open: "Hast du schon gesehen? Im Lager sind kleine Tierchen im Mehl. Damit können wir heute nicht backen, und wir haben viele Vorbestellungen!", p: [
+    ["Wie sollen wir die Chefin oder den Chef erreichen?", "Ich könnte sofort auf dem Handy anrufen und alles kurz erklären.", "Und wenn niemand ans Telefon geht?"],
+    ["Wie informieren wir die Kundinnen und Kunden, und was bieten wir ihnen an?", "Wir könnten alle anrufen und eine Abholung am nächsten Tag mit einem kleinen Rabatt anbieten.", "Manche brauchen den Kuchen aber unbedingt heute. Was dann?"],
+    ["Was machen wir jetzt mit dem Lager?", "Das befallene Mehl müssen wir entsorgen und alle Regale gründlich reinigen.", "Reicht Putzen wirklich aus, oder brauchen wir einen Schädlingsbekämpfer?"],
+    ["Woher bekommen wir neues Mehl, und wo lagern wir es?", "Wir könnten beim Großhändler bestellen und das Mehl in dicht verschlossenen Behältern lagern.", "Der Großhändler liefert vielleicht erst morgen. Hast du eine andere Idee?"]] },
+  "SP3-2": { open: "Nächsten Monat kommt unser wichtiger Kunde aus dem Ausland für vier Tage, und wir sollen alles organisieren.", p: [
+    ["Wo soll unser Gast übernachten?", "Ich würde ein ruhiges Hotel in der Nähe der Firma buchen.", "Die guten Hotels sind oft teuer. Passt das ins Budget?"],
+    ["Wie holen wir den Gast ab?", "Jemand aus unserem Team könnte ihn mit dem Firmenwagen am Flughafen abholen.", "Und wenn der Flug Verspätung hat?"],
+    ["Wen soll er bei uns treffen?", "Er sollte die Geschäftsführung, die Produktionsleitung und unser Projektteam kennenlernen.", "Die Geschäftsführung hat aber sehr wenig Zeit. Wie lösen wir das?"],
+    ["Was zeigen wir ihm, und was planen wir am Abend?", "Wir könnten eine Betriebsführung machen und abends in einem typischen Restaurant essen.", "Vielleicht ist er abends sehr müde. Ist das nicht zu viel Programm?"]] },
+  "SP3-3": { open: "Unsere Kollegin ist heute schon wieder zu spät gekommen, und zu zweit schaffen wir die Arbeit kaum. Wir müssen etwas tun.", p: [
+    ["Was sollen wir wegen der Kollegin machen?", "Wir sollten in Ruhe mit ihr sprechen und nach den Gründen fragen.", "Wir haben doch schon oft mit ihr geredet. Bringt das noch etwas?"],
+    ["Wie sprechen wir das Problem bei der Chefin oder beim Chef an?", "Wir könnten um einen kurzen Termin bitten und sachlich erklären, wie oft das passiert.", "Ich möchte aber nicht, dass sie ihre Stelle verliert. Wie siehst du das?"],
+    ["Wie reagieren wir kurzfristig, wenn sie morgen wieder fehlt?", "Wir bereiten am Vorabend mehr vor und rufen sie rechtzeitig an.", "Dann müssen wir aber länger bleiben. Ist das fair?"],
+    ["Wie können wir den Arbeitsablauf umorganisieren?", "Wer zuerst kommt, beginnt mit dem Teig, und die zweite Person übernimmt später den Verkauf.", "Und wenn sie auch zu der späteren Zeit nicht pünktlich ist?"],
+    ["Was sollten wir langfristig ändern?", "Vielleicht passt ein anderer Dienstplan besser zu ihrer Situation.", "Würde die Chefin so einen Plan überhaupt erlauben?"]] },
+  "SP3-4": { open: "Es sind schon wieder mehrere Leute krank, und das mitten in der Vorweihnachtszeit. In den Abteilungen fehlt überall Personal.", p: [
+    ["Wie bekommen wir zusätzliches Personal?", "Wir könnten Aushilfen einstellen oder bei einer Zeitarbeitsfirma anfragen.", "Neue Leute müssen wir aber erst einarbeiten. Schaffen wir das?"],
+    ["Sollen wir die Öffnungszeiten ändern?", "Wir könnten morgens eine Stunde später öffnen.", "Dann verlieren wir vielleicht Kunden, oder?"],
+    ["Wie gehen wir mit den Überstunden um?", "Wer freiwillig länger bleibt, bekommt einen Zuschlag oder später freie Tage.", "Viele Kollegen sind jetzt schon erschöpft. Was machen wir mit ihnen?"],
+    ["Brauchen wir eine Urlaubssperre?", "Bis Weihnachten sollten möglichst keine neuen Urlaube genehmigt werden.", "Einige haben ihren Urlaub schon gebucht. Was sagen wir ihnen?"],
+    ["Sollten wir eine Abteilung schließen?", "Wir könnten wenig besuchte Abteilungen für ein paar Tage zusammenlegen.", "Das gefällt der Geschäftsleitung bestimmt nicht. Hast du ein gutes Argument?"],
+    ["Wie bedanken wir uns bei den Mitarbeitern?", "Nach Weihnachten könnten wir ein gemeinsames Essen organisieren oder Gutscheine verteilen.", "Dafür braucht man Geld. Gibt es auch eine günstige Idee?"]] },
+  "SP3-5": { open: "Hast du es gehört? Die Umzugsfirma ist insolvent, und unser Umzug ist schon nächsten Monat.", p: [
+    ["Wie finden wir andere Umzugsfirmen?", "Wir sollten sofort im Internet suchen und mehrere Angebote vergleichen.", "So kurzfristig sind viele Firmen ausgebucht. Was dann?"],
+    ["Wie könnten wir den Umzug anders organisieren?", "Wir könnten in Etappen umziehen und einen Transporter mieten.", "Und wer soll in dieser Zeit die normale Arbeit machen?"],
+    ["Wer könnte uns helfen?", "Vielleicht helfen Kollegen am Wochenende, wenn sie dafür freie Tage bekommen.", "Schwere Möbel und Computer kann aber nicht jeder tragen, oder?"],
+    ["Müssen wir den Vermieter kontaktieren?", "Ja, wir fragen, ob wir die alten Räume eine Woche länger nutzen können.", "Vielleicht ziehen dort schon neue Mieter ein. Was machen wir dann?"],
+    ["Können wir Schadenersatz verlangen?", "Unsere Rechtsabteilung sollte prüfen, ob wir die Anzahlung zurückbekommen.", "Bei einer insolventen Firma ist das schwierig. Lohnt sich der Aufwand?"]] },
+  "SP3-6": { open: "Der Kühlraum ist ausgefallen, und bei dieser Hitze werden die Lebensmittel schnell schlecht!", p: [
+    ["Was machen wir mit dem Kühlraum, und wen rufen wir an?", "Wir rufen sofort den Kundendienst an und informieren die Küchenleitung.", "Der Techniker kommt vielleicht erst morgen. Und jetzt?"],
+    ["Was ist mit den verdorbenen Lebensmitteln, und woher bekommen wir Ersatz?", "Die schlechten Sachen werfen wir weg und bestellen beim Großmarkt nach.", "Das wird teuer. Wer bezahlt das?"],
+    ["Wie verwenden wir die anderen Lebensmittel?", "Wir kochen heute ein Menü aus den Zutaten, die schnell verbraucht werden müssen.", "Ist das nicht gefährlich, wenn die Kühlung unterbrochen war?"],
+    ["Welche Möglichkeiten zum Kühlen gibt es langfristig?", "Wir könnten ein zweites Kühlgerät anschaffen und einen Wartungsvertrag abschließen.", "Die Geschäftsleitung will sparen. Wie überzeugen wir sie?"]] },
+  "SP3-7": { open: "Der Backofen ist kaputt! Wir können nichts backen, und gleich kommen die ersten Kunden.", p: [
+    ["Was tun wir zuerst?", "Zuerst prüfen wir die Sicherung und informieren die Chefin.", "Die Sicherung ist in Ordnung. Was jetzt?"],
+    ["Öffnen wir den Laden heute trotzdem?", "Ja, wir öffnen und erklären den Kunden die Situation mit einem Schild.", "Aber was sollen wir ohne frisches Brot verkaufen?"],
+    ["Wen rufen wir an?", "Wir rufen den Kundendienst für den Ofen an und fragen nach einem Notdienst.", "Der Notdienst ist sehr teuer. Dürfen wir das allein entscheiden?"],
+    ["Was können wir heute verkaufen?", "Wir verkaufen Getränke und Gebäck, das wir bei einer anderen Bäckerei holen.", "Wird uns eine andere Bäckerei überhaupt helfen?"],
+    ["Was machen wir mit den Preisen?", "Wir behalten die normalen Preise und geben am Nachmittag etwas Rabatt.", "Dann verdienen wir heute fast nichts. Ist das in Ordnung?"],
+    ["Welche andere Handwerksfirma könnten wir langfristig beauftragen?", "Wir sollten eine Firma in der Nähe suchen, die schnell kommen kann.", "Wir haben aber einen Vertrag mit der alten Firma. Was tun?"]] },
+  "SP3-8": { open: "Schau mal, das ist doch das falsche Möbelstück! Der Kunde hat etwas ganz anderes bestellt.", p: [
+    ["Wer ist deiner Meinung nach dafür verantwortlich?", "Wahrscheinlich ist im Lager beim Verladen ein Fehler passiert.", "Vielleicht stand aber die falsche Nummer auf dem Lieferschein. Wie prüfen wir das?"],
+    ["Wen müssen wir jetzt informieren?", "Wir rufen unsere Zentrale an und erklären, was passiert ist.", "Dort ist gerade besetzt. Wen könnten wir noch erreichen?"],
+    ["Wann kann das richtige Möbelstück kommen, und was bieten wir dem Kunden an?", "Wir könnten die Lieferung diese Woche nachholen und einen Preisnachlass anbieten.", "Der Kunde ist sehr verärgert. Wie beruhigen wir ihn?"],
+    ["Wer übernimmt die Kosten für die zweite Lieferung?", "Wenn es unser Fehler ist, sollte unsere Firma die Kosten tragen.", "Und wenn der Fehler beim Hersteller liegt?"]] },
+  "SP3-9": { open: "Wir haben einen Wasserschaden, und die große Veranstaltung heute Abend muss ausfallen.", p: [
+    ["Wie finden wir schnell Handwerker?", "Wir rufen einen Notdienst an und fragen den Vermieter nach seiner Firma.", "Und wenn heute niemand Zeit hat?"],
+    ["Wie informieren wir die Gäste, und was bieten wir ihnen an?", "Wir rufen den Veranstalter an und schlagen einen neuen Termin mit einem Rabatt vor.", "Vielleicht wollen die Gäste ihr Geld zurück. Wie reagieren wir?"],
+    ["Was machen wir mit den eingekauften Lebensmitteln?", "Wir könnten sie einfrieren oder an die Tafel spenden.", "Nicht alles kann man einfrieren. Hast du noch eine Idee?"],
+    ["Wie erreichen wir die Aushilfskräfte?", "Wir schreiben sofort in unsere Gruppe und rufen alle an, die nicht antworten.", "Müssen wir sie trotzdem bezahlen?"]] },
+  "SP3-10": { open: "Das Mittagessen ist schon wieder zu spät und kalt angekommen. Die Bewohner beschweren sich.", p: [
+    ["Wie können wir die Lieferzeit ändern?", "Wir könnten eine frühere Lieferzeit vereinbaren und schriftlich festhalten.", "Der Fahrer sagt, er steht oft im Stau. Was nun?"],
+    ["Wie wärmen wir das Essen auf?", "Wir erwärmen es in der Küche auf der Station in kleinen Portionen.", "Dafür haben wir kaum Personal. Wer soll das machen?"],
+    ["Wie kontaktieren wir den Lieferanten, und was fordern wir?", "Wir schreiben eine E-Mail und fordern pünktliches, warmes Essen oder einen Preisnachlass.", "Und wenn er auf unsere E-Mail nicht reagiert?"],
+    ["Wie finden wir langfristig einen neuen Lieferanten?", "Wir holen Angebote ein und machen ein Probeessen mit den Bewohnern.", "Ein neuer Lieferant ist vielleicht teurer. Welche Argumente haben wir?"]] },
+  "SP3-11": { open: "Die Salben und Öle sind nicht geliefert worden, und unser Terminkalender ist heute voll.", p: [
+    ["Wo könnten wir die Produkte kurzfristig kaufen?", "Wir fragen in der Krankenhausapotheke oder in einer Apotheke in der Nähe.", "Dort ist es teurer. Dürfen wir das so einfach?"],
+    ["Was machen wir mit den Terminen, und wie erreichen wir die Patienten?", "Wir rufen die Patienten an und verschieben nur die Behandlungen, die ohne Öl nicht gehen.", "Einige Patienten sind schon unterwegs. Was sagen wir ihnen?"],
+    ["Wie kontaktieren wir den Lieferanten, und was verlangen wir?", "Wir rufen sofort an und verlangen eine Expresslieferung ohne Zusatzkosten.", "Der Lieferant sagt, die Ware ist ausverkauft. Und jetzt?"],
+    ["Wie finden wir langfristig einen neuen Lieferanten?", "Wir vergleichen Angebote und fragen andere Abteilungen nach Empfehlungen.", "Das entscheidet doch der Einkauf. Wie überzeugen wir ihn?"]] },
+  "SP3-12": { open: "Heute haben wir schon wieder zwei Buchungen für dasselbe Zimmer. So kann das nicht weitergehen.", p: [
+    ["Was tun wir bei einer Doppelbuchung?", "Wir entschuldigen uns und prüfen sofort, welches Zimmer noch frei ist.", "Und wenn das ganze Hotel voll ist?"],
+    ["Was bieten wir den Gästen an?", "Wir bieten ein besseres Zimmer, ein kostenloses Frühstück oder einen Preisnachlass an.", "Der Gast möchte aber unbedingt in diesem Zimmer bleiben. Wie reagierst du?"],
+    ["Wie organisieren wir sofort Ersatz?", "Wir rufen ein Partnerhotel in der Nähe an und bezahlen das Taxi.", "Das kostet das Hotel viel Geld. Muss das sein?"],
+    ["Wie kontrollieren wir die nächsten Buchungen?", "Wir gehen jeden Morgen die Reservierungen der nächsten Tage durch.", "Wer hat morgens dafür Zeit?"],
+    ["Wie können wir das in Zukunft vermeiden?", "Wir sollten ein Buchungssystem nutzen, das alle Portale automatisch abgleicht.", "So ein System ist teuer. Wie überzeugen wir die Direktion?"]] },
+  "SP3-13": { open: "Die Lieferung ist da, aber alle Schoko-Hasen sind beim Transport zerbrochen!", p: [
+    ["Was machen wir mit den zerbrochenen Hasen?", "Wir könnten die Schokolade günstig als Bruchschokolade verkaufen.", "Darf man das überhaupt, wenn die Verpackung beschädigt ist?"],
+    ["Wie informieren wir die Kunden, und was bieten wir ihnen an?", "Wir hängen ein Schild auf und bieten andere Ostersüßigkeiten günstiger an.", "Viele wollen aber genau diese Hasen. Was sagen wir ihnen?"],
+    ["Wie kontaktieren wir den Lieferanten, und was fordern wir?", "Wir schicken Fotos per E-Mail und fordern eine neue Lieferung oder unser Geld zurück.", "Bis Ostern ist wenig Zeit. Was, wenn er nicht rechtzeitig liefern kann?"],
+    ["Bestellen wir nächstes Jahr wieder beim selben Lieferanten?", "Wir sollten eine bessere Verpackung verlangen oder andere Angebote einholen.", "Die Kunden lieben gerade diese Marke. Ist ein Wechsel eine gute Idee?"]] },
+  "SP3-14": { open: "Die Schreibwaren aus dem Prospekt sind nicht gekommen, und die Kunden fragen schon danach.", p: [
+    ["Wie beruhigen wir die Kunden, und was bieten wir ihnen an?", "Wir entschuldigen uns und bieten an, die Ware zum Aktionspreis zu reservieren.", "Die Schule beginnt aber morgen. Was dann?"],
+    ["Wie kontaktieren wir den Lieferanten, und was verlangen wir?", "Ich rufe sofort an und verlange eine Lieferung bis morgen früh.", "Und wenn er sagt, dass das nicht möglich ist?"],
+    ["Sollten wir langfristig den Lieferanten wechseln?", "Wenn das noch einmal passiert, sollten wir andere Angebote prüfen.", "Er ist aber sehr günstig. Was ist wichtiger?"]] },
+  "SP3-15": { open: "Schau mal nach draußen! Durch den Eisregen ist der Parkplatz so glatt, dass unsere Kunden nicht wegfahren können.", p: [
+    ["Sollen wir den Winterdienst informieren?", "Ja, ich rufe sofort an und bitte darum, den Parkplatz zu streuen.", "Der Winterdienst hat heute viel zu tun. Was, wenn er erst in einigen Stunden kommt?"],
+    ["Wie beruhigen wir die Kunden?", "Wir informieren sie mit einer Durchsage und sagen, dass wir uns kümmern.", "Manche haben es sehr eilig und sind nervös. Was sagst du ihnen?"],
+    ["Was können wir den Kunden anbieten?", "Wir bieten kostenlose heiße Getränke und eine Sitzecke an.", "Einige Kinder werden ungeduldig. Hast du eine Idee für sie?"],
+    ["Was können wir selbst tun?", "Wir streuen Sand auf den Weg vom Eingang zum Parkplatz.", "Dabei könnte jemand von uns stürzen. Wie passen wir auf?"],
+    ["Brauchen wir Erste Hilfe?", "Wir sollten den Verbandskasten holen und nachsehen, ob jemand gestürzt ist.", "Eine Kundin sagt, ihr Bein tut sehr weh. Was machst du?"]] },
+  "SP3-16": { open: "Schon wieder eine Beschwerde: Die neuen Transportboxen gehen auf, und das Essen kommt kalt an.", p: [
+    ["Wie transportieren wir die Ware kurzfristig?", "Wir benutzen vorerst die alten Boxen oder sichern die neuen mit einem Gurt.", "Die alten Boxen reichen nicht für alle Fahrer. Was machen wir?"],
+    ["Wie kontaktieren wir die Kunden, und was bieten wir ihnen an?", "Wir rufen an, entschuldigen uns und schenken ihnen bei der nächsten Bestellung ein Getränk.", "Einige verlangen ihr Geld zurück. Was meinst du dazu?"],
+    ["Was verlangen wir vom Hersteller?", "Wir reklamieren die Boxen und verlangen Ersatz oder eine Erstattung.", "Und wenn der Hersteller behauptet, dass wir sie falsch benutzen?"],
+    ["Welche anderen Transportboxen sollten wir langfristig nehmen?", "Wir sollten Boxen mit einem stabilen Verschluss testen, bevor wir viele kaufen.", "Gute Boxen sind teuer. Lohnt sich das?"]] },
+  "SP3-17": { open: "Der Bauernhof hat wieder nicht pünktlich geliefert, und wir brauchen das Gemüse für heute Mittag.", p: [
+    ["Was machen wir, wenn heute kein Obst und Gemüse kommt?", "Wir ändern die Speisekarte und kochen Gerichte mit unseren Vorräten.", "Einige Gäste haben aber bestimmte Gerichte vorbestellt. Wie erklären wir das?"],
+    ["Wie bekommen wir heute Ersatz?", "Eine Person fährt zum Wochenmarkt und kauft das Nötigste.", "Dann fehlt uns jemand in der Küche. Ist das machbar?"],
+    ["Wie kontaktieren wir den Lieferanten, und was fordern wir?", "Wir rufen den Bauern an und vereinbaren feste Lieferzeiten.", "Das haben wir schon einmal besprochen. Was fordern wir diesmal?"],
+    ["Bei welchem Lieferanten bestellen wir langfristig?", "Wir könnten zusätzlich mit einem zweiten Hof oder einem Händler arbeiten.", "Unsere Gäste schätzen die regionale Qualität. Wie sichern wir sie?"]] },
+};
+
+// what the learner did in one contribution
+function pxAnalyze(text) {
+  const lex = ltLexicon();
+  const raw = text.toLowerCase().match(/[a-zäöüß]{2,}/g) || [];
+  const share = raw.length ? raw.filter(w => ltKnown(lex, w) || ltOwn(LT_UMLAUT, w)).length / raw.length : 0;
+  const n = words(text);
+  const t = " " + spWords(text).join(" ") + " "; // lower case, ä → ae, no punctuation: speech recognition has none anyway
+  const is = (rx) => rx.test(t);
+  return {
+    text, n,
+    german: share >= 0.6 && !/[Ѐ-ӿ؀-ۿ]/.test(text),
+    help: n <= 12 && is(/ (wie bitte|noch ?mal|noch einmal|wiederholen|nicht verstanden|verstehe (ich )?(das |die frage )?nicht|was bedeutet|was heisst|langsamer) /),
+    question: /\?/.test(text) || is(/ (und du|und bei (dir|ihnen)|und was|was (meinst|denkst|sagst|machst) du|was (meinen|denken|machen) sie|wie (siehst|findest) du|wie (sehen|finden) sie|(hast|bist|kennst|magst|machst|kannst|willst) du) /) || /(^ | und )(haben|sind|machen|moegen|koennen) sie /.test(t),
+    proposal: is(/ (ich schlage|ich wuerde|wir koennten|wir koennen|wir sollten|wir muessen|wie waere es|was haeltst du|lass uns|am besten|meine idee|vielleicht (koennen|koennten|sollten)|ich (kann|koennte|uebernehme|rufe|mache|schreibe|kuemmere|frage|informiere)|wir (rufen|machen|schreiben|bestellen|fragen|informieren|bieten|suchen|kaufen|holen)) /),
+    agree: /^ (ja|genau|stimmt|einverstanden|gern|natuerlich|klar|okay|ok|richtig|super|perfekt) /.test(t) || is(/ (gute idee|so machen wir|deiner meinung|ihrer meinung|du hast recht|sie haben recht|klingt gut|bin dafuer|das ist gut) /),
+    disagree: is(/ (nein|nicht sicher|glaube ich nicht|sehe ich anders|aber|allerdings|zwar|lieber nicht|keine gute idee|bin dagegen) /),
+    reason: is(/ (weil|denn|deshalb|deswegen|damit|naemlich|da|sonst|darum|daher) /),
+    react: is(/ (toll|schoen|interessant|wirklich|klingt|super|cool|ach so|das kenne ich|oh|prima|spannend|schade) /),
+    bye: is(/ (tschuess|bis spaeter|bis bald|bis morgen|schoenen tag|schoenes wochenende|auf wiedersehen|wir sehen uns|hat mich gefreut|nettes gespraech|mach s gut) /),
+    closing: is(/ (aufmerksamkeit|noch fragen|das war (es|alles|meine)|damit bin ich (fertig|am ende)) /),
+  };
+}
+const pxHas = (text, stems) => { const t = " " + spWords(text).join(" ") + " "; return stems.some(s => { const k = spWords(s).join(" "); return k && t.includes(k.includes(" ") || k.length < 5 ? " " + k : k); }); };
+
+const PX_ACK = { proposal: ["Gute Idee!", "Das klingt vernünftig.", "Ja, das könnte funktionieren."], disagree: ["Da hast du vielleicht recht.", "Okay, ich verstehe deine Bedenken."], agree: ["Schön, dass du das auch so siehst.", "Gut, da sind wir uns einig."], other: ["Aha, verstehe.", "In Ordnung.", "Okay."] };
+
+// the script of one conversation; start() and reply() return {msgs, done}
+function pxEngine(part, it) {
+  const turns = [];
+  const sie = part === "sp1" || (part === "sp2" && !!(PX_SP2[it.id] || {}).sie);
+  const sc = part === "sp1" ? PX_SP1[it.id] : part === "sp2" ? PX_SP2[it.id] : PX_SP3[it.id];
+  let done = false, step = null, queue = [], hints = 0, rot = 0, last = [], objections = 0, whys = 0, asked = 0;
+  const pick = (a) => a[rot++ % a.length];
+  const out = (msgs) => { last = msgs; return { msgs, done }; };
+  const enter = (before = []) => {
+    step = queue.shift() || null;
+    if (!step) { done = true; return out(before); }
+    return out([...before, ...step.say]);
+  };
+  const retryText = sie ? "Entschuldigung, das habe ich nicht verstanden. Können Sie das bitte auf Deutsch sagen?" : "Entschuldigung, das habe ich nicht verstanden. Kannst du das bitte auf Deutsch sagen?";
+
+  if (part === "sp3") {
+    sc.p.forEach(([q, idea, but], i) => queue.push({ kind: "point", i, say: [i === 0 ? "Fangen wir an. " + q : pick(["Nächster Punkt: ", "Weiter: ", "Und noch etwas: "]) + q], q, idea, but }));
+    queue.push({ kind: "summary", say: ["Ich glaube, wir haben alles besprochen. Kannst du kurz zusammenfassen, was wir jetzt machen?"] });
+  } else if (part === "sp2") {
+    [sc.open, ...sc.q].forEach((q, i) => queue.push({ kind: "point", i, say: [q], say2: sc.say[i] }));
+    queue.push({ kind: "bye", say: [sie ? "Oh, da kommt der Bus. Es war nett, mit Ihnen zu plaudern!" : "So, ich muss leider weiterarbeiten. Es war nett, mit dir zu plaudern!"] });
+  } else {
+    queue.push({ kind: "pres", say: [`Guten Tag. Bitte halten Sie jetzt Ihre Präsentation zum Thema „${it.title}“. Sie haben etwa zwei Minuten. Sagen Sie am Ende: „Vielen Dank für Ihre Aufmerksamkeit.“`] });
+  }
+
+  // after the presentation: questions (a point that was missed first), then the colleague's part
+  function afterPres() {
+    const text = turns.filter(t => t.kind === "pres").map(t => t.a.text).join(" ");
+    const missed = it.points.findIndex((p, i) => !pxHas(text, sc.k[i] || spKeys(p)));
+    const qs = (missed >= 0 ? [`Über den Punkt „${it.points[missed]}“ haben Sie wenig gesagt. Können Sie das noch ergänzen?`] : []).concat(sc.q);
+    queue = qs.map((q, i) => ({ kind: "question", i, say: [i === 0 ? "Vielen Dank für Ihre Präsentation. Ich habe ein paar Fragen. " + q : "Danke. " + q], q }));
+    queue.push({ kind: "aspect", say: ["Danke. Jetzt hören Sie bitte Ihrer Kollegin zu.", `„${sc.talk}“`, "Fassen Sie kurz zusammen, was Ihre Kollegin gesagt hat, und stellen Sie ihr eine Frage."] });
+    return enter();
+  }
+
+  function reply(text) {
+    if (done || !step) return out([]);
+    const a = pxAnalyze(text);
+    if (!a.german || (a.n < 2 && !a.agree && !a.bye)) {
+      turns.push({ kind: "unclear", i: step.i, a });
+      if (!step.retried) { step.retried = true; return out([retryText]); }
+      return step.kind === "pres" ? afterPres() : enter();
+    }
+    if (a.help && !step.helped) {
+      step.helped = true; turns.push({ kind: "help", i: step.i, a });
+      const again = step.kind === "aspect" ? `„${sc.talk}“` : step.q || step.say[step.say.length - 1];
+      return out([(sie ? "Natürlich, ich wiederhole: " : "Klar, ich wiederhole: ") + again]);
+    }
+    turns.push({ kind: step.kind, i: step.i, a, extra: step.extra });
+
+    if (step.kind === "pres") {
+      const total = turns.filter(t => t.kind === "pres").reduce((s, t) => s + t.a.n, 0);
+      return a.closing || total >= 170 ? afterPres() : out(["Mhm, ja. Erzählen Sie ruhig weiter."]);
+    }
+    if (step.kind === "question") {
+      if (a.n < 10 && !step.extra) { step.extra = "more"; return out(["Können Sie das genauer erklären oder ein Beispiel nennen?"]); }
+      return enter();
+    }
+    if (step.kind === "aspect") {
+      if (!a.question && !step.extra) { step.extra = "ask"; return out(["Möchten Sie Ihrer Kollegin noch eine Frage stellen?"]); }
+      const asks = turns.some(t => t.kind === "aspect" && t.a.question);
+      queue = [];
+      return enter([...(asks ? ["Gute Frage! " + sc.ans] : []), "Vielen Dank. Damit ist Teil 1 beendet."]);
+    }
+    if (part === "sp2") {
+      if (step.kind === "bye") { return enter([sie ? "Auf Wiedersehen!" : "Bis bald!"]); }
+      if (a.question) asked++;
+      if (step.kind === "askback") return enter([a.question ? "Gute Frage! " + sc.say[sc.say.length - 1] : "Na gut."]);
+      if (a.n < 8 && !a.question && !step.extra) { step.extra = "more"; return out([sie ? "Ach ja? Erzählen Sie doch ein bisschen mehr!" : "Ach ja? Erzähl doch ein bisschen mehr!"]); }
+      const comment = a.question ? [step.say2] : step.i === 1 ? [pick(["Ach, interessant!", "Schön!"]) + " " + step.say2] : [pick(["Ach, interessant!", "Das klingt gut.", "Wirklich? Schön!"])];
+      // nobody asked anything yet: give the learner the chance before saying goodbye
+      if (!asked && queue.length === 1) queue.unshift({ kind: "askback", i: sc.say.length, say: [sie ? "Und möchten Sie mich auch etwas fragen?" : "Und möchtest du mich auch etwas fragen?"] });
+      return enter(comment);
+    }
+    // Teil 3
+    if (step.kind === "summary") return enter(["Perfekt, so machen wir es. Danke dir!"]);
+    if (!step.extra) {
+      if (a.n < 7 && !a.question) { step.extra = "more"; return out(["Kannst du das genauer erklären? Wie genau stellst du dir das vor?"]); }
+      if (a.question && !a.proposal) { step.extra = "idea"; return out([`Ich hätte eine Idee: ${step.idea} Was hältst du davon?`]); }
+      if (step.i % 2 === 1 && objections < 3) { step.extra = "but"; objections++; return out(["Hm. " + step.but]); }
+      if (!a.reason && whys < 2) { step.extra = "why"; whys++; return out(["Und warum findest du das am besten?"]); }
+    }
+    const ack = step.extra === "but" ? (a.reason ? "Das überzeugt mich." : "Gut, probieren wir es so.") : pick(PX_ACK[a.proposal ? "proposal" : a.agree ? "agree" : a.disagree ? "disagree" : "other"]);
+    const add = step.extra !== "idea" && step.i % 2 === 0 ? [`Ich würde noch ergänzen: ${step.idea}`] : [];
+    return enter([ack, ...add]);
+  }
+
+  // Redemittel that fit the current moment; in training also an example sentence
+  function hint(example) {
+    hints++;
+    const g = (k, i) => SP_REDE[k][i].items;
+    if (!step) return { phrases: [], ex: "" };
+    if (part === "sp3") {
+      const phrases = step.kind === "summary" ? g("sp3", 2) : step.extra === "but" ? g("sp3", 1) : g("sp3", 0);
+      return { phrases, ex: example && step.idea ? step.idea : "" };
+    }
+    if (part === "sp2") {
+      const phrases = step.kind === "bye" ? g("sp2", 3) : step.kind === "askback" ? g("sp2", 2) : [...g("sp2", 1), ...g("sp2", 2).slice(0, 2)];
+      const line = (it.model || []).filter(s => s.who === "A")[step.i];
+      return { phrases, ex: example && line ? line.t : "" };
+    }
+    if (step.kind === "pres") return { phrases: [...g("sp1", 0).slice(0, 3), ...g("sp1", 3)], ex: example && it.model[0] ? it.model[0].t : "" };
+    if (step.kind === "aspect") return { phrases: ["Meine Kollegin hat erzählt, dass …", "Wenn ich richtig verstanden habe, …", "Ich hätte noch eine Frage: …"], ex: "" };
+    return { phrases: g("sp1", 4), ex: "" };
+  }
+
+  return {
+    part, it, turns,
+    start: () => enter(part === "sp3" ? [sc.open] : []),
+    reply, hint,
+    finishPresentation: () => step && step.kind === "pres" && turns.some(t => t.kind === "pres") ? afterPres() : null,
+    stepKind: () => step && step.kind,
+    last: () => last,
+    done: () => done,
+    report: () => pxRate(part, it, turns, hints),
+  };
+}
+
+const PX_LV = ["A", "B", "C", "D"];
+const PX_PTS = { "1A": [5, 3.5, 2, 0], "1B": [5, 3.5, 2, 0], "1C": [2, 1.5, 1, 0], "2": [8, 6, 3, 0], "3": [10, 7.5, 4, 0] };
+const PX_CRIT = [10, 7.5, 4, 0];
+const pxLevel = (r) => r >= 0.8 ? 0 : r >= 0.6 ? 1 : r >= 0.35 ? 2 : 3;
+
+// criteria II–IV over all contributions of the learner
+function pxLanguage(texts, hints = 0) {
+  const turns = texts.map(pxAnalyze), good = turns.filter(t => t.german);
+  const all = good.map(t => t.text).join(". ");
+  const ws = spWords(all), n = ws.length;
+  const flat = " " + ws.join(" ") + " ";
+  const conn = SP_CONN.filter(c => flat.includes(" " + c + " "));
+  const sub = (" " + all + " ").match(/\s(weil|dass|obwohl|wenn|damit|nachdem|bevor|ob|falls|sobald|sodass|während|indem)(?=\s)/gi) || [];
+  const share = turns.length ? good.length / turns.length : 0;
+  const avg = good.length ? n / good.length : 0;
+  const longest = good.reduce((m, t) => Math.max(m, t.n), 0);
+  const ttr = n ? new Set(ws).size / n : 0;
+  const errors = good.map(t => ({ text: t.text, errs: ltErrors(t.text, { kind: "speech" }).filter(e => e.type === "gram") })).filter(x => x.errs.length);
+  const count = errors.reduce((s, x) => s + x.errs.length, 0);
+  const rate = n ? count * 100 / n : 100;
+  const step = (v, a, b) => v >= a ? 2 : v >= b ? 1 : 0;
+  const lvl = (p) => p >= 5 ? 0 : p >= 3 ? 1 : p >= 2 ? 2 : 3;
+  let ii = lvl(step(avg, 12, 7) + step(conn.length, 4, 2) + step(share, 0.9, 0.7) - (hints > 3 ? 1 : 0));
+  let iii = rate <= 1.5 ? 0 : rate <= 3.5 ? 1 : rate <= 7 ? 2 : 3;
+  let iv = lvl(step(sub.length, 4, 2) + step(ttr, 0.5, 0.38) + step(longest, 20, 12));
+  // too little speech proves little
+  if (n < 80) { ii = Math.max(ii, 1); iii = Math.max(iii, 1); iv = Math.max(iv, 2); }
+  if (n < 40) { ii = Math.max(ii, 2); iii = Math.max(iii, 2); }
+  if (n < 20 || share < 0.5) ii = iii = iv = 3;
+  const lv = [ii, iii, iv];
+  return { levels: lv.map(x => PX_LV[x]), pts: lv.map(x => PX_CRIT[x]), sum: lv.reduce((s, x) => s + PX_CRIT[x], 0), words: n, conn, sub: sub.length, errors };
+}
+
+// criterion I per Teil, from what happened in the conversation
+function pxRate(part, it, turns, hints) {
+  const good = (k) => turns.filter(t => t.a.german && (!k || t.kind === k));
+  const sum = (a) => a.reduce((s, t) => s + t.a.n, 0);
+  const cnt = (a, f) => a.filter(t => t.a[f]).length;
+  const st = (v, ok, warn) => v >= ok ? "ok" : v >= warn ? "warn" : "bad";
+  const item = (id, title, ratio, spoken, checks) => {
+    let l = pxLevel(ratio);
+    if (spoken < 25 && id !== "1C") l = Math.max(l, 2);
+    if (spoken < 8) l = 3;
+    return { id, title, level: PX_LV[l], pts: PX_PTS[id][l], max: PX_PTS[id][0], checks };
+  };
+  const items = [];
+  if (part === "sp1") {
+    const sc = PX_SP1[it.id];
+    const pres = good("pres"), text = pres.map(t => t.a.text).join(" "), n = sum(pres);
+    const covered = it.points.filter((p, i) => pxHas(text, sc.k[i] || spKeys(p))).length / it.points.length;
+    const intro = /(vorstellen|präsentation|gegliedert|thema|zuerst|ich möchte|heute)/i.test(text.slice(0, 300));
+    const end = /(aufmerksamkeit|zum schluss|abschließend|zusammenfass|noch fragen)/i.test(text);
+    items.push(item("1A", "Презентация", 0.4 * covered + 0.4 * Math.min(1, n / 130) + (intro ? 0.1 : 0) + (end ? 0.1 : 0), n, [
+      ["Раскрыты все пункты презентации", st(covered, 0.99, 0.5)], ["Объём около двух минут речи", st(n, 120, 70)], ["Есть вступление с планом", intro ? "ok" : "bad"], ["Есть заключение и благодарность", end ? "ok" : "bad"]]));
+    const q = good("question"), groups = {};
+    q.forEach(t => { const g = groups[t.i] || (groups[t.i] = { n: 0, reason: false }); g.n += t.a.n; g.reason = g.reason || t.a.reason; });
+    const qs = Object.values(groups);
+    const askedQ = Math.max(sc.q.length, qs.length);
+    const full = qs.reduce((s, g) => s + (g.n >= 15 ? 1 : g.n >= 7 ? 0.5 : 0), 0) / askedQ;
+    const why = qs.filter(g => g.reason).length / askedQ;
+    items.push(item("1B", "Ответы на вопросы", 0.8 * full + 0.2 * Math.min(1, why * 2), sum(q), [["Ответы на вопросы развёрнутые", st(full, 0.8, 0.4)], ["Ответы с обоснованием", st(why, 0.5, 0.2)]]));
+    const asp = good("aspect"), said = asp.map(t => t.a.text).join(" ");
+    const keys = spKeys(sc.talk), hit = keys.filter(k => spHas(spWords(said), k)).length;
+    const asks = asp.some(t => t.a.question);
+    const own = Math.min(1, hit / 4);
+    items.push(item("1C", "Аспект из выступления партнёра", 0.5 * own + 0.3 * (asks ? 1 : 0) + 0.2 * Math.min(1, sum(asp) / 20), sum(asp), [["Аспект из выступления пересказан своими словами", st(hit, 3, 1)], ["Задан вопрос по теме", asks ? "ok" : "bad"]]));
+  } else {
+    const mine = good(), n = sum(mine);
+    const total = part === "sp2" ? PX_SP2[it.id].say.length : PX_SP3[it.id].p.length;
+    const per = {};
+    good("point").forEach(t => { per[t.i] = (per[t.i] || 0) + t.a.n; });
+    const full = Object.values(per).reduce((s, v) => s + (v >= 10 ? 1 : v >= 5 ? 0.5 : 0), 0) / total;
+    // the other signals cannot make up for skipped points: A needs most of them, B at least half
+    const cap = full >= 0.75 ? 1 : full >= 0.5 ? 0.79 : 0.59;
+    if (part === "sp2") {
+      const q = cnt(mine, "question"), r = cnt(mine, "react"), bye = cnt(mine, "bye") > 0;
+      items.push(item("2", "Разговор с коллегой", Math.min(cap, 0.6 * full + 0.25 * Math.min(1, q / 2) + (r ? 0.08 : 0) + (bye ? 0.07 : 0)), n, [
+        ["Ответы на вопросы собеседника развёрнутые", st(full, 0.8, 0.4)], ["Заданы встречные вопросы", st(q, 2, 1)], ["Есть реакция на слова собеседника", r ? "ok" : "warn"], ["Разговор вежливо завершён", bye ? "ok" : "warn"]]));
+    } else {
+      const pr = cnt(mine, "proposal"), re = mine.filter(t => t.a.agree || t.a.disagree).length, why = cnt(mine, "reason");
+      const agreed = good("summary").some(t => t.a.n >= 5);
+      items.push(item("3", "Поиск решения", Math.min(cap, 0.5 * full + 0.2 * Math.min(1, pr / 3) + 0.12 * Math.min(1, re / 2) + 0.1 * Math.min(1, why / 2) + (agreed ? 0.08 : 0)), n, [
+        ["Обсуждены все пункты", st(full, 0.8, 0.4)], ["Есть собственные предложения", st(pr, 3, 1)], ["Есть реакция на идеи и возражения партнёра", st(re, 2, 1)], ["Предложения обоснованы", st(why, 2, 1)], ["Достигнута договорённость", agreed ? "ok" : "bad"]]));
+    }
+  }
+  const lang = pxLanguage(turns.map(t => t.a.text), hints);
+  const pts = items.reduce((s, x) => s + x.pts, 0), max = items.reduce((s, x) => s + x.max, 0);
+  const pct = Math.round(100 * (0.5 * pts / max + 0.5 * lang.sum / 30));
+  return { part, items, lang, pts, max, pct, hints, texts: turns.map(t => t.a.text) };
+}
+
+function pxReport(d) {
+  const chip = (st, t) => h("span", { class: "chip " + st }, t);
+  const lvSt = (l) => l === "A" || l === "B" ? "ok" : l === "C" ? "warn" : "bad";
+  const sec = (title, ...kids) => h("div", { class: "stack" }, h("div", { class: "eyebrow" }, title), kids);
+  const crit = ["II · Беглость и взаимодействие", "III · Грамматика", "IV · Словарный запас и предложения"];
+  const verdict = d.pct >= 75 ? ["ok", "Знаний достаточно: уверенный ответ"] : d.pct >= 60 ? ["ok", "Знаний достаточно для сдачи этой части"] : d.pct >= 45 ? ["warn", "Пока на грани: потренируйтесь ещё"] : ["bad", "Пока недостаточно для сдачи"];
+  const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
+  const checks = d.items.flatMap(x => x.checks);
+  return h("div", { class: "card stack sp-report px-report" },
+    h("div", { class: "spread" }, h("h2", null, "Оценка разговора без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "result" }, h("span", { class: "big" }, d.pct + "%"), chip(verdict[0], verdict[1]),
+      h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Оценка по правилам: произношение и смысл ответов она не проверяет. Экзаменатор может поставить другие баллы.")),
+    h("div", { class: "crit" },
+      d.items.map(x => h("div", null, h("span", { class: "small muted" }, h("b", null, x.id), " · ", h("span", null, x.title)), h("span", null, chip(lvSt(x.level), x.level), " ", h("b", { class: "mono" }, `${x.pts} / ${x.max}`)))),
+      crit.map((c, i) => h("div", null, h("span", { class: "small muted" }, c), h("span", null, chip(lvSt(d.lang.levels[i]), d.lang.levels[i]))))),
+    h("div", { class: "stats" }, stat(d.lang.words, "слов по-немецки"), stat(d.lang.conn.length, "разных связок"), stat(d.lang.sub, "придаточных"), stat(d.hints, "подсказок")),
+    sec("Что получилось и что доработать", h("div", { class: "errlist" }, checks.map(([l, s]) => h("div", { class: "err sp-row" }, h("div", { class: "sp-line" }, chip(s, s === "ok" ? "✓" : s === "warn" ? "~" : "✗"), h("div", { class: "grow" }, h("span", null, l))))))),
+    d.lang.errors.length ? sec("Ошибки в ваших репликах", h("div", { class: "stack" }, d.lang.errors.slice(0, 8).map(x => { const m = ltMarked(x.text, x.errs); return h("div", { class: "stack", style: "gap:6px" }, m.view, m.list); })))
+      : sec("Ошибки в ваших репликах", h("div", null, chip("ok", "Ошибок по правилам не найдено"))));
+}
+
+// the chat window; cfg: {part, it, exam, onDone(report), onLeave(fn)}
+function partnerTalk(cfg) {
+  const { part, it } = cfg;
+  const name = part === "sp1" ? "Экзаменатор (виртуальный)" : "Собеседник (виртуальный)";
+  const voice = part === "sp2" && it.id !== "SP2-8" ? "m" : "f";
+  const chat = h("div", { class: "chat", "aria-live": "polite" });
+  const box = h("textarea", { class: "in", id: "px-in-" + it.id, rows: part === "sp1" ? 5 : 3, lang: "de", spellcheck: "false", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
+  const mic = dictation(box, { compact: true });
+  const hintBox = h("div", { class: "note info px-hint", hidden: true, lang: "de" });
+  const fb = h("div", { class: "stack" });
+  const autoSpeak = h("input", { type: "checkbox", id: "px-voice-" + it.id, checked: store.get("spVoice", true) });
+  autoSpeak.onchange = () => store.set("spVoice", autoSpeak.checked);
+  let engine = null, finished = false;
+  const bubble = (who, text) => { const m = h("div", { class: "msg " + (who === "me" ? "me" : "cl") }, h("span", { class: "who" }, who === "me" ? "Вы" : name), h("span", { lang: "de" }, text)); chat.append(m); return m; };
+  const say = (msgs) => { if (autoSpeak.checked && msgs.length) speakText(msgs.join(" "), voice); };
+  const show = (r) => {
+    if (!r) return;
+    r.msgs.forEach(m => bubble("cl", m));
+    presBtn.hidden = engine.stepKind() !== "pres";
+    say(r.msgs);
+    if (r.done) finish();
+  };
+  const send = () => {
+    mic.stop();
+    const v = box.value.trim();
+    if (!v || !engine || finished) return;
+    bubble("me", v); box.value = ""; hintBox.hidden = true;
+    show(engine.reply(v));
+    if (!finished) chat.lastChild && chat.lastChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  function finish() {
+    if (finished || !engine) return;
+    mic.stop(); finished = true; area.hidden = true; againBtn.hidden = false;
+    if (!engine.turns.length) { fb.replaceChildren(h("div", { class: "note" }, "Вы ещё ничего не сказали, поэтому оценивать нечего.")); return; }
+    const d = engine.report();
+    fb.replaceChildren(pxReport(d));
+    cfg.onDone && cfg.onDone(d);
+  }
+  const start = () => {
+    engine = pxEngine(part, it); finished = false;
+    chat.replaceChildren(); fb.replaceChildren(); box.value = ""; hintBox.hidden = true;
+    startBtn.hidden = true; againBtn.hidden = true; area.hidden = false;
+    show(engine.start());
+  };
+  const startBtn = h("button", { class: "btn primary", onclick: start }, "Начать разговор");
+  const againBtn = h("button", { class: "btn", hidden: true, onclick: start }, "Начать заново");
+  const sendBtn = h("button", { class: "btn primary", onclick: send }, "Отправить");
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) send(); });
+  const presBtn = h("button", { class: "btn", hidden: true, onclick: () => {
+    if (box.value.trim()) send();
+    if (engine && engine.stepKind() === "pres") show(engine.finishPresentation());
+  } }, "Я закончил(а) презентацию");
+  const hintBtn = h("button", { class: "btn", onclick: () => {
+    if (!engine) return;
+    const x = engine.hint(!cfg.exam);
+    hintBox.hidden = !x.phrases.length;
+    hintBox.textContent = x.phrases.join("\n") + (x.ex ? "\n\nZum Beispiel: " + x.ex : "");
+  } }, "Подсказка");
+  const repeatBtn = h("button", { class: "btn ghost", onclick: () => engine && speakText(engine.last().join(" "), voice) }, "🔊 Повторить");
+  const endBtn = h("button", { class: "btn ghost", onclick: () => { if (box.value.trim()) send(); finish(); } }, "Завершить и оценить");
+  const area = h("div", { class: "stack", hidden: true }, hintBox, mic.el, box, h("div", { class: "row" }, sendBtn, presBtn, hintBtn, repeatBtn, endBtn, h("span", { class: "small muted" }, "Ctrl+Enter — отправить")));
+  // leaving the part of the mock exam: count what was said, without starting new audio
+  if (cfg.onLeave) cfg.onLeave(() => {
+    if (!engine || finished) return;
+    if (box.value.trim()) engine.reply(box.value.trim());
+    if (engine.turns.length) finish();
+  });
+  return h("div", { class: "card stack px-talk" },
+    h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник (без ИИ)"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
+    h("p", { class: "small muted", style: "margin:0" }, "Отвечайте голосом или текстом, по-немецки. Собеседник идёт по пунктам задания, переспрашивает и возражает по готовому сценарию, а в конце оценивает разговор."),
+    h("div", { class: "row" }, startBtn, againBtn), chat, area, fb);
+}
 
 /* ---------- «Учить наизусть»: all texts to learn in one place ---------- */
 const SRC_FILE = () => null;
@@ -2283,7 +3274,7 @@ function initTheme() {
 /* ---------- pages ---------- */
 const RENDER = {
   l1: (it, m, c) => rMatch(it, m, c, "l1"), l2: rL2, l3: (it, m, c) => rMatch(it, m, c, "l3"), l4: rL4,
-  b: (it, m, c) => rBeschwerde(it, m, c, "quiz"), bw: (it, m, c) => rBeschwerde(it, m, c, "write"), s1: rS1, s2: rS2, f: rForum, h1: rH1, h2: rH2, h3: rH3, h4: rH4, n: rNotiz, sp1: (it, m, c) => rSprechen1(it, m, c), sp2: (it) => rSprechen2(it), sp3: (it) => rSprechen3(it),
+  b: (it, m, c) => rBeschwerde(it, m, c, "quiz"), bw: (it, m, c) => rBeschwerde(it, m, c, "write"), s1: rS1, s2: rS2, f: rForum, h1: rH1, h2: rH2, h3: rH3, h4: rH4, n: rNotiz, sp1: rSprechen1, sp2: rSprechen2, sp3: rSprechen3,
 };
 const NO_MODE = { f: 1, bw: 1, sp1: 1, sp2: 1, sp3: 1 };
 const vidOf = (sec, it) => sec === "bw" || sec === "sp1" ? "w-" + it.id : it.id || "w-F" + it.n;
@@ -2571,24 +3562,37 @@ function newExam() {
     { sec: "s1", it: pick(DB.S1), part: "Schreiben", t: "Sprachbausteine 1", per: 0.5 },
     { sec: "s2", it: pick(DB.S2), part: "Schreiben", t: "Sprachbausteine 2", per: 0.5 },
     { sec: "f", it: pick(DB.F), part: "Schreiben", t: "Форум 58", write: true },
+    { sec: "sp1", it: pick(DB.SP1), part: "Sprechen", t: "Sprechen 1" },
+    { sec: "sp2", it: pick(DB.SP2), part: "Sprechen", t: "Sprechen 2" },
+    { sec: "sp3", it: pick(DB.SP3), part: "Sprechen", t: "Sprechen 3" },
   ];
   return { steps, i: -1, res: {} };
 }
 function examScore(E) {
   const P = { Lesen: 0, "Hören": 0, Schreiben: 0 };
-  const notes = [];
+  const notes = [], talk = [];
   E.steps.forEach((s, i) => {
-    const r = E.res[i]; if (!r) { if (s.write) notes.push(s.t + ": не оценено"); return; }
+    const r = E.res[i]; if (!r) { if (s.write) notes.push(s.t); return; }
+    if (s.part === "Sprechen") { talk.push(r.pts.speak); return; }
     if (s.part === "Notiz") { if (r.pts) { P["Hören"] += r.pts.h; P.Schreiben += r.pts.s; } else { const f = r.sc / r.mx; P["Hören"] += 3 * f; P.Schreiben += 6 * f; } }
     else if (s.write) P.Schreiben += r.sc;
     else P[s.part] += r.sc * s.per;
   });
+  // Sprechen: criterion I per Teil, criteria II–IV over everything said, in proportion to the parts that were done
+  let lang = null;
+  if (talk.length) {
+    E.steps.forEach((s, i) => { if (s.part === "Sprechen" && !E.res[i]) notes.push(s.t); });
+    const all = pxLanguage(talk.flatMap(d => d.texts), talk.reduce((a, d) => a + d.hints, 0));
+    const share = talk.reduce((a, d) => a + d.max, 0) / 30;
+    lang = { ...all, points: Math.round(all.sum * share * 10) / 10 };
+    P.Sprechen = talk.reduce((a, d) => a + d.pts, 0) + lang.points;
+  }
   Object.keys(P).forEach(k => P[k] = Math.round(P[k] * 10) / 10);
-  return { P, notes };
+  return { P, notes, lang };
 }
-// the written exam runs in three timed blocks (telc DTB B2): Lesen 65 min, Hören 25 min, Sprachbausteine und Schreiben 35 min
-const EXAM_BLOCKS = { A: ["Lesen · Lesen und Schreiben", 65], B: ["Hören · Hören und Schreiben", 25], C: ["Sprachbausteine und Schreiben", 35] };
-const blockOf = (sec) => /^(l|b)/.test(sec) ? "A" : /^(h|n)/.test(sec) ? "B" : "C";
+// the written exam runs in three timed blocks (telc DTB B2): Lesen 65 min, Hören 25 min, Sprachbausteine und Schreiben 35 min; then the oral exam
+const EXAM_BLOCKS = { A: ["Lesen · Lesen und Schreiben", 65], B: ["Hören · Hören und Schreiben", 25], C: ["Sprachbausteine und Schreiben", 35], D: ["Sprechen", 16] };
+const blockOf = (sec) => /^sp/.test(sec) ? "D" : /^(l|b)/.test(sec) ? "A" : /^(h|n)/.test(sec) ? "B" : "C";
 function blockTimer(E, sec) {
   const k = blockOf(sec), [name, min] = EXAM_BLOCKS[k];
   E.t0 = E.t0 || {}; if (!E.t0[k]) E.t0[k] = Date.now();
@@ -2622,10 +3626,11 @@ function viewExam() {
     return h("div", { class: "wrap narrow" },
       crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен"),
       h("h1", null, "Пробный экзамен"),
-      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяет ИИ; если нет времени, письмо можно пропустить."),
+      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются без ИИ или с ИИ, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
       steps,
       h("div", { class: "card stack" }, h("div", { class: "eyebrow" }, "Время на экзамене"),
         h("p", { style: "margin:0" }, "Lesen + Lesen und Schreiben: 65 минут · Hören + Hören und Schreiben: 25 минут · Sprachbausteine + Schreiben: 35 минут. Всего 125 минут. Таймер блока идёт с первой части блока, паузу между блоками можно делать."),
+        h("p", { class: "small muted", style: "margin:0" }, "После письменной части идёт Sprechen: около 16 минут. Для голосовых ответов откройте страницу в Chrome, Edge или Safari и разрешите микрофон."),
         coverEl(),
         h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { E.i = 0; render(); } }, "Начать экзамен"), h("button", { class: "btn", onclick: () => { EXAM = newExam(); render(); } }, "🎲 Другие варианты"))));
   }
@@ -2634,9 +3639,11 @@ function viewExam() {
   const done = !!E.res[E.i];
   const last = E.i === E.steps.length - 1;
   const label = (d) => last ? (d ? "Посмотреть результат →" : "Пропустить и посмотреть результат →") : d ? "Следующая часть →" : "Пропустить часть →";
-  const nexts = [0, 1].map(() => h("button", { class: "btn " + (done ? "primary" : ""), onclick: () => { E.i++; render(); } }, label(done)));
+  let leave = null; // a letter or a conversation that was not rated yet is rated when the part is left
+  const nexts = [0, 1].map(() => h("button", { class: "btn " + (done ? "primary" : ""), onclick: () => { if (leave) leave(); E.i++; render(); } }, label(done)));
   const mark = (sc, mx, pts) => { E.res[E.i] = { sc, mx, pts }; nexts.forEach(b => { b.className = "btn primary"; b.textContent = label(true); }); };
-  const ctx = { onDone: mark, onWriteDone: mark, onSkip: () => { E.i++; render(); } };
+  const ctx = { onDone: mark, onWriteDone: mark, onSpeakDone: (d) => mark(d.pts, d.max, { speak: d }), onLeave: (fn) => { leave = fn; }, onSkip: () => { E.i++; render(); } };
+  const talking = s.part === "Sprechen";
   const S = SEC[s.sec];
   const timer = blockTimer(E, s.sec);
   LAST_QZ = null;
@@ -2646,31 +3653,42 @@ function viewExam() {
   return h("div", { class: "wrap" },
     crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен", `часть ${E.i + 1} из ${E.steps.length}`),
     steps, timer,
-    h("div", { class: "spread" }, h("div", { class: "stack", style: "gap:4px" }, h("div", { class: "eyebrow" }, `${S.grp} · задания ${s.only === "quiz" ? "19–20" : s.only === "write" ? "21" : S.nums}`), h("h1", null, s.t)), nexts[0]),
-    h("p", { class: "lead", style: "margin:0" }, s.only === "quiz" ? "Прочитайте записку и письмо клиента и ответьте на вопросы 19–20. Письмо напишете на следующем шаге." : S.task),
+    h("div", { class: "spread" }, h("div", { class: "stack", style: "gap:4px" }, h("div", { class: "eyebrow" }, talking ? `Sprechen · Teil ${s.sec.slice(2)}` : `${S.grp} · задания ${s.only === "quiz" ? "19–20" : s.only === "write" ? "21" : S.nums}`), h("h1", null, s.t)), nexts[0]),
+    h("p", { class: "lead", style: "margin:0" }, talking ? "Устный экзамен: вместо партнёра и экзаменатора здесь виртуальный собеседник. Отвечайте вслух, как на экзамене." : s.only === "quiz" ? "Прочитайте записку и письмо клиента и ответьте на вопросы 19–20. Письмо напишете на следующем шаге." : S.task),
     paperOn(s.sec === "b" || !s.only ? s.sec : "x") ? sheetEl(s.sec, S, shown, body, qz) : body,
     h("div", { class: "row", style: "justify-content:flex-end" }, nexts[1]));
 }
 function examResult(E, steps) {
-  const { P, notes } = examScore(E);
+  const { P, notes, lang } = examScore(E);
   const cls = (v) => v >= 36 ? "ok" : v >= 24 ? "warn" : "bad";
   const parts = Object.entries(P);
   const strong = parts.filter(([, v]) => v >= 36).length, mid = parts.filter(([, v]) => v >= 24 && v < 36).length;
   const sum = Math.round(parts.reduce((a, [, v]) => a + v, 0) * 10) / 10;
-  const pass = strong === 3 || (strong === 2 && mid === 1);
-  const rows = E.steps.map((s, i) => { const r = E.res[i]; const pts = !r ? null : s.write ? r.sc : s.part === "Notiz" ? (r.pts ? Math.round((r.pts.h + r.pts.s) * 10) / 10 : Math.round(9 * r.sc / r.mx * 10) / 10) : r.sc * s.per;
-    const mx = s.write ? (s.sec === "f" ? 29 : 19) : s.part === "Notiz" ? 9 : (r ? r.mx : 0) * s.per;
+  // at most one subtest may be between 24 and 36; with Sprechen the whole exam needs 144 of 240
+  const full = parts.length === 4;
+  const pass = strong >= parts.length - 1 && strong + mid === parts.length && (!full || sum >= 144);
+  const SP_MAX = { sp1: 12, sp2: 8, sp3: 10 };
+  const rows = E.steps.map((s, i) => { const r = E.res[i], talking = s.part === "Sprechen"; const pts = !r ? null : s.write || talking ? r.sc : s.part === "Notiz" ? (r.pts ? Math.round((r.pts.h + r.pts.s) * 10) / 10 : Math.round(9 * r.sc / r.mx * 10) / 10) : r.sc * s.per;
+    const mx = talking ? SP_MAX[s.sec] : s.write ? (s.sec === "f" ? 29 : 19) : s.part === "Notiz" ? 9 : (r ? r.mx : 0) * s.per;
     return h("tr", null, h("td", null, s.t), h("td", null, SEC[s.sec].label(s.it)), h("td", { class: "mono" }, pts == null ? "—" : `${pts}${mx ? " / " + mx : ""}`)); });
+  if (lang) rows.push(h("tr", null, h("td", null, "Sprechen II–IV"), h("td", null, "Беглость, грамматика, словарный запас"), h("td", { class: "mono" }, `${lang.points} / 30`)));
+  // the detailed corrections of the letters and conversations stay available after the exam
+  const reviews = E.steps.map((s, i) => { const p = E.res[i] && E.res[i].pts; const d = p && p.letter ? ltReport(p.letter) : p && p.speak ? pxReport(p.speak) : null;
+    return d ? h("details", { class: "card px-review" }, h("summary", null, h("span", null, "Разбор ошибок"), " · ", h("span", null, s.t)), d) : null; });
   return h("div", { class: "wrap narrow" },
     crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен", "Результат"),
     steps,
     h("h1", null, "Результат пробного экзамена"),
     h("div", { class: "card stack" },
       h("div", { class: "stats" }, parts.map(([k, v]) => h("div", { class: "stat" }, h("div", { class: "v" }, `${v}`, h("span", { class: "small muted" }, " / 60")), h("div", { class: "l" }, h("span", { class: "chip " + cls(v) }, k))))),
-      h("div", { class: "note " + (pass ? "info" : "") }, pass ? `Письменная часть сдана: ${sum} из 180. Так держать!` : `Пока ${sum} из 180. Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.`),
-      notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.join(" · ") + ". Неоценённые письма считаются как 0.") : null,
-      h("p", { class: "small muted", style: "margin:0" }, "Sprechen (ещё 60 баллов) здесь не считается: тренируйте его в разделе Sprechen с ИИ.")),
+      h("div", { class: "note " + (pass ? "info" : "") },
+        h("b", null, pass ? (full ? "Экзамен сдан. Так держать!" : "Письменная часть сдана. Так держать!") : "Пока не сдано."),
+        " ", h("span", { class: "mono" }, `${sum} / ${parts.length * 60}`), " ",
+        pass ? null : h("span", null, full ? "Нужно от 144 баллов из 240 и от 36 в каждой части (одна может быть 24–36). Посмотрите разбор и повторите слабые части." : "Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.")),
+      notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.map(x => [h("span", null, x), ": ", h("span", null, "не оценено"), ". "]), h("span", null, "Неоценённые части считаются как 0.")) : null,
+      h("p", { class: "small muted", style: "margin:0" }, full ? "Проверка без ИИ и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
     h("div", { class: "card tw" }, h("table", { class: "score" }, h("tr", null, h("th", null, "Часть"), h("th", null, "Вариант"), h("th", null, "Баллы")), rows)),
+    reviews,
     h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { EXAM = newExam(); render(); } }, "Новый пробный экзамен"), h("a", { class: "btn", href: "#review" }, "Мои ошибки")));
 }
 

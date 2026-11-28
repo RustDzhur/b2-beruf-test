@@ -717,3 +717,151 @@ x283|Service-Satz · Disponibilité pour les questions
 x284|Pour toute question, vous pouvez nous contacter à tout moment.
 x285|Grußformel · Formule de politesse finale
 x286|Cordialement,\n[Votre prénom et nom]
+x287|Il faut une virgule avant cette conjonction.
+x288|Pas de virgule après la formule de politesse finale.
+x289|Il faut une virgule après la formule d'appel.
+x290|Après la formule d'appel suivie d'une virgule, on continue en minuscule.
+x291|Pas d'espace avant le signe de ponctuation.
+x292|Il faut une espace après le signe de ponctuation.
+x293|Espace en trop.
+x294|Il manque un point à la fin de la phrase.
+x295|Une nouvelle phrase commence par une majuscule.
+x296|En allemand, les noms prennent une majuscule.
+x297|Les formes de politesse Sie, Ihnen, Ihr prennent une majuscule.
+x298|Faute d'orthographe.
+x299|Peut-être une coquille : ce mot n'est pas dans le dictionnaire de l'entraîneur.
+x300|Écrivez avec le tréma ou ß : ä, ö, ü, ß.
+x301|Le mot est écrit deux fois de suite.
+x302|Après mit, von, zu, bei, nach, aus, seit, il faut le datif.
+x303|Après für, ohne, gegen, durch, um, il faut l'accusatif.
+x304|L'article ne correspond pas au genre du nom.
+x305|Le verbe doit être en deuxième position : après ce mot vient le verbe, puis le sujet.
+x306|Après un comparatif, on emploie als et non wie.
+x307|Ici il faut la conjonction dass (avec deux s).
+x308|Dans une lettre officielle, employez le génitif après wegen.
+x309|Trop familier pour une lettre officielle à un client.
+x310|On écrit à un client uniquement avec Sie, jamais avec du.
+x311|Trois phrases de suite commencent par « Ich ». Variez : Außerdem, Deshalb, Leider.
+x312|Grammaire
+x313|Orthographe
+x314|Ponctuation
+x315|Style
+x316|Coquille ?
+x317|Formule d'appel avec le nom de famille
+x318|Remerciement et référence au message du client
+x319|Excuses ou regret
+x320|Explication de la cause
+x321|Solution du problème
+x322|Phrase de politesse finale
+x323|Formule de politesse
+x324|Nom après la formule de politesse
+x325|Formule d'appel
+x326|Introduction : de quoi s'agit-il
+x327|Le sujet de la tâche est traité
+x328|Argument « pour »
+x329|Argument « contre »
+x330|Opinion personnelle
+x331|Justification de l'opinion
+x332|Proposition ou conclusion à la fin
+x333|Salutation et nom
+x334|Cela ne ressemble pas à un texte allemand cohérent.
+x335|Ne recopiez pas le message du client : répondez avec vos propres mots.
+x336|Complétez le texte jusqu'à la longueur demandée.
+x337|Raccourcissez : à l'examen, une longue lettre prend du temps et ajoute des fautes.
+x338|Exécutez toutes les consignes du responsable.
+x339|Le responsable n'a pas parlé de remise : n'en proposez pas.
+x340|Ajoutez les parties manquantes de la lettre.
+x341|Corrigez les erreurs soulignées.
+x342|Choisissez ihr ou Sie et ne les mélangez pas.
+x343|Vérifiez le style aux endroits marqués.
+x344|Divisez le texte en paragraphes.
+x345|Reliez les phrases : weil, dass, deshalb, außerdem, trotzdem.
+x346|Remplacez les répétitions par des synonymes.
+x347|I · Réalisation de la tâche
+x348|II · Cohérence et présentation
+x349|III · Grammaire et orthographe
+x350|IV · Vocabulaire et phrases
+x351|Correction de la lettre sans IA
+x352|Vérification par règles et dictionnaire. Elle ne juge pas le sens et ne trouve pas toutes les fautes : un examinateur peut noter autrement.
+x353|caractères avec espaces
+x354|caractères sans espaces
+x355|phrases
+x356|paragraphes
+x357|Longueur visée en mots :
+x358|À améliorer
+x359|Votre texte annoté
+x360|Aucune erreur trouvée selon les règles
+x361|Consignes du responsable (par mots-clés)
+x362|Le point n'est mentionné qu'en partie.
+x363|Ce point est absent de la lettre.
+x364|Par exemple :
+x365|Langue de niveau B2
+x366|Connecteurs
+x367|Propositions subordonnées
+x368|Mots par phrase en moyenne
+x369|Exposé
+x370|Tous les points de l'exposé sont traités
+x371|Environ deux minutes de parole
+x372|Introduction avec plan
+x373|Conclusion et remerciement
+x374|Réponses développées aux questions
+x375|Réponses justifiées
+x376|Un aspect de l'exposé du partenaire
+x377|L'aspect est reformulé avec vos mots
+x378|Une question sur le sujet a été posée
+x379|Conversation entre collègues
+x380|Réponses développées aux questions de l'interlocuteur
+x381|Des questions ont été posées en retour
+x382|Réaction aux propos de l'interlocuteur
+x383|Conversation terminée poliment
+x384|Recherche d'une solution
+x385|Tous les points ont été discutés
+x386|Propositions personnelles
+x387|Réaction aux idées et objections du partenaire
+x388|Les propositions sont justifiées
+x389|Un accord a été trouvé
+x390|II · Aisance et interaction
+x391|III · Grammaire
+x392|Niveau suffisant : prestation assurée
+x393|Niveau suffisant pour réussir cette partie
+x394|Encore juste : entraînez-vous davantage
+x395|Pas encore suffisant pour réussir
+x396|Évaluation de la conversation sans IA
+x397|Évaluation par règles : elle ne vérifie ni la prononciation ni le sens. Un examinateur peut noter autrement.
+x398|mots en allemand
+x399|connecteurs différents
+x400|subordonnées
+x401|indices
+x402|Points réussis et à améliorer
+x403|Erreurs dans vos répliques
+x404|Examinateur (virtuel)
+x405|Interlocuteur (virtuel)
+x406|Vous n'avez encore rien dit, il n'y a donc rien à évaluer.
+x407|Recommencer
+x408|J'ai terminé mon exposé
+x409|Indice
+x410|🔊 Répéter
+x411|Terminer et évaluer
+x412|Interlocuteur virtuel (sans IA)
+x413|Répondez à l'oral ou à l'écrit, en allemand. L'interlocuteur suit les points de la tâche, relance et objecte selon un scénario prêt, puis évalue la conversation.
+x414|caractères
+x415|Écrivez au moins 15 mots pour une vérification utile.
+x416|Vérifier la lettre sans IA
+x417|La vérification sans IA fonctionne pour tous : structure, consignes, orthographe, grammaire et ponctuation. L'IA évalue en plus le sens et réécrit le texte.
+x418|La correction par IA n'est pas disponible ici. Utilisez la vérification sans IA et comparez avec le modèle.
+x419|Une version aléatoire de chaque partie, comme à l'examen : les réponses sont vérifiées à la fin de la partie, chaque audio passe une fois, la transcription est masquée. Les lettres sont corrigées avec ou sans IA et, à l'oral, un interlocuteur virtuel parle avec vous. Toute partie peut être passée.
+x420|L'oral suit la partie écrite : environ 16 minutes. Pour répondre à voix haute, ouvrez la page dans Chrome, Edge ou Safari et autorisez le micro.
+x421|Oral : un interlocuteur virtuel remplace le partenaire et l'examinateur. Répondez à voix haute, comme à l'examen.
+x422|Aisance, grammaire, vocabulaire
+x423|Analyse des erreurs
+x424|Examen réussi. Continuez ainsi !
+x425|Partie écrite réussie. Continuez ainsi !
+x426|Pas encore réussi.
+x427|Il faut 144 points sur 240 et 36 dans chaque partie (une seule peut être entre 24 et 36). Consultez l'analyse et révisez les parties faibles.
+x428|Il faut 36 points dans chaque partie (une seule peut être entre 24 et 36). Consultez « Erreurs » et révisez les parties faibles.
+x429|non évalué
+x430|Les parties non évaluées comptent pour 0.
+x431|La vérification sans IA et l'interlocuteur virtuel notent selon des règles : c'est un repère, pas la note d'un examinateur.
+x432|Sprechen (60 points de plus) n'a pas été passé : le résultat ne porte que sur la partie écrite.
+x433|Lisez la note du responsable et le message du client, puis rédigez vous-même la réponse. La vérification sans IA montre les fautes et la structure ; l'IA évalue en plus le sens et le niveau B2.
+x434|Rédigez un message sur le forum interne : les faits, les avantages, les inconvénients, votre opinion. Le texte se vérifie avec ou sans IA.
