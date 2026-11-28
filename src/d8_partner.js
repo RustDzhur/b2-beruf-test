@@ -70,20 +70,6 @@ const PX_SP1 = {
     ans: "Am Anfang würde ich allein arbeiten und nur an Wochentagen öffnen." },
 };
 
-// Teil 2 per topic: open = start with the first question, say[i] = the partner's own answer to point i, q = questions for the other points
-const PX_SP2 = {
-  "SP2-1": { open: "Guten Morgen! Schön, dich zu sehen. Na, was hast du am Wochenende gemacht?", q: ["Und wie war das Wetter bei dir?", "Hast du für das nächste Wochenende schon etwas vor?"], say: ["Ich war mit Freunden wandern.", "Bei uns hat zum Glück die Sonne geschienen.", "Wir wollen nächstes Wochenende ein kleines Grillfest machen."] },
-  "SP2-2": { open: "Hallo! Ich bin gerade aus dem Urlaub zurück. Und du, wohin bist du in deinem letzten Urlaub gefahren?", q: ["Was hat dir dort am besten gefallen?", "Wohin möchtest du gern einmal fahren?"], say: ["Ich war eine Woche an der Ostsee.", "Mir hat besonders die Ruhe am Strand gefallen.", "Ich träume schon lange von einer Reise nach Norwegen."] },
-  "SP2-3": { open: "Hallo, du bist neu hier, oder? Was machst du eigentlich gern in deiner Freizeit?", q: ["Seit wann machst du das schon?", "Und warum gefällt dir das so gut?"], say: ["Ich spiele gern Volleyball in einem Verein.", "Ich bin seit ungefähr drei Jahren in meinem Verein.", "Mir gefällt vor allem, dass ich dabei mit anderen Menschen zusammen bin."] },
-  "SP2-4": { open: "Sag mal, du wohnst doch hier in der Gegend. Wie lange lebst du schon in deiner Stadt?", q: ["Was gefällt dir dort besonders?", "Und was fehlt dir in deiner Stadt?"], say: ["Ich lebe seit fünf Jahren hier.", "Ich mag die vielen Parks und die kurzen Wege.", "Mir fehlt ein gutes Schwimmbad in der Nähe."] },
-  "SP2-5": { open: "Guten Morgen! Ich habe heute wieder im Stau gestanden. Wie kommst du eigentlich zur Arbeit?", q: ["Und wie lange brauchst du für den Weg?", "Welche Vor- und Nachteile hat das für dich?"], say: ["Ich fahre meistens mit dem Auto.", "Ich brauche etwa vierzig Minuten, wenn die Straßen frei sind.", "Mit dem Auto bin ich flexibel, aber das Benzin ist ziemlich teuer."] },
-  "SP2-6": { open: "Mahlzeit! Das sieht lecker aus. Was isst du denn am liebsten in der Mittagspause?", q: ["Kochst du eigentlich selbst?", "Hast du ein Lieblingsgericht?"], say: ["Ich nehme oft einen Salat oder eine Suppe.", "Am Wochenende koche ich gern, aber unter der Woche fehlt mir die Zeit.", "Mein Lieblingsgericht ist Gemüselasagne."] },
-  "SP2-7": { open: "Stell dir vor, ich habe mit Sport angefangen! Machst du auch Sport? Welchen?", q: ["Wie oft trainierst du denn?", "Warum ist Bewegung deiner Meinung nach wichtig?"], say: ["Ich gehe seit Kurzem joggen.", "Ich laufe zweimal pro Woche, meistens abends.", "Ich finde, Bewegung hilft gegen Stress, und man schläft besser."] },
-  "SP2-8": { sie: true, open: "Guten Tag! Der Bus lässt wieder auf sich warten. Wie finden Sie das Wetter heute?", q: ["Welche Jahreszeit mögen Sie am liebsten?", "Und was machen Sie gern bei so einem Wetter?"], say: ["Mir ist es heute ehrlich gesagt zu windig.", "Ich mag den Frühling, weil dann alles blüht.", "Bei diesem Wetter bleibe ich gern zu Hause und lese ein Buch."] },
-  "SP2-9": { open: "Am Wochenende hatten wir die ganze Familie zu Besuch. Erzähl mir doch ein bisschen von deiner Familie!", q: ["Hast du Kinder, oder gibt es Kinder in deiner Familie?", "Wie findest du Zeit für deine Familie?"], say: ["Meine Eltern wohnen leider ziemlich weit weg.", "Ich habe zwei Neffen, die sehr lebhaft sind.", "Wir telefonieren oft, und sonntags essen wir manchmal zusammen."] },
-  "SP2-10": { open: "Du sprichst schon richtig gut! Wie lernst du eigentlich Deutsch?", q: ["Was findest du beim Deutschlernen schwierig?", "Hast du einen Tipp für mich? Ich lerne gerade auch eine Sprache."], say: ["Ich lerne gerade Spanisch, meistens mit einer App.", "Beim Sprachenlernen fällt mir die Grammatik am schwersten.", "Mir hilft es, jeden Tag zehn Minuten laut zu sprechen."] },
-};
-
 // Teil 3 per task: open, then for every point [question, the partner's own idea, an objection]
 const PX_SP3 = {
   "SP3-1": { open: "Hast du schon gesehen? Im Lager sind kleine Tierchen im Mehl. Damit können wir heute nicht backen, und wir haben viele Vorbestellungen!", p: [
@@ -200,6 +186,8 @@ function pxAnalyze(text) {
     react: is(/ (toll|schoen|interessant|wirklich|klingt|super|cool|ach so|das kenne ich|oh|prima|spannend|schade) /),
     bye: is(/ (tschuess|bis spaeter|bis bald|bis morgen|schoenen tag|schoenes wochenende|auf wiedersehen|wir sehen uns|hat mich gefreut|nettes gespraech|mach s gut) /),
     closing: is(/ (aufmerksamkeit|noch fragen|das war (es|alles|meine)|damit bin ich (fertig|am ende)) /),
+    example: is(/ (zum beispiel|beispielsweise|bei mir|bei uns|ich selbst|aus erfahrung|neulich|letztes jahr|letzte woche|einmal habe|frueher) /),
+    conclusion: is(/ (am besten|kompromiss|einigen wir uns|so machen wir|zusammenfassend|insgesamt|am ende|ich wuerde|wir koennten|wir sollten|wie waere es|vorschlag|schlage|deshalb|also) /),
   };
 }
 const pxHas = (text, stems) => { const t = " " + spWords(text).join(" ") + " "; return stems.some(s => { const k = spWords(s).join(" "); return k && t.includes(k.includes(" ") || k.length < 5 ? " " + k : k); }); };
@@ -209,9 +197,10 @@ const PX_ACK = { proposal: ["Gute Idee!", "Das klingt vernünftig.", "Ja, das k�
 // the script of one conversation; start() and reply() return {msgs, done}
 function pxEngine(part, it) {
   const turns = [];
-  const sie = part === "sp1" || (part === "sp2" && !!(PX_SP2[it.id] || {}).sie);
-  const sc = part === "sp1" ? PX_SP1[it.id] : part === "sp2" ? PX_SP2[it.id] : PX_SP3[it.id];
-  let done = false, step = null, queue = [], hints = 0, rot = 0, last = [], objections = 0, whys = 0, asked = 0;
+  // Teil 2 speaks from the sample talk of the topic: the opening opinion, then the objection written for the partner
+  const sie = part === "sp1" || (part === "sp2" && /\bstehen Sie\b/.test(it.situation));
+  const sc = part === "sp1" ? PX_SP1[it.id] : part === "sp3" ? PX_SP3[it.id] : null;
+  let done = false, step = null, queue = [], hints = 0, rot = 0, last = [], objections = 0, whys = 0;
   const pick = (a) => a[rot++ % a.length];
   const out = (msgs) => { last = msgs; return { msgs, done }; };
   const enter = (before = []) => {
@@ -225,8 +214,8 @@ function pxEngine(part, it) {
     sc.p.forEach(([q, idea, but], i) => queue.push({ kind: "point", i, say: [i === 0 ? "Fangen wir an. " + q : pick(["Nächster Punkt: ", "Weiter: ", "Und noch etwas: "]) + q], q, idea, but }));
     queue.push({ kind: "summary", say: ["Ich glaube, wir haben alles besprochen. Kannst du kurz zusammenfassen, was wir jetzt machen?"] });
   } else if (part === "sp2") {
-    [sc.open, ...sc.q].forEach((q, i) => queue.push({ kind: "point", i, say: [q], say2: sc.say[i] }));
-    queue.push({ kind: "bye", say: [sie ? "Oh, da kommt der Bus. Es war nett, mit Ihnen zu plaudern!" : "So, ich muss leider weiterarbeiten. Es war nett, mit dir zu plaudern!"] });
+    // two long contributions of the learner: the own opinion, then the answer to the objection with a conclusion
+    [it.model[0].t, it.counter].forEach((say, i) => queue.push({ kind: "point", i, say: [say] }));
   } else {
     queue.push({ kind: "pres", say: [`Guten Tag. Bitte halten Sie jetzt Ihre Präsentation zum Thema „${it.title}“. Sie haben etwa zwei Minuten. Sagen Sie am Ende: „Vielen Dank für Ihre Aufmerksamkeit.“`] });
   }
@@ -271,14 +260,16 @@ function pxEngine(part, it) {
       return enter([...(asks ? ["Gute Frage! " + sc.ans] : []), "Vielen Dank. Damit ist Teil 1 beendet."]);
     }
     if (part === "sp2") {
-      if (step.kind === "bye") { return enter([sie ? "Auf Wiedersehen!" : "Bis bald!"]); }
-      if (a.question) asked++;
-      if (step.kind === "askback") return enter([a.question ? "Gute Frage! " + sc.say[sc.say.length - 1] : "Na gut."]);
-      if (a.n < 8 && !a.question && !step.extra) { step.extra = "more"; return out([sie ? "Ach ja? Erzählen Sie doch ein bisschen mehr!" : "Ach ja? Erzähl doch ein bisschen mehr!"]); }
-      const comment = a.question ? [step.say2] : step.i === 1 ? [pick(["Ach, interessant!", "Schön!"]) + " " + step.say2] : [pick(["Ach, interessant!", "Das klingt gut.", "Wirklich? Schön!"])];
-      // nobody asked anything yet: give the learner the chance before saying goodbye
-      if (!asked && queue.length === 1) queue.unshift({ kind: "askback", i: sc.say.length, say: [sie ? "Und möchten Sie mich auch etwas fragen?" : "Und möchtest du mich auch etwas fragen?"] });
-      return enter(comment);
+      // one follow-up if the contribution is too short for this exam part
+      if (!step.extra && a.n < (step.i === 0 ? 25 : 12)) {
+        step.extra = "more";
+        return out([step.i === 0
+          ? (sie ? "Erzählen Sie ruhig noch mehr: Warum sehen Sie das so? Haben Sie ein Beispiel?" : "Erzähl ruhig noch mehr: Warum siehst du das so? Hast du ein Beispiel?")
+          : (sie ? "Und wie könnte man das Ihrer Meinung nach lösen?" : "Und wie könnte man das deiner Meinung nach lösen?")]);
+      }
+      if (step.i === 0) return enter([a.disagree ? (sie ? "Interessant, Sie sehen das also etwas anders." : "Interessant, du siehst das also etwas anders.") : "Das kann ich nachvollziehen."]);
+      const answer = a.question ? "Gute Frage, darüber muss ich selbst noch nachdenken." : a.proposal ? "Das klingt nach einem guten Vorschlag." : "Gut, darüber denke ich noch einmal nach.";
+      return enter([answer + (sie ? " Vielen Dank, das war ein interessantes Gespräch!" : " Danke dir, das war ein interessantes Gespräch!")]);
     }
     // Teil 3
     if (step.kind === "summary") return enter(["Perfekt, so machen wir es. Danke dir!"]);
@@ -303,8 +294,9 @@ function pxEngine(part, it) {
       return { phrases, ex: example && step.idea ? step.idea : "" };
     }
     if (part === "sp2") {
-      const phrases = step.kind === "bye" ? g("sp2", 3) : step.kind === "askback" ? g("sp2", 2) : [...g("sp2", 1), ...g("sp2", 2).slice(0, 2)];
-      const line = (it.model || []).filter(s => s.who === "A")[step.i];
+      // first turn: react and give an opinion; second turn: answer the objection and conclude
+      const phrases = step.i === 0 ? [...g("sp2", 1).slice(0, 3), ...g("sp2", 0)] : [...g("sp2", 2).slice(0, 3), ...g("sp2", 3)];
+      const line = it.model.filter(s => s.who === "B")[step.i];
       return { phrases, ex: example && line ? line.t : "" };
     }
     if (step.kind === "pres") return { phrases: [...g("sp1", 0).slice(0, 3), ...g("sp1", 3)], ex: example && it.model[0] ? it.model[0].t : "" };
@@ -392,17 +384,25 @@ function pxRate(part, it, turns, hints) {
     items.push(item("1C", "Аспект из выступления партнёра", 0.5 * own + 0.3 * (asks ? 1 : 0) + 0.2 * Math.min(1, sum(asp) / 20), sum(asp), [["Аспект из выступления пересказан своими словами", st(hit, 3, 1)], ["Задан вопрос по теме", asks ? "ok" : "bad"]]));
   } else {
     const mine = good(), n = sum(mine);
-    const total = part === "sp2" ? PX_SP2[it.id].say.length : PX_SP3[it.id].p.length;
     const per = {};
     good("point").forEach(t => { per[t.i] = (per[t.i] || 0) + t.a.n; });
-    const full = Object.values(per).reduce((s, v) => s + (v >= 10 ? 1 : v >= 5 ? 0.5 : 0), 0) / total;
-    // the other signals cannot make up for skipped points: A needs most of them, B at least half
-    const cap = full >= 0.75 ? 1 : full >= 0.5 ? 0.79 : 0.59;
     if (part === "sp2") {
-      const q = cnt(mine, "question"), r = cnt(mine, "react"), bye = cnt(mine, "bye") > 0;
-      items.push(item("2", "Разговор с коллегой", Math.min(cap, 0.6 * full + 0.25 * Math.min(1, q / 2) + (r ? 0.08 : 0) + (bye ? 0.07 : 0)), n, [
-        ["Ответы на вопросы собеседника развёрнутые", st(full, 0.8, 0.4)], ["Заданы встречные вопросы", st(q, 2, 1)], ["Есть реакция на слова собеседника", r ? "ok" : "warn"], ["Разговор вежливо завершён", bye ? "ok" : "warn"]]));
+      const first = mine.filter(t => t.i === 0), second = mine.filter(t => t.i === 1);
+      const n0 = per[0] || 0, n1 = per[1] || 0;
+      const opinion = n0 >= 35 ? 1 : n0 >= 20 ? 0.6 : n0 >= 10 ? 0.3 : 0;
+      const answer = n1 >= 20 ? 1 : n1 >= 10 ? 0.6 : n1 >= 5 ? 0.3 : 0;
+      const reason = cnt(first, "reason") > 0, example = cnt(first, "example") > 0;
+      const reacted = n1 >= 10 && second.some(t => t.a.agree || t.a.disagree || t.a.react);
+      const concluded = n1 >= 8 && cnt(second, "conclusion") > 0;
+      // a talk without an answer to the objection stays at C; a very short opinion cannot earn an A
+      const cap = !answer ? 0.59 : opinion < 0.6 ? 0.79 : 1;
+      items.push(item("2", "Разговор с коллегой", Math.min(cap, 0.35 * opinion + 0.25 * answer + (reason ? 0.09 : 0) + (example ? 0.06 : 0) + (reacted ? 0.1 : 0) + (concluded ? 0.15 : 0)), n, [
+        ["Своё мнение изложено развёрнуто", st(n0, 35, 20)], ["Мнение подкреплено причиной и примером", reason && example ? "ok" : reason || example ? "warn" : "bad"],
+        ["Есть ответ на возражение собеседника", reacted && n1 >= 20 ? "ok" : n1 >= 10 ? "warn" : "bad"], ["Есть вывод или предложение", concluded ? "ok" : "bad"]]));
     } else {
+      const full = Object.values(per).reduce((s, v) => s + (v >= 10 ? 1 : v >= 5 ? 0.5 : 0), 0) / PX_SP3[it.id].p.length;
+      // the other signals cannot make up for skipped points: A needs most of them, B at least half
+      const cap = full >= 0.75 ? 1 : full >= 0.5 ? 0.79 : 0.59;
       const pr = cnt(mine, "proposal"), re = mine.filter(t => t.a.agree || t.a.disagree).length, why = cnt(mine, "reason");
       const agreed = good("summary").some(t => t.a.n >= 5);
       items.push(item("3", "Поиск решения", Math.min(cap, 0.5 * full + 0.2 * Math.min(1, pr / 3) + 0.12 * Math.min(1, re / 2) + 0.1 * Math.min(1, why / 2) + (agreed ? 0.08 : 0)), n, [
@@ -440,9 +440,12 @@ function pxReport(d) {
 function partnerTalk(cfg) {
   const { part, it } = cfg;
   const name = part === "sp1" ? "Экзаменатор (виртуальный)" : "Собеседник (виртуальный)";
-  const voice = part === "sp2" && it.id !== "SP2-8" ? "m" : "f";
+  const voice = "f"; // in Teil 2 the partner is speaker A of the sample talk
+  const about = part === "sp2"
+    ? "Отвечайте голосом или текстом, по-немецки. Сначала своё мнение высказывает собеседник, вы отвечаете развёрнуто, затем отвечаете на возражение и подводите итог. В конце будет оценка."
+    : "Отвечайте голосом или текстом, по-немецки. Собеседник идёт по пунктам задания, переспрашивает и возражает по готовому сценарию, а в конце оценивает разговор.";
   const chat = h("div", { class: "chat", "aria-live": "polite" });
-  const box = h("textarea", { class: "in", id: "px-in-" + it.id, rows: part === "sp1" ? 5 : 3, lang: "de", spellcheck: "false", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
+  const box = h("textarea", { class: "in", id: "px-in-" + it.id, rows: part === "sp3" ? 3 : 5, lang: "de", spellcheck: "false", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
   const mic = dictation(box, { compact: true });
   const hintBox = h("div", { class: "note info px-hint", hidden: true, lang: "de" });
   const fb = h("div", { class: "stack" });
@@ -505,6 +508,6 @@ function partnerTalk(cfg) {
   });
   return h("div", { class: "card stack px-talk" },
     h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник (без ИИ)"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
-    h("p", { class: "small muted", style: "margin:0" }, "Отвечайте голосом или текстом, по-немецки. Собеседник идёт по пунктам задания, переспрашивает и возражает по готовому сценарию, а в конце оценивает разговор."),
+    h("p", { class: "small muted", style: "margin:0" }, about),
     h("div", { class: "row" }, startBtn, againBtn), chat, area, fb);
 }

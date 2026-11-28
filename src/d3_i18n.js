@@ -45,7 +45,7 @@ function langNode(node, lang) {
   }
   if (node.nodeType !== 1) return;
   const tag = node.tagName;
-  if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || node.classList.contains("langsw")) return;
+  if (tag === "SCRIPT" || tag === "STYLE" || node.classList.contains("langsw") || node.classList.contains("notr")) return;
   for (const a of L_ATTRS) {
     if (!node.hasAttribute(a)) continue;
     const key = a; let rec = A_REC.get(node); if (!rec) { rec = {}; A_REC.set(node, rec); }
@@ -54,6 +54,7 @@ function langNode(node, lang) {
     if (!r) { if (!CYR.test(cur)) { delete rec[key]; continue; } r = rec[key] = { o: cur, t: cur }; }
     const v = trText(r.o, lang); r.t = v; if (cur !== v) node.setAttribute(a, v);
   }
+  if (tag === "TEXTAREA") return; // the hint (placeholder) is translated above, what was typed stays as it is
   for (let c = node.firstChild; c; c = c.nextSibling) langNode(c, lang);
 }
 let langObs = null;

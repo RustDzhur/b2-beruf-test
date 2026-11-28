@@ -41,6 +41,18 @@ test("a flawed letter: the mistakes are found, positioned and given a correction
   assert.ok(d.total < model.total, `${d.total} < ${model.total}`);
 });
 
+test("correct sentences that look like mistakes stay unmarked, the mistakes themselves are still found", () => {
+  const gram = (t) => c.ltErrors(t, { kind: "speech" }).filter((e) => e.type === "gram").map((e) => t.slice(e.s, e.e));
+  for (const t of [
+    "Ich habe noch fünf Tage Resturlaub. Was passiert mit diesen Tagen?",
+    "Natürlich löst ein Seminar keinen Personalmangel, trotzdem kann es helfen, gelassener zu reagieren.",
+    "Hilfreich ist ein Chef, der Verständnis hat, wenn das Kind Fieber bekommt.",
+    "Seit die warme Küche weg ist, gehe ich öfter zum Imbiss.",
+  ]) assert.deepEqual([...gram(t)], [], t);
+  for (const t of ["Ich habe gestern nach Hause gegangen.", "Ich muss heute länger zu arbeiten.", "Ich bitte um der Verständnis.", "Ich warte seit die letzte Woche."])
+    assert.ok(gram(t).length, t);
+});
+
 test("character and word counts are exact", () => {
   const text = "Sehr geehrte Frau Berg,\nvielen Dank.";
   const d = complaint(DB.B[0], text);

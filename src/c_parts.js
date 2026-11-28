@@ -38,7 +38,7 @@ const SECS = [
   { id: "sp1", grp: "Sprechen", t: "Sprechen Teil 1", ru: "Презентация + вопросы (2+2 мин)", nums: "T1", list: () => DB.SP1, label: (it) => `${it.n}. ${it.title}`,
     task: "Подготовьте и произнесите короткую презентацию по теме (около 2 минут), затем ответьте на вопросы экзаменатора. ИИ проверяет ваш текст и играет экзаменатора." },
   { id: "sp2", grp: "Sprechen", t: "Sprechen Teil 2", ru: "Smalltalk (3 мин)", nums: "T2", list: () => DB.SP2, label: (it) => `${it.n}. ${it.title}`,
-    task: "Непринуждённый разговор с коллегой на бытовую тему. Посмотрите образец разговора, затем поговорите с ИИ." },
+    task: "Разговор с коллегой большими репликами: мнение коллеги, ваше мнение, возражение и вывод. Прочитайте и прослушайте образец, затем потренируйтесь с собеседником." },
   { id: "sp3", grp: "Sprechen", t: "Sprechen Teil 3", ru: "Вместе найти решение (4 мин)", nums: "T3", list: () => DB.SP3, label: (it) => `${it.n}. ${it.text.slice(0, 40)}…`,
     task: "Вы с партнёром обсуждаете проблему на работе и вместе ищете решение. Посмотрите образец диалога, затем поговорите с ИИ." },
 ];
@@ -120,7 +120,7 @@ function rS2(it, mode, ctx) {
 function audioBlock(title, segs, mode, extra) {
   const tr = transcript(segs, mode === "learn");
   const pl = makePlayer(segs, { title, once: mode === "exam", onLine: (i) => tr.highlight(i) });
-  return h("div", { class: "block" }, pl, mode === "exam" ? null : h("div", { class: "row" }, tr.btn), tr.box, extra || null);
+  return h("div", { class: "block" }, pl, mode === "exam" ? null : h("div", { class: "row" }, tr.btn, tr.trBtn), tr.box, extra || null);
 }
 const segText = (segs) => segs.map(s => (s.who ? s.who + ": " : "") + s.t).join("\n");
 function rH1(it, mode, ctx) {

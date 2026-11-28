@@ -17,10 +17,19 @@ function learnText(title, text, opts) {
 }
 function learnDialog(title, segs) {
   const text = segs.map(s => (s.who ? s.who + ": " : "") + s.t).join("\n");
+  // with translations the transcript under the player is the one place to read: German, translation on demand
+  const translated = segs.some(s => s.tr);
   return h("div", { class: "stack learnbox" },
-    h("div", { class: "letterview" }, text),
+    translated ? null : h("div", { class: "letterview" }, text),
     h("div", { class: "row" }, copyBtn(() => text)),
     audioBlock(title, segs, "learn"));
+}
+// a section entry that builds its content when it is first opened (a hundred audio players at once would be slow)
+function lazyAcc(summary, build) {
+  const body = h("div", { class: "stack", style: "margin-top:12px" });
+  const el = h("details", { class: "card learnacc" }, h("summary", null, h("span", { class: "grow" }, summary)), body);
+  el.addEventListener("toggle", () => { if (el.open && !body.firstChild) body.append(...build()); });
+  return el;
 }
 const acc = (summary, chips, ...body) => h("details", { class: "card learnacc" }, h("summary", null, h("span", { class: "grow" }, summary), chips || null), h("div", { class: "stack", style: "margin-top:12px" }, body));
 const rmList = (arr, open) => arr.map((g, i) => h("details", { class: "rm", open: i < open }, h("summary", null, g.h), h("ul", null, g.items.map(s => h("li", null, s)))));
@@ -64,8 +73,8 @@ function viewLearn() {
     DB.SP1.map(s => acc(`${s.n}. ${s.title}`, SRC_CLAUDE(), h("ul", { class: "small", style: "margin:0;padding-left:20px" }, s.points.map(p => h("li", null, p))), learnText(s.title, s.model.map(m => m.t).join("\n\n")))));
 
   const sp2 = sec("sp2", "Sprechen Teil 2: Smalltalk",
-    "Ситуации и диалоги даны как пример структуры разговора.",
-    DB.SP2.map(s => acc(`${s.n}. ${s.title}`, SRC_CLAUDE(), h("p", { style: "margin:0" }, s.situation), learnDialog(s.title, s.model))));
+    "Темы экзамена с образцами: разговор из четырёх больших реплик, с озвучкой и переводом по кнопке. A начинает разговор, B отвечает.",
+    DB.SP2.map(s => lazyAcc(`${s.n}. ${s.title}`, () => [learnDialog(s.title, s.model)])));
 
   const sp3 = sec("sp3", "Sprechen Teil 3: решение проблемы",
     "Диалоги A и B даны как образец. Это один из многих возможных вариантов.",

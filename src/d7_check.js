@@ -220,9 +220,15 @@ function ltErrors(text, cfg) {
   }
 
   // grammar
-  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Mm]it|[Vv]on|[Bb]ei|[Aa]us|[Ss]eit|[Gg]egenüber) (?:die|das))(?= [A-ZÄÖÜa-zäöü])/g, (m, s) => add(s, s + m[2].length, "gram", "dative", m[2].replace(/die$/, "der / den").replace(/das$/, "dem")));
+  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Mm]it|[Vv]on|[Bb]ei|[Aa]us|[Ss]eit|[Gg]egenüber) (?:die|das))(?= [A-ZÄÖÜa-zäöü])/g, (m, s) => {
+    // "Seit die Küche weg ist, …": here seit opens a clause, which ends in the verb
+    if (/^seit/i.test(m[2]) && LT_FINITE.has(text.slice(s + m[2].length).split(/[,.!?;:\n]/)[0].trim().split(/\s+/).pop())) return;
+    add(s, s + m[2].length, "gram", "dative", m[2].replace(/die$/, "der / den").replace(/das$/, "dem"));
+  });
   each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Ff]ür|[Oo]hne|[Gg]egen|[Dd]urch) (?:dem|einem|meinem|unserem|Ihrem|ihrem|seinem|diesem))(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "gram", "akk"));
   const gender = (arts, nouns, map) => each(new RegExp(`(^|[^${L}])((?:${arts}) (?:${LT_ADJ} )?${nouns})(?![${L}-])`, "g"), (m, s) => {
+    // after a comma der/die/das is usually a relative pronoun ("ein Chef, der Verständnis hat")
+    if (/^(der|die|das) /.test(m[2]) && /,\s*$/.test(text.slice(0, s))) return;
     // with an adjective the endings change too, so only the article is hinted then
     const a = m[2].split(" "), art = ltOwn(map, a[0]) || a[0]; add(s, s + m[2].length, "gram", "gender", a.length > 2 ? art + " …" : art + " " + a[1]);
   });

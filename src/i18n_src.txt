@@ -865,3 +865,20 @@ x431|The check without AI and the virtual partner count points by rules: this is
 x432|Sprechen (another 60 points) was not taken, so the result counts the written part only.|Sprechen (weitere 60 Punkte) wurde nicht absolviert, daher zählt nur der schriftliche Teil.
 x433|Read the boss's note and the customer's e-mail and write the reply to the customer yourself. The check without AI shows mistakes and structure; the AI additionally judges meaning and B2 level.|Lesen Sie die Notiz und die Kundenmail und schreiben Sie die Antwort an den Kunden selbst. Die Prüfung ohne KI zeigt Fehler und Aufbau, die KI bewertet zusätzlich Inhalt und B2-Niveau.
 x434|Write a post on the internal forum: what happened, advantages, disadvantages, your opinion. You can check the text with or without AI.|Schreiben Sie einen Beitrag im Intranet-Forum: Anlass, Vorteile, Nachteile, Ihre Meinung. Den Text können Sie ohne oder mit KI prüfen.
+x435|You explained your own opinion in detail|Eigene Meinung ausführlich dargelegt
+x436|The opinion is backed by a reason and an example|Meinung mit Begründung und Beispiel gestützt
+x437|You answered your partner's objection|Auf den Einwand des Partners geantwortet
+x438|There is a conclusion or a suggestion|Fazit oder Vorschlag vorhanden
+x439|Answer by voice or text, in German. Your partner gives an opinion first, you reply in detail, then you answer the objection and sum up. A rating follows at the end.|Antworten Sie mündlich oder schriftlich auf Deutsch. Zuerst sagt Ihr Gegenüber seine Meinung, Sie antworten ausführlich, dann reagieren Sie auf den Einwand und ziehen ein Fazit. Am Ende folgt die Bewertung.
+x440|Give your opinion|Die eigene Meinung äußern
+x441|React to your partner's opinion|Auf die Meinung des Gegenübers reagieren
+x442|Object|Widersprechen
+x443|Reach a conclusion and finish|Zu einem Fazit kommen und abschließen
+x444|This is how your colleague starts the conversation. Reply in detail: opinion, reasons, an example. Then answer the objection and reach a conclusion.|So beginnt Ihr Kollege das Gespräch. Antworten Sie ausführlich: Meinung, Gründe, Beispiel. Reagieren Sie dann auf den Einwand und ziehen Sie ein Fazit.
+x445|A is your colleague, B is you. The talk goes in long turns: opinion, your opinion, objection and conclusion. Borrow the phrases and the structure, but speak in your own words.|A ist der Kollege, B sind Sie. Das Gespräch besteht aus langen Beiträgen: Meinung, Ihre Meinung, Einwand und Fazit. Übernehmen Sie Wendungen und Aufbau, aber sprechen Sie mit eigenen Worten.
+x446|This is how your colleague starts the conversation. Say your part: a detailed opinion with reasons and an example from experience, then a reply to the objection and a suggestion you can agree on. Below you can practise with the partner.|So beginnt Ihr Kollege das Gespräch. Sprechen Sie Ihren Teil: eine ausführliche Meinung mit Gründen und einem Beispiel aus Ihrer Erfahrung, dann die Antwort auf den Einwand und einen Vorschlag zur Einigung. Unten können Sie mit dem Gesprächspartner üben.
+x447|A talk with a colleague in long turns: the colleague's opinion, your opinion, an objection and a conclusion. Read and listen to the sample, then practise with the partner.|Gespräch mit einem Kollegen in langen Beiträgen: Meinung des Kollegen, Ihre Meinung, Einwand und Fazit. Lesen und hören Sie das Muster und üben Sie dann mit dem Gesprächspartner.
+x448|Show translation|Übersetzung anzeigen
+x449|Hide translation|Übersetzung ausblenden
+x450|Exam topics with samples: a talk of four long turns, with audio and a translation on demand. A starts the conversation, B answers.|Prüfungsthemen mit Mustern: ein Gespräch aus vier langen Beiträgen, mit Audio. A beginnt das Gespräch, B antwortet.
+x451|Could not load the translation. Tap again|Die Übersetzung konnte nicht geladen werden. Bitte noch einmal tippen

@@ -341,7 +341,8 @@ function makePlayer(segs, opt = {}) {
   }
   function stop() { halt(); if (activePlayer === api) activePlayer = null; setState("idle"); opt.onLine && opt.onLine(-1); }
   function play() {
-    stopAll(); activePlayer = api; halt(); fillCast();
+    stopAll(); activePlayer = api; halt();
+    if (!useAudio) fillCast(); // recordings keep their label: the browser voices are not the ones heard
     if (useAudio) { ai = 0; setState("playing"); nextAudio(); return; }
     const rate = vcfg().rate || 1;
     const q = [];
@@ -376,12 +377,46 @@ function makePlayer(segs, opt = {}) {
   setState("idle");
   return box;
 }
+// Translations of German talks follow the interface language: one file per language (assets/tr/<lang>.json,
+// {topic id: [opening line, turn 1 … turn 4]}), loaded when a translation is first asked for.
+// German is the original, so with a German interface there is nothing to translate.
+const TR_FILES = {};
+const loadTr = (lang) => TR_FILES[lang] || (TR_FILES[lang] = fetch(`assets/tr/${lang}.json`)
+  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .catch((e) => { delete TR_FILES[lang]; throw e; }));
+const hasTr = () => curLang() !== "de";
+// an empty line under a German text, ref = [topic id, position in the file]; "notr" keeps the interface translator away from it
+const trLine = (ref) => Object.assign(h("div", { class: "tr-line notr", hidden: true }), { trRef: ref });
+// the button that shows or hides translation lines (onShow: e.g. open the transcript they sit in)
+function trButton(lines, onShow) {
+  const btn = h("button", { class: "btn ghost small" }, "Показать перевод");
+  let shown = false;
+  btn.onclick = async () => {
+    if (shown) {
+      shown = false; lines.forEach(l => { l.hidden = true; }); btn.textContent = "Показать перевод";
+      return;
+    }
+    const lang = curLang();
+    try {
+      const file = await loadTr(lang);
+      lines.forEach(l => { const [id, i] = l.trRef; l.textContent = file[id][i]; l.lang = lang; l.dir = lang === "ar" ? "rtl" : "ltr"; l.hidden = false; });
+      shown = true; btn.textContent = "Скрыть перевод";
+      if (onShow) onShow();
+    } catch (e) { btn.textContent = "Не удалось загрузить перевод. Нажмите ещё раз"; }
+  };
+  return btn;
+}
 function transcript(segs, open) {
-  const lines = segs.map(s => h("div", null, s.who ? h("div", { class: "spk" }, s.who) : null, h("span", null, s.t)));
+  const spoken = segs.map(s => h("span", null, s.t));
+  const tr = segs.map(s => (s.tr && hasTr() ? trLine(s.tr) : null));
+  const lines = segs.map((s, i) => h("div", null, s.who ? h("div", { class: "spk" }, s.who) : null, spoken[i], tr[i]));
   const box = h("div", { class: "transcript", hidden: !open }, lines);
   const btn = h("button", { class: "btn ghost small" }, open ? "Скрыть транскрипт" : "Показать транскрипт");
-  btn.onclick = () => { box.hidden = !box.hidden; btn.textContent = box.hidden ? "Показать транскрипт" : "Скрыть транскрипт"; };
-  return { box, btn, highlight(i) { lines.forEach((l, n) => l.lastChild.classList.toggle("now", n === i)); } };
+  const setOpen = (on) => { box.hidden = !on; btn.textContent = on ? "Скрыть транскрипт" : "Показать транскрипт"; };
+  btn.onclick = () => setOpen(box.hidden);
+  const trLines = tr.filter(Boolean);
+  const trBtn = trLines.length ? trButton(trLines, () => setOpen(true)) : null;
+  return { box, btn, trBtn, highlight(i) { spoken.forEach((l, n) => l.classList.toggle("now", n === i)); } };
 }
 const SPOKEN = [];
 // Chrome drops speak() right after cancel(): queue the utterances after a short pause and keep them referenced

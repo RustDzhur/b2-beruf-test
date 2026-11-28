@@ -669,8 +669,10 @@ function updateWho() {
   if (!a) { a = h("a", { class: "who", href: "#profile" }); top.insertBefore(a, top.querySelector(".langsw")); }
   const full = `${c.vor || ""} ${c.fam || ""}`.trim();
   const short = c.vor || c.fam || String(c.email || "").split("@")[0];
-  a.title = [full, c.email].filter(Boolean).join(" · ") || "Данные участника";
-  a.setAttribute("aria-label", "Данные участника");
+  // the translator pass does not watch attributes, so the header's hints are set in the interface language right here
+  const label = trText("Данные участника", curLang());
+  a.title = [full, c.email].filter(Boolean).join(" · ") || label;
+  a.setAttribute("aria-label", label);
   const kids = [h("span", { class: "who-ico", "aria-hidden": "true" }, "👤"), h("span", { class: "who-name" }, short)];
   if (cloudOn()) kids.push(h("span", { class: "who-ico who-cloud", title: "Cloud", "aria-hidden": "true" }, "☁"));
   a.replaceChildren(...kids);

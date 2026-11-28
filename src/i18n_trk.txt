@@ -865,3 +865,20 @@ x431|Yapay zekâsız kontrol ve sanal partner puanı kurallara göre verir: bu b
 x432|Sprechen (60 puan daha) yapılmadı, bu yüzden sonuç yalnızca yazılı bölüme göre.
 x433|Yöneticinin notunu ve müşterinin mektubunu okuyup yanıtı kendiniz yazın. Yapay zekâsız kontrol hataları ve yapıyı gösterir; yapay zekâ ayrıca anlamı ve B2 düzeyini değerlendirir.
 x434|Şirket forumunda bir ileti yazın: ne oldu, artılar, eksiler, görüşünüz. Metni yapay zekâlı veya yapay zekâsız kontrol edebilirsiniz.
+x435|Kendi görüşünüzü ayrıntılı anlattınız
+x436|Görüş bir gerekçe ve örnekle desteklendi
+x437|Karşınızdakinin itirazına yanıt verdiniz
+x438|Bir sonuç veya öneri var
+x439|Sesle veya yazıyla, Almanca yanıt verin. Önce karşınızdaki görüşünü söyler, siz ayrıntılı yanıtlarsınız, sonra itirazına cevap verip sonuca bağlarsınız. Sonunda değerlendirme yapılır.
+x440|Görüş belirtmek
+x441|Karşıdakinin görüşüne tepki vermek
+x442|İtiraz etmek
+x443|Sonuca varıp bitirmek
+x444|İş arkadaşınız konuşmaya böyle başlıyor. Ayrıntılı yanıt verin: görüş, nedenler, örnek. Sonra itirazı cevaplayıp bir sonuca varın.
+x445|A iş arkadaşınız, B sizsiniz. Konuşma uzun bölümlerden oluşur: görüş, sizin görüşünüz, itiraz ve sonuç. Kalıpları ve yapıyı alın, ama kendi sözlerinizle konuşun.
+x446|İş arkadaşınız konuşmaya böyle başlıyor. Kendi bölümünüzü söyleyin: nedenleri ve deneyiminizden bir örneği olan ayrıntılı bir görüş, ardından itiraza yanıt ve uzlaşma önerisi. Aşağıda karşınızdakiyle alıştırma yapabilirsiniz.
+x447|İş arkadaşıyla uzun bölümlerden oluşan bir konuşma: onun görüşü, sizin görüşünüz, itiraz ve sonuç. Örneği okuyup dinleyin, sonra karşınızdakiyle alıştırma yapın.
+x448|Çeviriyi göster
+x449|Çeviriyi gizle
+x450|Örnekli sınav konuları: dört uzun bölümden oluşan bir konuşma, sesli ve isteğe bağlı çevirili. A konuşmayı başlatır, B yanıtlar.
+x451|Çeviri yüklenemedi. Tekrar dokunun

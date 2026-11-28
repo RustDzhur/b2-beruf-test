@@ -865,3 +865,20 @@ x431|La vérification sans IA et l'interlocuteur virtuel notent selon des règle
 x432|Sprechen (60 points de plus) n'a pas été passé : le résultat ne porte que sur la partie écrite.
 x433|Lisez la note du responsable et le message du client, puis rédigez vous-même la réponse. La vérification sans IA montre les fautes et la structure ; l'IA évalue en plus le sens et le niveau B2.
 x434|Rédigez un message sur le forum interne : les faits, les avantages, les inconvénients, votre opinion. Le texte se vérifie avec ou sans IA.
+x435|Vous avez développé votre opinion
+x436|L'opinion est appuyée par une raison et un exemple
+x437|Vous avez répondu à l'objection de votre interlocuteur
+x438|Il y a une conclusion ou une proposition
+x439|Répondez à l'oral ou à l'écrit, en allemand. Votre interlocuteur donne d'abord son avis, vous répondez en détail, puis vous répondez à son objection et concluez. Une évaluation suit à la fin.
+x440|Donner son opinion
+x441|Réagir à l'opinion de l'interlocuteur
+x442|Faire une objection
+x443|Conclure et terminer
+x444|Voici comment votre collègue ouvre la conversation. Répondez en détail : opinion, raisons, exemple. Répondez ensuite à l'objection et concluez.
+x445|A est le collègue, B c'est vous. La conversation se fait en longues interventions : opinion, votre opinion, objection et conclusion. Reprenez les expressions et la structure, mais parlez avec vos propres mots.
+x446|Voici comment votre collègue ouvre la conversation. Dites votre partie : une opinion détaillée avec des raisons et un exemple vécu, puis une réponse à l'objection et une proposition d'accord. Ci-dessous, vous pouvez vous entraîner avec l'interlocuteur.
+x447|Conversation avec un collègue en longues interventions : l'avis du collègue, votre avis, une objection et une conclusion. Lisez et écoutez le modèle, puis entraînez-vous avec l'interlocuteur.
+x448|Afficher la traduction
+x449|Masquer la traduction
+x450|Sujets d'examen avec modèles : une conversation en quatre longues interventions, avec audio et traduction sur demande. A ouvre la conversation, B répond.
+x451|Impossible de charger la traduction. Appuyez à nouveau

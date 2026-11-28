@@ -865,3 +865,20 @@ x431|Il controllo senza IA e l'interlocutore virtuale assegnano punti con regole
 x432|Lo Sprechen (altri 60 punti) non è stato svolto, quindi il risultato riguarda solo la parte scritta.
 x433|Leggete la nota del responsabile e la mail del cliente e scrivete voi la risposta. Il controllo senza IA mostra errori e struttura; l'IA valuta inoltre il senso e il livello B2.
 x434|Scrivete un post sul forum interno: i fatti, i pro, i contro, la vostra opinione. Potete controllare il testo con o senza IA.
+x435|Hai esposto la tua opinione in modo articolato
+x436|L'opinione è sostenuta da un motivo e un esempio
+x437|Hai risposto all'obiezione dell'interlocutore
+x438|C'è una conclusione o una proposta
+x439|Rispondi a voce o per iscritto, in tedesco. L'interlocutore esprime per primo la sua opinione, tu rispondi in modo articolato, poi replichi all'obiezione e concludi. Alla fine arriva la valutazione.
+x440|Esprimere la propria opinione
+x441|Reagire all'opinione dell'interlocutore
+x442|Obiettare
+x443|Giungere a una conclusione e terminare
+x444|Così il collega apre la conversazione. Rispondi in modo articolato: opinione, motivi, un esempio. Poi replica all'obiezione e arriva a una conclusione.
+x445|A è il collega, B sei tu. La conversazione procede per interventi lunghi: opinione, la tua opinione, obiezione e conclusione. Riprendi espressioni e struttura, ma parla con parole tue.
+x446|Così il collega apre la conversazione. Di' la tua parte: un'opinione articolata con motivi e un esempio dalla tua esperienza, poi la replica all'obiezione e una proposta di accordo. Qui sotto puoi esercitarti con l'interlocutore.
+x447|Conversazione con un collega a interventi lunghi: la sua opinione, la tua, un'obiezione e una conclusione. Leggi e ascolta il modello, poi esercitati con l'interlocutore.
+x448|Mostra traduzione
+x449|Nascondi traduzione
+x450|Temi d'esame con modelli: una conversazione di quattro interventi lunghi, con audio e traduzione a richiesta. A apre la conversazione, B risponde.
+x451|Impossibile caricare la traduzione. Tocca di nuovo

@@ -268,10 +268,10 @@ const SP_REDE = {
     { h: "Ответы на вопросы", items: ["Das ist eine gute Frage. …", "Dazu kann ich sagen, dass …", "Wenn ich Sie richtig verstehe, möchten Sie wissen, …", "Leider weiß ich das nicht genau, aber …"] },
   ],
   sp2: [
-    { h: "Начать и поддержать разговор", items: ["Na, wie war dein Wochenende?", "Und bei dir? Wie war das?", "Wirklich? Erzähl mal!", "Das klingt interessant.", "Das kenne ich auch."] },
-    { h: "Рассказать о себе", items: ["Ich habe …, weil …", "Mir gefällt besonders, dass …", "Früher habe ich …, heute …", "Ich würde gern einmal …"] },
-    { h: "Задать встречный вопрос", items: ["Und was machst du …?", "Wie siehst du das?", "Hast du schon mal …?", "Was kannst du mir empfehlen?"] },
-    { h: "Закончить разговор", items: ["Das war ein nettes Gespräch.", "Ich muss leider weiter, die Arbeit ruft.", "Wir sehen uns später!"] },
+    { h: "Высказать своё мнение", items: ["Meiner Meinung nach …", "Ich finde, dass …", "Mir ist wichtig, dass …, weil …", "Aus meiner Erfahrung …", "Zum Beispiel …"] },
+    { h: "Отреагировать на мнение собеседника", items: ["Da kann ich dich gut verstehen, aber …", "Bei mir ist das etwas anders: …", "Das sehe ich genauso, allerdings …", "Grundsätzlich stimme ich dir zu, aber …"] },
+    { h: "Возразить", items: ["Das ist ein gutes Argument, trotzdem …", "Da bin ich nicht ganz sicher, weil …", "Das klingt gut, aber …", "Andererseits …"] },
+    { h: "Прийти к выводу и закончить", items: ["Da hast du auch recht.", "Vielleicht ist eine Mischung am besten: …", "Wir könnten doch …", "Was hältst du davon?", "Das war ein nettes Gespräch."] },
   ],
   sp3: [
     { h: "Предложить", items: ["Ich schlage vor, dass wir …", "Wie wäre es, wenn wir …?", "Wir könnten doch …", "Was hältst du davon, wenn …?", "Als Erstes sollten wir …"] },
@@ -284,7 +284,7 @@ REDEMITTEL.praesentation = SP_REDE.sp1;
 WMAX.praesentation = { inhalt: 6, sprache: 6 };
 const PRAES_TASK = `Sprechen Teil 1 (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten (etwa 180–250 Wörter), danach 2 Minuten Fragen. Der Text wurde hier schriftlich vorbereitet. Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung, Schluss (Zusammenfassung und Dank), einheitlicher, gut sprechbarer Stil (keine zu langen Schachtelsätze). Bewertet werden Inhalt und Sprache.`;
 const PRAES_TASK_SPOKEN = `Sprechen Teil 1A (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten frei gesprochen (etwa 180–250 Wörter). Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung und Erfahrung, Schluss (Zusammenfassung und Dank). Bewertet werden Inhalt und Sprache.`;
-const SMALLTALK_TASK = `Sprechen Teil 2 (DTB B2 Beruf): Smalltalk mit einer Kollegin oder einem Kollegen, ca. 3 Minuten, lockerer Ton (du). Der Lernende spricht hier seinen eigenen Teil des Gesprächs als zusammenhängenden Beitrag: auf die Aspekte des Themas eingehen, von eigenen Erfahrungen erzählen, Gegenfragen stellen, das Gespräch freundlich am Laufen halten.`;
+const SMALLTALK_TASK = `Sprechen Teil 2 (DTB B2 Beruf): Smalltalk mit einer Kollegin oder einem Kollegen, ca. 3 Minuten, lockerer Ton (meist du, bei Sie-Fragen Sie). Die Kollegin eröffnet das Gespräch mit einer Frage und ihrer Meinung. Der Lernende spricht hier seinen eigenen Teil als längere, zusammenhängende Beiträge: eigene Meinung mit Begründung und Beispiel aus der Erfahrung, dann auf einen Einwand eingehen und zu einem Fazit oder Vorschlag kommen.`;
 const LOESUNG_TASK = `Sprechen Teil 3 (DTB B2 Beruf): gemeinsam mit einer Kollegin eine Lösung für ein Problem am Arbeitsplatz finden, ca. 4 Minuten, du-Form. Der Lernende spricht hier seinen eigenen Teil: zu jedem Stichpunkt einen konkreten Vorschlag mit Begründung, Reaktion auf mögliche Einwände (zustimmen, nachfragen, höflich widersprechen), kurzfristige und langfristige Maßnahmen, am Ende ein Vorschlag zur Einigung.`;
 const SPOKEN_NOTE = `Wichtig: Der Text wurde frei gesprochen und vom Browser automatisch in Text umgewandelt (Spracherkennung). Ignoriere fehlende oder falsche Zeichensetzung, Groß- und Kleinschreibung und offensichtliche Erkennungsfehler (ähnlich klingende Wörter) und liste sie nicht als Fehler auf (keine Fehler vom Typ Rechtschreibung oder Zeichensetzung). Bewerte die gesprochene Sprache: Aufgabenerfüllung, Grammatik, Wortschatz, Satzbau, Redemittel, Kohärenz. "verbesserter_text" ist eine korrigierte, gut sprechbare Fassung auf B2-Niveau mit Satzzeichen.`;
 REDEMITTEL.smalltalk = SP_REDE.sp2; REDEMITTEL.loesung = SP_REDE.sp3;
@@ -382,21 +382,25 @@ function rSprechen3(it, mode, ctx) {
 }
 
 function rSprechen2(it, mode, ctx) {
-  if (mode === "exam") return spExam("sp2", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.situation), spList(it.points));
-  const m = modelBlock(it.model, "Образец разговора", "A — это вы, B — собеседник. Берите фразы и структуру, а ответы делайте про себя.");
+  const opening = h("p", { class: "qt", lang: "de", style: "margin:0" }, it.situation);
+  if (mode === "exam") return spExam("sp2", it, ctx, opening, h("p", { class: "small muted", style: "margin:0" }, "Так начинает разговор коллега. Ответьте развёрнуто: мнение, причины, пример. Потом ответьте на возражение и придите к выводу."));
+  // in the sample talk A is the colleague who opens it, B is the learner
+  const m = modelBlock(it.model, "Образец разговора", "A — коллега, B — вы. Разговор идёт большими репликами: мнение, ваше мнение, возражение и вывод. Берите фразы и структуру, а говорите своими словами.");
+  const openingTr = hasTr() ? trLine([it.id, 0]) : null;
+  const [first, answer, objection] = it.model.map(s => s.t);
   const speak = writeTask({
-    id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [80, 180], conn: 3,
-    taskEl: h("div", { class: "stack" }, h("p", { class: "qt", style: "margin:0" }, it.situation), h("ul", { style: "margin:0;padding-left:20px" }, it.points.map(p => h("li", null, p))),
-      h("p", { class: "small muted", style: "margin:0" }, "Скажите свою часть разговора: ответьте на каждый пункт, расскажите о своём опыте и задайте собеседнику 1–2 встречных вопроса. Ниже можно поговорить с ИИ-собеседником."),
-      h("div", { class: "row" }, m.btn)),
-    context: `Thema: ${it.title}\nSituation: ${it.situation}\nAspekte: ${it.points.join("; ")}`,
-    points: it.points, modelText: spModel(it.model, "A"),
+    id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [70, 180], conn: 3,
+    taskEl: h("div", { class: "stack" }, opening, openingTr,
+      h("p", { class: "small muted", style: "margin:0" }, "Так начинает разговор коллега. Скажите свою часть: развёрнутое мнение с причинами и примером из опыта, затем ответ на возражение и предложение, на чём сойтись. Ниже можно потренироваться с собеседником."),
+      h("div", { class: "row" }, m.btn, openingTr ? trButton([openingTr]) : null)),
+    context: `Thema: ${it.title}\nSo eröffnet die Kollegin das Gespräch: ${first}\nIhr späterer Einwand: ${objection}`,
+    points: [], modelText: spModel(it.model, "B"),
   });
   const chat = chatPartner({
     id: it.id, title: "Разговор с собеседником (ИИ)", partnerName: "Собеседник (ИИ)", startLabel: "Начать разговор", max: 8,
-    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 2 (Smalltalk, ca. 3 Minuten, entspannte Alltagsunterhaltung unter Kollegen). Du bist mein Gesprächspartner / meine Gesprächspartnerin. Thema: ${it.title}. Situation: ${it.situation}\nMögliche Aspekte: ${it.points.join("; ")}\nRegeln: ${RULES_COMMON} Stelle immer wieder eine kurze Frage zu meiner Antwort, erzähle auch selbst etwas Kurzes über dich, bleib freundlich und locker.`,
-    start: "Beginne du das Gespräch mit einem natürlichen Einstieg zum Thema.",
-    rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: auf den Partner eingehen, Gespräch am Laufen halten, Fragen stellen, eigene Erfahrungen erzählen, Wortschatz und Grammatik.`,
+    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 2 (Smalltalk unter Kollegen, ca. 3 Minuten). Du bist mein Gesprächspartner / meine Gesprächspartnerin. Thema: ${it.title}.\nDas Gespräch hat wenige, aber längere Beiträge: 1. Du eröffnest mit der Frage und deiner Meinung (4–5 Sätze). 2. Ich antworte ausführlich. 3. Du gehst darauf ein und bringst ein Gegenargument (3–4 Sätze). 4. Ich ziehe ein Fazit. Danach verabschiedest du dich kurz.\nBeispiel für deinen Einstieg: ${first}\nRegeln: ${RULES_COMMON} Halte dich an diese Reihenfolge und unterbrich mich nicht mit vielen kurzen Fragen.`,
+    start: "Beginne du das Gespräch mit der Eröffnungsfrage und deiner Meinung.",
+    rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: ausführliche eigene Meinung mit Begründung und Beispiel, auf Meinung und Gegenargument eingehen, zu einem Fazit kommen, Wortschatz und Grammatik.`,
   });
   return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }), chat);
 }

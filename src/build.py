@@ -5,7 +5,7 @@ D.update(lesen.build()); D.update(hoeren_spec.build()); D.update(schreiben.build
 D['N'] = rest.notiz(); D['F'] = rest.forum(); import sprechen_data as SD
 seg = lambda m: [{'who': w, 't': t, 'g': 'f' if w == 'A' else 'm'} for w, t in m]
 D['SP3'] = [dict(s, id='SP3-%d' % s['n'], model=seg(SD.M3[s['n']])) for s in rest.sprechen()]
-D['SP2'] = [dict(n=i + 1, id='SP2-%d' % (i + 1), title=x['title'], situation=x['situation'], points=x['points'], model=seg(x['model'])) for i, x in enumerate(SD.T2)]
+import smalltalk_data; D['SP2'] = smalltalk_data.build()  # 104 topics, four long turns each; translations go to assets/tr/
 D['SP1'] = [dict(n=i + 1, id='SP1-%d' % (i + 1), title=x['title'], points=x['points'], model=[{'who': '', 't': p, 'g': 'm'} for p in x['model'].split('\n\n')]) for i, x in enumerate(SD.T1)]
 from core import L, paras
 D['F_MODEL'] = '\n'.join(paras([l.strip() for l in L[108:118]])) .replace(' Einerseits', '\nEinerseits').replace(' Andererseits', '\nAndererseits') + '\n(Ihr Name)'

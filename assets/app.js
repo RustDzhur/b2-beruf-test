@@ -377,7 +377,8 @@ function makePlayer(segs, opt = {}) {
   }
   function stop() { halt(); if (activePlayer === api) activePlayer = null; setState("idle"); opt.onLine && opt.onLine(-1); }
   function play() {
-    stopAll(); activePlayer = api; halt(); fillCast();
+    stopAll(); activePlayer = api; halt();
+    if (!useAudio) fillCast(); // recordings keep their label: the browser voices are not the ones heard
     if (useAudio) { ai = 0; setState("playing"); nextAudio(); return; }
     const rate = vcfg().rate || 1;
     const q = [];
@@ -412,12 +413,46 @@ function makePlayer(segs, opt = {}) {
   setState("idle");
   return box;
 }
+// Translations of German talks follow the interface language: one file per language (assets/tr/<lang>.json,
+// {topic id: [opening line, turn 1 … turn 4]}), loaded when a translation is first asked for.
+// German is the original, so with a German interface there is nothing to translate.
+const TR_FILES = {};
+const loadTr = (lang) => TR_FILES[lang] || (TR_FILES[lang] = fetch(`assets/tr/${lang}.json`)
+  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .catch((e) => { delete TR_FILES[lang]; throw e; }));
+const hasTr = () => curLang() !== "de";
+// an empty line under a German text, ref = [topic id, position in the file]; "notr" keeps the interface translator away from it
+const trLine = (ref) => Object.assign(h("div", { class: "tr-line notr", hidden: true }), { trRef: ref });
+// the button that shows or hides translation lines (onShow: e.g. open the transcript they sit in)
+function trButton(lines, onShow) {
+  const btn = h("button", { class: "btn ghost small" }, "Показать перевод");
+  let shown = false;
+  btn.onclick = async () => {
+    if (shown) {
+      shown = false; lines.forEach(l => { l.hidden = true; }); btn.textContent = "Показать перевод";
+      return;
+    }
+    const lang = curLang();
+    try {
+      const file = await loadTr(lang);
+      lines.forEach(l => { const [id, i] = l.trRef; l.textContent = file[id][i]; l.lang = lang; l.dir = lang === "ar" ? "rtl" : "ltr"; l.hidden = false; });
+      shown = true; btn.textContent = "Скрыть перевод";
+      if (onShow) onShow();
+    } catch (e) { btn.textContent = "Не удалось загрузить перевод. Нажмите ещё раз"; }
+  };
+  return btn;
+}
 function transcript(segs, open) {
-  const lines = segs.map(s => h("div", null, s.who ? h("div", { class: "spk" }, s.who) : null, h("span", null, s.t)));
+  const spoken = segs.map(s => h("span", null, s.t));
+  const tr = segs.map(s => (s.tr && hasTr() ? trLine(s.tr) : null));
+  const lines = segs.map((s, i) => h("div", null, s.who ? h("div", { class: "spk" }, s.who) : null, spoken[i], tr[i]));
   const box = h("div", { class: "transcript", hidden: !open }, lines);
   const btn = h("button", { class: "btn ghost small" }, open ? "Скрыть транскрипт" : "Показать транскрипт");
-  btn.onclick = () => { box.hidden = !box.hidden; btn.textContent = box.hidden ? "Показать транскрипт" : "Скрыть транскрипт"; };
-  return { box, btn, highlight(i) { lines.forEach((l, n) => l.lastChild.classList.toggle("now", n === i)); } };
+  const setOpen = (on) => { box.hidden = !on; btn.textContent = on ? "Скрыть транскрипт" : "Показать транскрипт"; };
+  btn.onclick = () => setOpen(box.hidden);
+  const trLines = tr.filter(Boolean);
+  const trBtn = trLines.length ? trButton(trLines, () => setOpen(true)) : null;
+  return { box, btn, trBtn, highlight(i) { spoken.forEach((l, n) => l.classList.toggle("now", n === i)); } };
 }
 const SPOKEN = [];
 // Chrome drops speak() right after cancel(): queue the utterances after a short pause and keep them referenced
@@ -635,7 +670,7 @@ const SECS = [
   { id: "sp1", grp: "Sprechen", t: "Sprechen Teil 1", ru: "Презентация + вопросы (2+2 мин)", nums: "T1", list: () => DB.SP1, label: (it) => `${it.n}. ${it.title}`,
     task: "Подготовьте и произнесите короткую презентацию по теме (около 2 минут), затем ответьте на вопросы экзаменатора. ИИ проверяет ваш текст и играет экзаменатора." },
   { id: "sp2", grp: "Sprechen", t: "Sprechen Teil 2", ru: "Smalltalk (3 мин)", nums: "T2", list: () => DB.SP2, label: (it) => `${it.n}. ${it.title}`,
-    task: "Непринуждённый разговор с коллегой на бытовую тему. Посмотрите образец разговора, затем поговорите с ИИ." },
+    task: "Разговор с коллегой большими репликами: мнение коллеги, ваше мнение, возражение и вывод. Прочитайте и прослушайте образец, затем потренируйтесь с собеседником." },
   { id: "sp3", grp: "Sprechen", t: "Sprechen Teil 3", ru: "Вместе найти решение (4 мин)", nums: "T3", list: () => DB.SP3, label: (it) => `${it.n}. ${it.text.slice(0, 40)}…`,
     task: "Вы с партнёром обсуждаете проблему на работе и вместе ищете решение. Посмотрите образец диалога, затем поговорите с ИИ." },
 ];
@@ -717,7 +752,7 @@ function rS2(it, mode, ctx) {
 function audioBlock(title, segs, mode, extra) {
   const tr = transcript(segs, mode === "learn");
   const pl = makePlayer(segs, { title, once: mode === "exam", onLine: (i) => tr.highlight(i) });
-  return h("div", { class: "block" }, pl, mode === "exam" ? null : h("div", { class: "row" }, tr.btn), tr.box, extra || null);
+  return h("div", { class: "block" }, pl, mode === "exam" ? null : h("div", { class: "row" }, tr.btn, tr.trBtn), tr.box, extra || null);
 }
 const segText = (segs) => segs.map(s => (s.who ? s.who + ": " : "") + s.t).join("\n");
 function rH1(it, mode, ctx) {
@@ -1020,10 +1055,10 @@ const SP_REDE = {
     { h: "Ответы на вопросы", items: ["Das ist eine gute Frage. …", "Dazu kann ich sagen, dass …", "Wenn ich Sie richtig verstehe, möchten Sie wissen, …", "Leider weiß ich das nicht genau, aber …"] },
   ],
   sp2: [
-    { h: "Начать и поддержать разговор", items: ["Na, wie war dein Wochenende?", "Und bei dir? Wie war das?", "Wirklich? Erzähl mal!", "Das klingt interessant.", "Das kenne ich auch."] },
-    { h: "Рассказать о себе", items: ["Ich habe …, weil …", "Mir gefällt besonders, dass …", "Früher habe ich …, heute …", "Ich würde gern einmal …"] },
-    { h: "Задать встречный вопрос", items: ["Und was machst du …?", "Wie siehst du das?", "Hast du schon mal …?", "Was kannst du mir empfehlen?"] },
-    { h: "Закончить разговор", items: ["Das war ein nettes Gespräch.", "Ich muss leider weiter, die Arbeit ruft.", "Wir sehen uns später!"] },
+    { h: "Высказать своё мнение", items: ["Meiner Meinung nach …", "Ich finde, dass …", "Mir ist wichtig, dass …, weil …", "Aus meiner Erfahrung …", "Zum Beispiel …"] },
+    { h: "Отреагировать на мнение собеседника", items: ["Da kann ich dich gut verstehen, aber …", "Bei mir ist das etwas anders: …", "Das sehe ich genauso, allerdings …", "Grundsätzlich stimme ich dir zu, aber …"] },
+    { h: "Возразить", items: ["Das ist ein gutes Argument, trotzdem …", "Da bin ich nicht ganz sicher, weil …", "Das klingt gut, aber …", "Andererseits …"] },
+    { h: "Прийти к выводу и закончить", items: ["Da hast du auch recht.", "Vielleicht ist eine Mischung am besten: …", "Wir könnten doch …", "Was hältst du davon?", "Das war ein nettes Gespräch."] },
   ],
   sp3: [
     { h: "Предложить", items: ["Ich schlage vor, dass wir …", "Wie wäre es, wenn wir …?", "Wir könnten doch …", "Was hältst du davon, wenn …?", "Als Erstes sollten wir …"] },
@@ -1036,7 +1071,7 @@ REDEMITTEL.praesentation = SP_REDE.sp1;
 WMAX.praesentation = { inhalt: 6, sprache: 6 };
 const PRAES_TASK = `Sprechen Teil 1 (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten (etwa 180–250 Wörter), danach 2 Minuten Fragen. Der Text wurde hier schriftlich vorbereitet. Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung, Schluss (Zusammenfassung und Dank), einheitlicher, gut sprechbarer Stil (keine zu langen Schachtelsätze). Bewertet werden Inhalt und Sprache.`;
 const PRAES_TASK_SPOKEN = `Sprechen Teil 1A (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten frei gesprochen (etwa 180–250 Wörter). Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung und Erfahrung, Schluss (Zusammenfassung und Dank). Bewertet werden Inhalt und Sprache.`;
-const SMALLTALK_TASK = `Sprechen Teil 2 (DTB B2 Beruf): Smalltalk mit einer Kollegin oder einem Kollegen, ca. 3 Minuten, lockerer Ton (du). Der Lernende spricht hier seinen eigenen Teil des Gesprächs als zusammenhängenden Beitrag: auf die Aspekte des Themas eingehen, von eigenen Erfahrungen erzählen, Gegenfragen stellen, das Gespräch freundlich am Laufen halten.`;
+const SMALLTALK_TASK = `Sprechen Teil 2 (DTB B2 Beruf): Smalltalk mit einer Kollegin oder einem Kollegen, ca. 3 Minuten, lockerer Ton (meist du, bei Sie-Fragen Sie). Die Kollegin eröffnet das Gespräch mit einer Frage und ihrer Meinung. Der Lernende spricht hier seinen eigenen Teil als längere, zusammenhängende Beiträge: eigene Meinung mit Begründung und Beispiel aus der Erfahrung, dann auf einen Einwand eingehen und zu einem Fazit oder Vorschlag kommen.`;
 const LOESUNG_TASK = `Sprechen Teil 3 (DTB B2 Beruf): gemeinsam mit einer Kollegin eine Lösung für ein Problem am Arbeitsplatz finden, ca. 4 Minuten, du-Form. Der Lernende spricht hier seinen eigenen Teil: zu jedem Stichpunkt einen konkreten Vorschlag mit Begründung, Reaktion auf mögliche Einwände (zustimmen, nachfragen, höflich widersprechen), kurzfristige und langfristige Maßnahmen, am Ende ein Vorschlag zur Einigung.`;
 const SPOKEN_NOTE = `Wichtig: Der Text wurde frei gesprochen und vom Browser automatisch in Text umgewandelt (Spracherkennung). Ignoriere fehlende oder falsche Zeichensetzung, Groß- und Kleinschreibung und offensichtliche Erkennungsfehler (ähnlich klingende Wörter) und liste sie nicht als Fehler auf (keine Fehler vom Typ Rechtschreibung oder Zeichensetzung). Bewerte die gesprochene Sprache: Aufgabenerfüllung, Grammatik, Wortschatz, Satzbau, Redemittel, Kohärenz. "verbesserter_text" ist eine korrigierte, gut sprechbare Fassung auf B2-Niveau mit Satzzeichen.`;
 REDEMITTEL.smalltalk = SP_REDE.sp2; REDEMITTEL.loesung = SP_REDE.sp3;
@@ -1134,21 +1169,25 @@ function rSprechen3(it, mode, ctx) {
 }
 
 function rSprechen2(it, mode, ctx) {
-  if (mode === "exam") return spExam("sp2", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.situation), spList(it.points));
-  const m = modelBlock(it.model, "Образец разговора", "A — это вы, B — собеседник. Берите фразы и структуру, а ответы делайте про себя.");
+  const opening = h("p", { class: "qt", lang: "de", style: "margin:0" }, it.situation);
+  if (mode === "exam") return spExam("sp2", it, ctx, opening, h("p", { class: "small muted", style: "margin:0" }, "Так начинает разговор коллега. Ответьте развёрнуто: мнение, причины, пример. Потом ответьте на возражение и придите к выводу."));
+  // in the sample talk A is the colleague who opens it, B is the learner
+  const m = modelBlock(it.model, "Образец разговора", "A — коллега, B — вы. Разговор идёт большими репликами: мнение, ваше мнение, возражение и вывод. Берите фразы и структуру, а говорите своими словами.");
+  const openingTr = hasTr() ? trLine([it.id, 0]) : null;
+  const [first, answer, objection] = it.model.map(s => s.t);
   const speak = writeTask({
-    id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [80, 180], conn: 3,
-    taskEl: h("div", { class: "stack" }, h("p", { class: "qt", style: "margin:0" }, it.situation), h("ul", { style: "margin:0;padding-left:20px" }, it.points.map(p => h("li", null, p))),
-      h("p", { class: "small muted", style: "margin:0" }, "Скажите свою часть разговора: ответьте на каждый пункт, расскажите о своём опыте и задайте собеседнику 1–2 встречных вопроса. Ниже можно поговорить с ИИ-собеседником."),
-      h("div", { class: "row" }, m.btn)),
-    context: `Thema: ${it.title}\nSituation: ${it.situation}\nAspekte: ${it.points.join("; ")}`,
-    points: it.points, modelText: spModel(it.model, "A"),
+    id: "w-" + it.id, kind: "smalltalk", speak: true, title: "Teil 2 · " + it.title, minutes: 3, target: [70, 180], conn: 3,
+    taskEl: h("div", { class: "stack" }, opening, openingTr,
+      h("p", { class: "small muted", style: "margin:0" }, "Так начинает разговор коллега. Скажите свою часть: развёрнутое мнение с причинами и примером из опыта, затем ответ на возражение и предложение, на чём сойтись. Ниже можно потренироваться с собеседником."),
+      h("div", { class: "row" }, m.btn, openingTr ? trButton([openingTr]) : null)),
+    context: `Thema: ${it.title}\nSo eröffnet die Kollegin das Gespräch: ${first}\nIhr späterer Einwand: ${objection}`,
+    points: [], modelText: spModel(it.model, "B"),
   });
   const chat = chatPartner({
     id: it.id, title: "Разговор с собеседником (ИИ)", partnerName: "Собеседник (ИИ)", startLabel: "Начать разговор", max: 8,
-    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 2 (Smalltalk, ca. 3 Minuten, entspannte Alltagsunterhaltung unter Kollegen). Du bist mein Gesprächspartner / meine Gesprächspartnerin. Thema: ${it.title}. Situation: ${it.situation}\nMögliche Aspekte: ${it.points.join("; ")}\nRegeln: ${RULES_COMMON} Stelle immer wieder eine kurze Frage zu meiner Antwort, erzähle auch selbst etwas Kurzes über dich, bleib freundlich und locker.`,
-    start: "Beginne du das Gespräch mit einem natürlichen Einstieg zum Thema.",
-    rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: auf den Partner eingehen, Gespräch am Laufen halten, Fragen stellen, eigene Erfahrungen erzählen, Wortschatz und Grammatik.`,
+    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 2 (Smalltalk unter Kollegen, ca. 3 Minuten). Du bist mein Gesprächspartner / meine Gesprächspartnerin. Thema: ${it.title}.\nDas Gespräch hat wenige, aber längere Beiträge: 1. Du eröffnest mit der Frage und deiner Meinung (4–5 Sätze). 2. Ich antworte ausführlich. 3. Du gehst darauf ein und bringst ein Gegenargument (3–4 Sätze). 4. Ich ziehe ein Fazit. Danach verabschiedest du dich kurz.\nBeispiel für deinen Einstieg: ${first}\nRegeln: ${RULES_COMMON} Halte dich an diese Reihenfolge und unterbrich mich nicht mit vielen kurzen Fragen.`,
+    start: "Beginne du das Gespräch mit der Eröffnungsfrage und deiner Meinung.",
+    rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: ausführliche eigene Meinung mit Begründung und Beispiel, auf Meinung und Gegenargument eingehen, zu einem Fazit kommen, Wortschatz und Grammatik.`,
   });
   return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }), chat);
 }
@@ -1281,11 +1320,11 @@ const SP_SUB = new Set(["weil", "da", "dass", "obwohl", "sodass", "so dass", "da
 const SP_SYN = { gut: "toll, sinnvoll, hilfreich, gelungen", machen: "erledigen, organisieren, durchführen", sagen: "erklären, betonen, erwähnen", sehr: "besonders, wirklich, ziemlich", wichtig: "entscheidend, wesentlich", viel: "zahlreiche, eine Menge", problem: "Schwierigkeit, Herausforderung", schoen: "angenehm, toll, gelungen", finde: "meine, halte … für, bin der Meinung", denke: "meine, glaube, bin überzeugt" };
 // Each rule: pattern on the original text (case kept), a short Russian hint (translated by the language pass) and a German example
 const SP_RULES = [
-  { rx: /\b(?:habe|hast|hat|haben|habt)\b(?:\s+(?!bin\b|ist\b|sind\b)\S+){0,5}?\s+(?:gegangen|gekommen|geflogen|geblieben|gewesen|geworden|passiert|aufgestanden|umgezogen|gelaufen|angekommen|eingeschlafen|aufgewacht|eingestiegen|ausgestiegen|gestorben)\b/gi,
+  { rx: /\b(?:habe|hast|hat|haben|habt)\b(?:\s+(?!bin\b|ist\b|sind\b)[^\s.,!?;:]+){0,5}?\s+(?:gegangen|gekommen|geflogen|geblieben|gewesen|geworden|passiert|aufgestanden|umgezogen|gelaufen|angekommen|eingeschlafen|aufgewacht|eingestiegen|ausgestiegen|gestorben)\b/gi,
     hint: "Глаголы движения и изменения состояния образуют Perfekt с sein.", ex: "Ich bin gegangen. Es ist passiert." },
   { rx: /\b(?:weil|dass|obwohl|wenn|damit|nachdem|bevor|ob)\s+(?:ich|du|er|sie|es|wir|ihr|man)\s+(?:bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|kann|kannst|können|muss|musst|müssen|will|willst|wollen|möchte|möchten|werde|wird|werden|gehe|geht|arbeite|arbeitet|mache|macht|finde|findet|denke|glaube|weiß)(?=[\s,.!?]+\S)/gi,
     hint: "В придаточном предложении (weil, dass, obwohl, wenn …) спрягаемый глагол стоит в конце.", ex: "…, weil ich müde bin. …, dass wir mehr Zeit haben." },
-  { rx: /\b(?:möchte|möchten|kann|können|muss|müssen|will|wollen|soll|sollen|darf|dürfen)\s+(?:\S+\s+){0,3}?zu\s+(?!(?:ihnen|einen|meinen|deinen|seinen|unseren|ihren|den|denen|diesen|allen|vielen|anderen|guten|beiden|jeden|welchen|keinen)\b)[a-zäöüß]+en\b/g,
+  { rx: /\b(?:möchte|möchten|kann|können|muss|müssen|will|wollen|soll|sollen|darf|dürfen)\s+(?:(?!(?:helfen|versuchen|beginnen|anfangen|aufhören|empfehlen|vergessen|anbieten)\b)[^\s.,!?;:]+\s+){0,3}?zu\s+(?!(?:ihnen|einen|meinen|deinen|seinen|unseren|ihren|den|denen|diesen|allen|vielen|anderen|guten|beiden|jeden|welchen|keinen)\b)[a-zäöüß]+en\b/g,
     hint: "После модальных глаголов инфинитив идёт без zu.", ex: "Ich möchte das erklären. Wir müssen anrufen." },
   { rx: /\bich\s+(?:freue|interessiere|ärgere|erinnere|kümmere|bewerbe|beschwere|entschuldige|melde|beeile|konzentriere)\s+(?:auf|für|über|an|um|bei|nicht|sehr|schon|gern|gerne)\b/gi,
     hint: "Здесь нужен возвратный глагол: ich freue mich, ich interessiere mich.", ex: "Ich freue mich auf …, ich interessiere mich für …" },
@@ -1623,9 +1662,15 @@ function ltErrors(text, cfg) {
   }
 
   // grammar
-  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Mm]it|[Vv]on|[Bb]ei|[Aa]us|[Ss]eit|[Gg]egenüber) (?:die|das))(?= [A-ZÄÖÜa-zäöü])/g, (m, s) => add(s, s + m[2].length, "gram", "dative", m[2].replace(/die$/, "der / den").replace(/das$/, "dem")));
+  each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Mm]it|[Vv]on|[Bb]ei|[Aa]us|[Ss]eit|[Gg]egenüber) (?:die|das))(?= [A-ZÄÖÜa-zäöü])/g, (m, s) => {
+    // "Seit die Küche weg ist, …": here seit opens a clause, which ends in the verb
+    if (/^seit/i.test(m[2]) && LT_FINITE.has(text.slice(s + m[2].length).split(/[,.!?;:\n]/)[0].trim().split(/\s+/).pop())) return;
+    add(s, s + m[2].length, "gram", "dative", m[2].replace(/die$/, "der / den").replace(/das$/, "dem"));
+  });
   each(/(^|[^A-Za-zÄÖÜäöüß])((?:[Ff]ür|[Oo]hne|[Gg]egen|[Dd]urch) (?:dem|einem|meinem|unserem|Ihrem|ihrem|seinem|diesem))(?![A-Za-zäöüß])/g, (m, s) => add(s, s + m[2].length, "gram", "akk"));
   const gender = (arts, nouns, map) => each(new RegExp(`(^|[^${L}])((?:${arts}) (?:${LT_ADJ} )?${nouns})(?![${L}-])`, "g"), (m, s) => {
+    // after a comma der/die/das is usually a relative pronoun ("ein Chef, der Verständnis hat")
+    if (/^(der|die|das) /.test(m[2]) && /,\s*$/.test(text.slice(0, s))) return;
     // with an adjective the endings change too, so only the article is hinted then
     const a = m[2].split(" "), art = ltOwn(map, a[0]) || a[0]; add(s, s + m[2].length, "gram", "gender", a.length > 2 ? art + " …" : art + " " + a[1]);
   });
@@ -1923,20 +1968,6 @@ const PX_SP1 = {
     ans: "Am Anfang würde ich allein arbeiten und nur an Wochentagen öffnen." },
 };
 
-// Teil 2 per topic: open = start with the first question, say[i] = the partner's own answer to point i, q = questions for the other points
-const PX_SP2 = {
-  "SP2-1": { open: "Guten Morgen! Schön, dich zu sehen. Na, was hast du am Wochenende gemacht?", q: ["Und wie war das Wetter bei dir?", "Hast du für das nächste Wochenende schon etwas vor?"], say: ["Ich war mit Freunden wandern.", "Bei uns hat zum Glück die Sonne geschienen.", "Wir wollen nächstes Wochenende ein kleines Grillfest machen."] },
-  "SP2-2": { open: "Hallo! Ich bin gerade aus dem Urlaub zurück. Und du, wohin bist du in deinem letzten Urlaub gefahren?", q: ["Was hat dir dort am besten gefallen?", "Wohin möchtest du gern einmal fahren?"], say: ["Ich war eine Woche an der Ostsee.", "Mir hat besonders die Ruhe am Strand gefallen.", "Ich träume schon lange von einer Reise nach Norwegen."] },
-  "SP2-3": { open: "Hallo, du bist neu hier, oder? Was machst du eigentlich gern in deiner Freizeit?", q: ["Seit wann machst du das schon?", "Und warum gefällt dir das so gut?"], say: ["Ich spiele gern Volleyball in einem Verein.", "Ich bin seit ungefähr drei Jahren in meinem Verein.", "Mir gefällt vor allem, dass ich dabei mit anderen Menschen zusammen bin."] },
-  "SP2-4": { open: "Sag mal, du wohnst doch hier in der Gegend. Wie lange lebst du schon in deiner Stadt?", q: ["Was gefällt dir dort besonders?", "Und was fehlt dir in deiner Stadt?"], say: ["Ich lebe seit fünf Jahren hier.", "Ich mag die vielen Parks und die kurzen Wege.", "Mir fehlt ein gutes Schwimmbad in der Nähe."] },
-  "SP2-5": { open: "Guten Morgen! Ich habe heute wieder im Stau gestanden. Wie kommst du eigentlich zur Arbeit?", q: ["Und wie lange brauchst du für den Weg?", "Welche Vor- und Nachteile hat das für dich?"], say: ["Ich fahre meistens mit dem Auto.", "Ich brauche etwa vierzig Minuten, wenn die Straßen frei sind.", "Mit dem Auto bin ich flexibel, aber das Benzin ist ziemlich teuer."] },
-  "SP2-6": { open: "Mahlzeit! Das sieht lecker aus. Was isst du denn am liebsten in der Mittagspause?", q: ["Kochst du eigentlich selbst?", "Hast du ein Lieblingsgericht?"], say: ["Ich nehme oft einen Salat oder eine Suppe.", "Am Wochenende koche ich gern, aber unter der Woche fehlt mir die Zeit.", "Mein Lieblingsgericht ist Gemüselasagne."] },
-  "SP2-7": { open: "Stell dir vor, ich habe mit Sport angefangen! Machst du auch Sport? Welchen?", q: ["Wie oft trainierst du denn?", "Warum ist Bewegung deiner Meinung nach wichtig?"], say: ["Ich gehe seit Kurzem joggen.", "Ich laufe zweimal pro Woche, meistens abends.", "Ich finde, Bewegung hilft gegen Stress, und man schläft besser."] },
-  "SP2-8": { sie: true, open: "Guten Tag! Der Bus lässt wieder auf sich warten. Wie finden Sie das Wetter heute?", q: ["Welche Jahreszeit mögen Sie am liebsten?", "Und was machen Sie gern bei so einem Wetter?"], say: ["Mir ist es heute ehrlich gesagt zu windig.", "Ich mag den Frühling, weil dann alles blüht.", "Bei diesem Wetter bleibe ich gern zu Hause und lese ein Buch."] },
-  "SP2-9": { open: "Am Wochenende hatten wir die ganze Familie zu Besuch. Erzähl mir doch ein bisschen von deiner Familie!", q: ["Hast du Kinder, oder gibt es Kinder in deiner Familie?", "Wie findest du Zeit für deine Familie?"], say: ["Meine Eltern wohnen leider ziemlich weit weg.", "Ich habe zwei Neffen, die sehr lebhaft sind.", "Wir telefonieren oft, und sonntags essen wir manchmal zusammen."] },
-  "SP2-10": { open: "Du sprichst schon richtig gut! Wie lernst du eigentlich Deutsch?", q: ["Was findest du beim Deutschlernen schwierig?", "Hast du einen Tipp für mich? Ich lerne gerade auch eine Sprache."], say: ["Ich lerne gerade Spanisch, meistens mit einer App.", "Beim Sprachenlernen fällt mir die Grammatik am schwersten.", "Mir hilft es, jeden Tag zehn Minuten laut zu sprechen."] },
-};
-
 // Teil 3 per task: open, then for every point [question, the partner's own idea, an objection]
 const PX_SP3 = {
   "SP3-1": { open: "Hast du schon gesehen? Im Lager sind kleine Tierchen im Mehl. Damit können wir heute nicht backen, und wir haben viele Vorbestellungen!", p: [
@@ -2053,6 +2084,8 @@ function pxAnalyze(text) {
     react: is(/ (toll|schoen|interessant|wirklich|klingt|super|cool|ach so|das kenne ich|oh|prima|spannend|schade) /),
     bye: is(/ (tschuess|bis spaeter|bis bald|bis morgen|schoenen tag|schoenes wochenende|auf wiedersehen|wir sehen uns|hat mich gefreut|nettes gespraech|mach s gut) /),
     closing: is(/ (aufmerksamkeit|noch fragen|das war (es|alles|meine)|damit bin ich (fertig|am ende)) /),
+    example: is(/ (zum beispiel|beispielsweise|bei mir|bei uns|ich selbst|aus erfahrung|neulich|letztes jahr|letzte woche|einmal habe|frueher) /),
+    conclusion: is(/ (am besten|kompromiss|einigen wir uns|so machen wir|zusammenfassend|insgesamt|am ende|ich wuerde|wir koennten|wir sollten|wie waere es|vorschlag|schlage|deshalb|also) /),
   };
 }
 const pxHas = (text, stems) => { const t = " " + spWords(text).join(" ") + " "; return stems.some(s => { const k = spWords(s).join(" "); return k && t.includes(k.includes(" ") || k.length < 5 ? " " + k : k); }); };
@@ -2062,9 +2095,10 @@ const PX_ACK = { proposal: ["Gute Idee!", "Das klingt vernünftig.", "Ja, das k�
 // the script of one conversation; start() and reply() return {msgs, done}
 function pxEngine(part, it) {
   const turns = [];
-  const sie = part === "sp1" || (part === "sp2" && !!(PX_SP2[it.id] || {}).sie);
-  const sc = part === "sp1" ? PX_SP1[it.id] : part === "sp2" ? PX_SP2[it.id] : PX_SP3[it.id];
-  let done = false, step = null, queue = [], hints = 0, rot = 0, last = [], objections = 0, whys = 0, asked = 0;
+  // Teil 2 speaks from the sample talk of the topic: the opening opinion, then the objection written for the partner
+  const sie = part === "sp1" || (part === "sp2" && /\bstehen Sie\b/.test(it.situation));
+  const sc = part === "sp1" ? PX_SP1[it.id] : part === "sp3" ? PX_SP3[it.id] : null;
+  let done = false, step = null, queue = [], hints = 0, rot = 0, last = [], objections = 0, whys = 0;
   const pick = (a) => a[rot++ % a.length];
   const out = (msgs) => { last = msgs; return { msgs, done }; };
   const enter = (before = []) => {
@@ -2078,8 +2112,8 @@ function pxEngine(part, it) {
     sc.p.forEach(([q, idea, but], i) => queue.push({ kind: "point", i, say: [i === 0 ? "Fangen wir an. " + q : pick(["Nächster Punkt: ", "Weiter: ", "Und noch etwas: "]) + q], q, idea, but }));
     queue.push({ kind: "summary", say: ["Ich glaube, wir haben alles besprochen. Kannst du kurz zusammenfassen, was wir jetzt machen?"] });
   } else if (part === "sp2") {
-    [sc.open, ...sc.q].forEach((q, i) => queue.push({ kind: "point", i, say: [q], say2: sc.say[i] }));
-    queue.push({ kind: "bye", say: [sie ? "Oh, da kommt der Bus. Es war nett, mit Ihnen zu plaudern!" : "So, ich muss leider weiterarbeiten. Es war nett, mit dir zu plaudern!"] });
+    // two long contributions of the learner: the own opinion, then the answer to the objection with a conclusion
+    [it.model[0].t, it.counter].forEach((say, i) => queue.push({ kind: "point", i, say: [say] }));
   } else {
     queue.push({ kind: "pres", say: [`Guten Tag. Bitte halten Sie jetzt Ihre Präsentation zum Thema „${it.title}“. Sie haben etwa zwei Minuten. Sagen Sie am Ende: „Vielen Dank für Ihre Aufmerksamkeit.“`] });
   }
@@ -2124,14 +2158,16 @@ function pxEngine(part, it) {
       return enter([...(asks ? ["Gute Frage! " + sc.ans] : []), "Vielen Dank. Damit ist Teil 1 beendet."]);
     }
     if (part === "sp2") {
-      if (step.kind === "bye") { return enter([sie ? "Auf Wiedersehen!" : "Bis bald!"]); }
-      if (a.question) asked++;
-      if (step.kind === "askback") return enter([a.question ? "Gute Frage! " + sc.say[sc.say.length - 1] : "Na gut."]);
-      if (a.n < 8 && !a.question && !step.extra) { step.extra = "more"; return out([sie ? "Ach ja? Erzählen Sie doch ein bisschen mehr!" : "Ach ja? Erzähl doch ein bisschen mehr!"]); }
-      const comment = a.question ? [step.say2] : step.i === 1 ? [pick(["Ach, interessant!", "Schön!"]) + " " + step.say2] : [pick(["Ach, interessant!", "Das klingt gut.", "Wirklich? Schön!"])];
-      // nobody asked anything yet: give the learner the chance before saying goodbye
-      if (!asked && queue.length === 1) queue.unshift({ kind: "askback", i: sc.say.length, say: [sie ? "Und möchten Sie mich auch etwas fragen?" : "Und möchtest du mich auch etwas fragen?"] });
-      return enter(comment);
+      // one follow-up if the contribution is too short for this exam part
+      if (!step.extra && a.n < (step.i === 0 ? 25 : 12)) {
+        step.extra = "more";
+        return out([step.i === 0
+          ? (sie ? "Erzählen Sie ruhig noch mehr: Warum sehen Sie das so? Haben Sie ein Beispiel?" : "Erzähl ruhig noch mehr: Warum siehst du das so? Hast du ein Beispiel?")
+          : (sie ? "Und wie könnte man das Ihrer Meinung nach lösen?" : "Und wie könnte man das deiner Meinung nach lösen?")]);
+      }
+      if (step.i === 0) return enter([a.disagree ? (sie ? "Interessant, Sie sehen das also etwas anders." : "Interessant, du siehst das also etwas anders.") : "Das kann ich nachvollziehen."]);
+      const answer = a.question ? "Gute Frage, darüber muss ich selbst noch nachdenken." : a.proposal ? "Das klingt nach einem guten Vorschlag." : "Gut, darüber denke ich noch einmal nach.";
+      return enter([answer + (sie ? " Vielen Dank, das war ein interessantes Gespräch!" : " Danke dir, das war ein interessantes Gespräch!")]);
     }
     // Teil 3
     if (step.kind === "summary") return enter(["Perfekt, so machen wir es. Danke dir!"]);
@@ -2156,8 +2192,9 @@ function pxEngine(part, it) {
       return { phrases, ex: example && step.idea ? step.idea : "" };
     }
     if (part === "sp2") {
-      const phrases = step.kind === "bye" ? g("sp2", 3) : step.kind === "askback" ? g("sp2", 2) : [...g("sp2", 1), ...g("sp2", 2).slice(0, 2)];
-      const line = (it.model || []).filter(s => s.who === "A")[step.i];
+      // first turn: react and give an opinion; second turn: answer the objection and conclude
+      const phrases = step.i === 0 ? [...g("sp2", 1).slice(0, 3), ...g("sp2", 0)] : [...g("sp2", 2).slice(0, 3), ...g("sp2", 3)];
+      const line = it.model.filter(s => s.who === "B")[step.i];
       return { phrases, ex: example && line ? line.t : "" };
     }
     if (step.kind === "pres") return { phrases: [...g("sp1", 0).slice(0, 3), ...g("sp1", 3)], ex: example && it.model[0] ? it.model[0].t : "" };
@@ -2245,17 +2282,25 @@ function pxRate(part, it, turns, hints) {
     items.push(item("1C", "Аспект из выступления партнёра", 0.5 * own + 0.3 * (asks ? 1 : 0) + 0.2 * Math.min(1, sum(asp) / 20), sum(asp), [["Аспект из выступления пересказан своими словами", st(hit, 3, 1)], ["Задан вопрос по теме", asks ? "ok" : "bad"]]));
   } else {
     const mine = good(), n = sum(mine);
-    const total = part === "sp2" ? PX_SP2[it.id].say.length : PX_SP3[it.id].p.length;
     const per = {};
     good("point").forEach(t => { per[t.i] = (per[t.i] || 0) + t.a.n; });
-    const full = Object.values(per).reduce((s, v) => s + (v >= 10 ? 1 : v >= 5 ? 0.5 : 0), 0) / total;
-    // the other signals cannot make up for skipped points: A needs most of them, B at least half
-    const cap = full >= 0.75 ? 1 : full >= 0.5 ? 0.79 : 0.59;
     if (part === "sp2") {
-      const q = cnt(mine, "question"), r = cnt(mine, "react"), bye = cnt(mine, "bye") > 0;
-      items.push(item("2", "Разговор с коллегой", Math.min(cap, 0.6 * full + 0.25 * Math.min(1, q / 2) + (r ? 0.08 : 0) + (bye ? 0.07 : 0)), n, [
-        ["Ответы на вопросы собеседника развёрнутые", st(full, 0.8, 0.4)], ["Заданы встречные вопросы", st(q, 2, 1)], ["Есть реакция на слова собеседника", r ? "ok" : "warn"], ["Разговор вежливо завершён", bye ? "ok" : "warn"]]));
+      const first = mine.filter(t => t.i === 0), second = mine.filter(t => t.i === 1);
+      const n0 = per[0] || 0, n1 = per[1] || 0;
+      const opinion = n0 >= 35 ? 1 : n0 >= 20 ? 0.6 : n0 >= 10 ? 0.3 : 0;
+      const answer = n1 >= 20 ? 1 : n1 >= 10 ? 0.6 : n1 >= 5 ? 0.3 : 0;
+      const reason = cnt(first, "reason") > 0, example = cnt(first, "example") > 0;
+      const reacted = n1 >= 10 && second.some(t => t.a.agree || t.a.disagree || t.a.react);
+      const concluded = n1 >= 8 && cnt(second, "conclusion") > 0;
+      // a talk without an answer to the objection stays at C; a very short opinion cannot earn an A
+      const cap = !answer ? 0.59 : opinion < 0.6 ? 0.79 : 1;
+      items.push(item("2", "Разговор с коллегой", Math.min(cap, 0.35 * opinion + 0.25 * answer + (reason ? 0.09 : 0) + (example ? 0.06 : 0) + (reacted ? 0.1 : 0) + (concluded ? 0.15 : 0)), n, [
+        ["Своё мнение изложено развёрнуто", st(n0, 35, 20)], ["Мнение подкреплено причиной и примером", reason && example ? "ok" : reason || example ? "warn" : "bad"],
+        ["Есть ответ на возражение собеседника", reacted && n1 >= 20 ? "ok" : n1 >= 10 ? "warn" : "bad"], ["Есть вывод или предложение", concluded ? "ok" : "bad"]]));
     } else {
+      const full = Object.values(per).reduce((s, v) => s + (v >= 10 ? 1 : v >= 5 ? 0.5 : 0), 0) / PX_SP3[it.id].p.length;
+      // the other signals cannot make up for skipped points: A needs most of them, B at least half
+      const cap = full >= 0.75 ? 1 : full >= 0.5 ? 0.79 : 0.59;
       const pr = cnt(mine, "proposal"), re = mine.filter(t => t.a.agree || t.a.disagree).length, why = cnt(mine, "reason");
       const agreed = good("summary").some(t => t.a.n >= 5);
       items.push(item("3", "Поиск решения", Math.min(cap, 0.5 * full + 0.2 * Math.min(1, pr / 3) + 0.12 * Math.min(1, re / 2) + 0.1 * Math.min(1, why / 2) + (agreed ? 0.08 : 0)), n, [
@@ -2293,9 +2338,12 @@ function pxReport(d) {
 function partnerTalk(cfg) {
   const { part, it } = cfg;
   const name = part === "sp1" ? "Экзаменатор (виртуальный)" : "Собеседник (виртуальный)";
-  const voice = part === "sp2" && it.id !== "SP2-8" ? "m" : "f";
+  const voice = "f"; // in Teil 2 the partner is speaker A of the sample talk
+  const about = part === "sp2"
+    ? "Отвечайте голосом или текстом, по-немецки. Сначала своё мнение высказывает собеседник, вы отвечаете развёрнуто, затем отвечаете на возражение и подводите итог. В конце будет оценка."
+    : "Отвечайте голосом или текстом, по-немецки. Собеседник идёт по пунктам задания, переспрашивает и возражает по готовому сценарию, а в конце оценивает разговор.";
   const chat = h("div", { class: "chat", "aria-live": "polite" });
-  const box = h("textarea", { class: "in", id: "px-in-" + it.id, rows: part === "sp1" ? 5 : 3, lang: "de", spellcheck: "false", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
+  const box = h("textarea", { class: "in", id: "px-in-" + it.id, rows: part === "sp3" ? 3 : 5, lang: "de", spellcheck: "false", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
   const mic = dictation(box, { compact: true });
   const hintBox = h("div", { class: "note info px-hint", hidden: true, lang: "de" });
   const fb = h("div", { class: "stack" });
@@ -2358,7 +2406,7 @@ function partnerTalk(cfg) {
   });
   return h("div", { class: "card stack px-talk" },
     h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник (без ИИ)"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
-    h("p", { class: "small muted", style: "margin:0" }, "Отвечайте голосом или текстом, по-немецки. Собеседник идёт по пунктам задания, переспрашивает и возражает по готовому сценарию, а в конце оценивает разговор."),
+    h("p", { class: "small muted", style: "margin:0" }, about),
     h("div", { class: "row" }, startBtn, againBtn), chat, area, fb);
 }
 
@@ -2380,10 +2428,19 @@ function learnText(title, text, opts) {
 }
 function learnDialog(title, segs) {
   const text = segs.map(s => (s.who ? s.who + ": " : "") + s.t).join("\n");
+  // with translations the transcript under the player is the one place to read: German, translation on demand
+  const translated = segs.some(s => s.tr);
   return h("div", { class: "stack learnbox" },
-    h("div", { class: "letterview" }, text),
+    translated ? null : h("div", { class: "letterview" }, text),
     h("div", { class: "row" }, copyBtn(() => text)),
     audioBlock(title, segs, "learn"));
+}
+// a section entry that builds its content when it is first opened (a hundred audio players at once would be slow)
+function lazyAcc(summary, build) {
+  const body = h("div", { class: "stack", style: "margin-top:12px" });
+  const el = h("details", { class: "card learnacc" }, h("summary", null, h("span", { class: "grow" }, summary)), body);
+  el.addEventListener("toggle", () => { if (el.open && !body.firstChild) body.append(...build()); });
+  return el;
 }
 const acc = (summary, chips, ...body) => h("details", { class: "card learnacc" }, h("summary", null, h("span", { class: "grow" }, summary), chips || null), h("div", { class: "stack", style: "margin-top:12px" }, body));
 const rmList = (arr, open) => arr.map((g, i) => h("details", { class: "rm", open: i < open }, h("summary", null, g.h), h("ul", null, g.items.map(s => h("li", null, s)))));
@@ -2427,8 +2484,8 @@ function viewLearn() {
     DB.SP1.map(s => acc(`${s.n}. ${s.title}`, SRC_CLAUDE(), h("ul", { class: "small", style: "margin:0;padding-left:20px" }, s.points.map(p => h("li", null, p))), learnText(s.title, s.model.map(m => m.t).join("\n\n")))));
 
   const sp2 = sec("sp2", "Sprechen Teil 2: Smalltalk",
-    "Ситуации и диалоги даны как пример структуры разговора.",
-    DB.SP2.map(s => acc(`${s.n}. ${s.title}`, SRC_CLAUDE(), h("p", { style: "margin:0" }, s.situation), learnDialog(s.title, s.model))));
+    "Темы экзамена с образцами: разговор из четырёх больших реплик, с озвучкой и переводом по кнопке. A начинает разговор, B отвечает.",
+    DB.SP2.map(s => lazyAcc(`${s.n}. ${s.title}`, () => [learnDialog(s.title, s.model)])));
 
   const sp3 = sec("sp3", "Sprechen Teil 3: решение проблемы",
     "Диалоги A и B даны как образец. Это один из многих возможных вариантов.",
@@ -2489,7 +2546,7 @@ function langNode(node, lang) {
   }
   if (node.nodeType !== 1) return;
   const tag = node.tagName;
-  if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || node.classList.contains("langsw")) return;
+  if (tag === "SCRIPT" || tag === "STYLE" || node.classList.contains("langsw") || node.classList.contains("notr")) return;
   for (const a of L_ATTRS) {
     if (!node.hasAttribute(a)) continue;
     const key = a; let rec = A_REC.get(node); if (!rec) { rec = {}; A_REC.set(node, rec); }
@@ -2498,6 +2555,7 @@ function langNode(node, lang) {
     if (!r) { if (!CYR.test(cur)) { delete rec[key]; continue; } r = rec[key] = { o: cur, t: cur }; }
     const v = trText(r.o, lang); r.t = v; if (cur !== v) node.setAttribute(a, v);
   }
+  if (tag === "TEXTAREA") return; // the hint (placeholder) is translated above, what was typed stays as it is
   for (let c = node.firstChild; c; c = c.nextSibling) langNode(c, lang);
 }
 let langObs = null;
@@ -3941,8 +3999,10 @@ function updateWho() {
   if (!a) { a = h("a", { class: "who", href: "#profile" }); top.insertBefore(a, top.querySelector(".langsw")); }
   const full = `${c.vor || ""} ${c.fam || ""}`.trim();
   const short = c.vor || c.fam || String(c.email || "").split("@")[0];
-  a.title = [full, c.email].filter(Boolean).join(" · ") || "Данные участника";
-  a.setAttribute("aria-label", "Данные участника");
+  // the translator pass does not watch attributes, so the header's hints are set in the interface language right here
+  const label = trText("Данные участника", curLang());
+  a.title = [full, c.email].filter(Boolean).join(" · ") || label;
+  a.setAttribute("aria-label", label);
   const kids = [h("span", { class: "who-ico", "aria-hidden": "true" }, "👤"), h("span", { class: "who-name" }, short)];
   if (cloudOn()) kids.push(h("span", { class: "who-ico who-cloud", title: "Cloud", "aria-hidden": "true" }, "☁"));
   a.replaceChildren(...kids);

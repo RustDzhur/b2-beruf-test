@@ -1,0 +1,104 @@
+1|Allerdings erwarten manche das bald jeden Tag, wenn man einmal freiwillig länger bleibt. Wie würdest du dann Grenzen setzen?
+2|Aber ich brauche mittags einfach frische Luft und Abwechslung, und zum Vorkochen fehlt mir abends die Lust. Was würdest du mir vorschlagen?
+3|Allerdings habe ich neben der Arbeit wenig Zeit, und abends bin ich oft zu müde zum Lernen. Welcher Weg wäre deiner Meinung nach realistisch?
+4|Ein Freibad ist allerdings oft voll und kostet jedes Mal Eintritt, während man am See mehr Ruhe und Natur hat. Was wäre für dich ein guter Kompromiss?
+5|Allerdings muss man in vielen Firmen den Urlaub früh anmelden, und kurzfristige Reisen sind in den Ferien oft teuer. Wie planst du in so einem Fall?
+6|Aber was passiert, wenn man die Tage wegen der vielen Arbeit gar nicht nehmen kann? Wie würdest du dann mit dem Chef sprechen?
+7|Allerdings muss während eines längeren Urlaubs jemand meine Aufgaben übernehmen. Wie würdest du die Tage deshalb planen?
+8|Ich bin aber noch in der Probezeit und möchte nicht schwierig wirken. Wie würdest du das Thema ansprechen?
+9|Allerdings sind die Arztpraxen oft überfüllt, und wegen weniger Personen sollten nicht alle bestraft werden. Was wäre deiner Meinung nach eine faire Lösung?
+10|Allerdings kann so ein Tag mit Kindern auch anstrengend werden, wenn es voll und laut ist. Wie könnte man das gut organisieren?
+11|Allerdings sinkt ohne jede Anerkennung schnell die Motivation. Welchen Ausgleich könnte die Firma deiner Meinung nach anbieten?
+12|Aber bei langen Wegen, Regen oder Schnee ist das Fahrrad für viele keine Lösung. Was würdest du diesen Kollegen raten?
+13|Allerdings ist eine komplette Sperre sehr streng, gerade vor den Feiertagen. Welche Regel wäre für alle gerechter?
+14|Wer in der Pause immer weggeht, verpasst allerdings vielleicht wichtige Kontakte zu den Kollegen. Wie könnte man beides verbinden?
+15|Wenn man immer allein isst, denken die anderen allerdings vielleicht, dass man kein Interesse an ihnen hat. Wie findest du die richtige Mischung?
+16|Allerdings lernen gerade neue Mitarbeiter vieles nur, wenn sie anderen über die Schulter schauen. Wie soll das von zu Hause aus gehen?
+17|Allerdings ist man mit schulpflichtigen Kindern an die Ferien gebunden. Was würdest du Familien empfehlen?
+18|Ich habe aber ein bisschen Angst, dass ich mich zu sehr verpflichte, wenn ich im Beruf gerade viel Stress habe. Wie kann man das vermeiden?
+19|Eine große Organisation wirkt auf mich allerdings sehr offiziell, und ich weiß nicht, ob ich dort richtig bin. Wie finde ich etwas Passendes?
+20|Allerdings kann ich tagsüber schlecht schlafen, und früh am Morgen werde ich bestimmt sehr müde. Was hilft dann wirklich?
+21|Aber mit der Spätschicht ist der Abend komplett weg, und man sieht Freunde und Familie kaum. Wie wichtig ist dir das?
+22|Allerdings tun mir nach acht Stunden im Stehen die Beine weh, da fehlt mir die Kraft für ein Programm. Wie erholst du dich am besten?
+23|Allerdings haben wir nur eine halbe Stunde Pause, und eine Lieferung kommt oft zu spät. Wie sollen wir das organisieren?
+24|Trotzdem mache ich mir Sorgen, wie der Chef reagiert, wenn ich einen ganzen Monat nicht länger bleibe. Was würdest du ihm vorschlagen?
+25|Aber warum soll immer ich den ersten Schritt machen? Und was kann ich tun, wenn sie trotzdem unfreundlich bleibt?
+26|Allerdings habe ich Sorge, dass mein freier Tag später vergessen wird. Wie kann ich das absichern, ohne misstrauisch zu wirken?
+27|Mir fällt es aber sehr schwer, einfach zu gehen, wenn mein Kind weint. Was kann ich tun, damit der Abschied für uns beide leichter wird?
+28|Allerdings fühlt man sich als neue Person schnell fremd, weil alle schon ihre festen Gruppen haben. Wie kann ich da Anschluss finden?
+29|Allerdings haben auch Leute ohne Kinder gute Gründe für einen Urlaub im Sommer. Welche Regel wäre deiner Meinung nach fair?
+30|Allerdings kann man eine tolle Chance verpassen, wenn der neue Arbeitgeber nicht so lange warten will. Was würdest du in diesem Fall tun?
+31|Nur beim Wetter bin ich unsicher, am Abend soll es vielleicht regnen. Was machen wir dann?
+32|Allerdings erwarten die Kunden auch am Freitagnachmittag, dass jemand erreichbar ist. Wie könnte man das lösen?
+33|Natürlich löst ein Seminar keinen Personalmangel, trotzdem kann es helfen, gelassener zu reagieren. Was erwartest du von so einem Angebot?
+34|Ich fürchte allerdings, dass ich mehr Arbeit bekomme, ohne dass sich am Gehalt etwas ändert. Wie kann ich das vermeiden?
+35|Allerdings wäre ich neben der Hauptarbeit schnell müde. Welche Art von Nebenjob würde sich deiner Meinung nach trotzdem lohnen?
+36|Sparen habe ich aber schon versucht, und eine Gehaltserhöhung wird bei uns selten bewilligt. Was bleibt da noch?
+37|Allerdings bleibt neben einem Minijob weniger Zeit zum Erholen. Wo liegt für dich die Grenze?
+38|Allerdings nützt das beste Angebot nichts, wenn niemand teilnimmt. Wie könnte man die Leute motivieren, ohne sie zu zwingen?
+39|Allerdings erreicht ein Vortrag viele Menschen auf einmal, und manche gehen danach endlich zur Vorsorge. Wie sollte so eine Veranstaltung Ihrer Meinung nach aussehen?
+40|Allerdings befürchten manche Kollegen, dass bald das Fleisch vom Speiseplan verschwindet. Wie könnte man alle zufriedenstellen?
+41|Allerdings kostet regelmäßiger Unterricht ziemlich viel, und in einer Gruppe blamiere ich mich ungern. Welchen Weg würdest du mir empfehlen?
+42|Wir müssen allerdings an die jüngeren Kinder und an die Hitze denken. Welcher Ausflug würde allen Spaß machen?
+43|Ich möchte aber auf keinen Fall zu schick oder zu locker aussehen. Was würdest du an meiner Stelle anziehen?
+44|Aber was mache ich, wenn ich morgens so krank bin, dass ich kaum sprechen kann? Wie meldet man sich dann am besten?
+45|Allerdings ist der Winter sowieso grau, da braucht man doch etwas, worauf man sich freuen kann. Was könnte man anstelle der Weihnachtsfeier machen?
+46|Man bindet sich dabei allerdings meist für längere Zeit, deshalb sollte man die Bedingungen genau prüfen. Würdest du das Angebot trotzdem nutzen?
+47|Trotzdem glaube ich, dass Freunde die Familie nicht ganz ersetzen können. Was bedeutet dir an solchen Tagen am meisten?
+48|Allerdings gibt es schnell Streit, wenn jemand zu spät kommt oder länger arbeiten muss. Welche Regeln würdest du vereinbaren?
+49|Allerdings befürchten manche, beim Bezahlen ohne Bargeld den Überblick zu verlieren. Wie behältst du deine Ausgaben im Blick?
+50|Allerdings trägt man dann das ganze Risiko allein, vor allem wenn die Aufträge ausbleiben. Wie sollte man sich deiner Meinung nach absichern?
+51|Auf Dauer geht es aber ins Geld, wenn man jeden Tag draußen etwas kauft. Was könnte die Firma in dieser Zeit anbieten?
+52|Allerdings bekommt man bei vielen Verträgen regelmäßig ein neues Gerät, und alte Handys erhalten irgendwann keine Updates mehr. Wann würdest du wechseln?
+53|Ich mache mir aber Sorgen, ob wir das alles rechtzeitig schaffen, denn die Zeit ist knapp. Wie sollten wir die Arbeit einteilen?
+54|Allerdings kostet eine Firma schnell viel Geld, und sehr billige Angebote sind manchmal unseriös. Woran erkennt man einen guten Anbieter?
+55|Allerdings fühlen sich Alleinstehende vielleicht ausgeschlossen, wenn viele zu zweit kommen. Wie könnte man das lösen?
+56|Allerdings verhält man sich mit Begleitung oft anders und redet weniger mit den Kollegen. Was ist dir bei so einer Feier wichtiger?
+57|Allerdings kann ein großer Auftrag immer überraschend kommen. Wie sollte ein Team dann reagieren?
+58|Manche genieren sich allerdings, vor den Vorgesetzten Sport zu machen. Wie könnte man auch diese Leute überzeugen?
+59|Allerdings kommt es sehr darauf an, wie der Plan aussieht und wie viele freie Tage man hat. Welche Bedingungen wären dir wichtig?
+60|Allerdings können oder wollen nicht alle bei jeder Aktivität mitmachen. Was würde deiner Meinung nach möglichst vielen gefallen?
+61|Natürlich gibt es auch Teams, in denen die Arbeit ungleich verteilt ist. Wie kann man das verhindern?
+62|Freiwillig heißt es zwar, aber wer nicht kommt, fällt trotzdem auf. Sollte so ein Ausflug deiner Meinung nach in der Arbeitszeit stattfinden?
+63|Allerdings ist es unfair, wenn an diesen Tagen immer dieselben Leute freinehmen. Wie sollten wir uns absprechen?
+64|Das Wochenende reicht aber oft nicht, wenn man Handwerker braucht oder die Schlüssel erst am Montag bekommt. Welche Regelung wäre sinnvoll?
+65|Selbst ein freier Tag als Ausgleich ersetzt allerdings nicht das Wochenende mit der Familie. Welche Alternative würdest du vorschlagen?
+66|Ohne Verwandte in der Nähe stelle ich mir das aber sehr schwierig vor. Was würdest du Eltern raten, die keine Hilfe haben?
+67|Privat trifft sich allerdings meistens nur die eigene kleine Gruppe, und gerade die Neuen werden nicht gefragt. Wie könnte man den Zusammenhalt sonst stärken?
+68|Es ist aber schwer, etwas zu finden, das allen Spaß macht und nicht zu teuer ist. Worauf sollten wir achten?
+69|Allerdings stören mich in so großen Räumen der Lärm und die vielen Blicke auf meinen Bildschirm. Wie könnte man damit umgehen?
+70|Allerdings meinen manche, dass sich ein größeres Angebot nicht lohnt, weil zu wenige es bestellen. Wie könnte man sie überzeugen?
+71|Allerdings haben abends nicht alle Zeit, zum Beispiel wegen der Familie oder der Spätschicht. Wie finden wir einen passenden Termin?
+72|Ich habe aber Sorge, dass ich dann die gleiche Arbeit in weniger Zeit erledigen soll. Wie könnte ich das verhindern?
+73|Ein früherer Zug wäre für mich aber sehr anstrengend, weil ich dann viel früher aufstehen müsste. Gibt es noch eine andere Lösung?
+74|Allerdings erlaubt nicht jeder Beruf flexible Zeiten oder das Arbeiten im Zug. Was bleibt in so einem Fall?
+75|Morgens ist der Zug aber oft so voll, dass man weder lesen noch am Handy arbeiten kann. Was machst du dann mit der Zeit?
+76|Ich frage mich aber, ob der Chef begeistert ist, wenn ich eine ganze Woche fehle. Wie sollte ich das mit ihm besprechen?
+77|Allerdings kochen manche nicht gern oder haben Angst, sich zu blamieren. Wie könnte man auch sie einbeziehen?
+78|In den Schulferien sind die Strände allerdings voll und die Preise hoch. Wie würdest du an meiner Stelle planen?
+79|Allerdings gibt es bei uns nur wenig Platz und kaum Geräte zum Aufwärmen. Was sollte die Firma deiner Meinung nach tun?
+80|Wenn es zu ehrgeizig wird, machen die Anfänger allerdings nicht mehr mit. Wie halten wir die Pause entspannt?
+81|Für Leute mit Familie ist ein ganzes Wochenende allerdings schwierig. Welche Lösung würdest du vorschlagen?
+82|Wenn allerdings die Hälfte absagt, plant bald niemand mehr so etwas. Sollte man deshalb wenigstens ab und zu mitkommen?
+83|Allerdings enden viele Programme schon am Nachmittag, während die Eltern noch arbeiten müssen. Wie organisiert man das am besten?
+84|Zu verrückt sollte es aber nicht sein, schließlich sehen uns auch die Vorgesetzten. Was wäre für dich die richtige Kleidung?
+85|Allerdings entsteht manchmal Streit, weil manche glauben, die anderen würden weniger arbeiten. Wie kann man das vermeiden?
+86|Seriös muss allerdings nicht langweilig heißen. Wie sollte eine Uniform aussehen, die du gern trägst?
+87|Selbst wenn man später etwas von der Steuer zurückbekommt, muss man das Geld zuerst selbst vorstrecken. Wie sollten die Kosten verteilt werden?
+88|Allerdings braucht man dafür Disziplin, und nicht in jedem Beruf ist Gleitzeit möglich. Was könnte man Kollegen im Schichtdienst anbieten?
+89|Man muss allerdings darauf achten, dass die Kollegen nebenan nicht durch Lärm gestört werden. Welche Idee passt zu unserem Büro?
+90|In der Praxis verzichten allerdings oft die Frauen, und gute Betreuungsplätze fehlen. Was müsste sich deiner Meinung nach ändern?
+91|Allerdings hat beides Nachteile: Vom Geld bleibt nach den Steuern weniger übrig, und freie Tage bekommt man nicht immer, wann man will. Wofür würdest du dich entscheiden?
+92|Mit kleinen Kindern ist eine ruhige Pause aber kaum möglich, vor allem wenn man allein zu Hause ist. Was könnte trotzdem helfen?
+93|Beim Reden über die Arbeit sehe ich allerdings die Gefahr, dass der Stress den ganzen Abend bestimmt. Wie zieht man eine klare Grenze?
+94|Nach einem anstrengenden Tag fehlt mir allerdings oft die Kraft, noch etwas zu unternehmen. Was könnte ich ohne großen Aufwand tun?
+95|Allerdings nutzen viele Kollegen ihr eigenes Handy, und ich möchte nicht als schwierig gelten. Wie würdest du vorgehen?
+96|Wer neu im Land ist, versteht allerdings viele Formulare nicht und verpasst leicht eine Frist. Was könnte man deiner Meinung nach verbessern?
+97|Allerdings sollte sich niemand unter Druck gesetzt fühlen, wenn er wenig oder nichts geben kann. Wie könnte man die Aktion gestalten?
+98|Allerdings haben die Kollegen in der Spätschicht nichts davon, wenn die Kantine dann geschlossen ist. Wie könnte man das gerechter machen?
+99|Ohne Hilfe von außen endet bei uns aber jede Besprechung schnell in Vorwürfen. Was müsste ein gutes Seminar deiner Meinung nach bieten?
+100|Solche Anträge dauern allerdings bestimmt lange, und ich möchte keinen Streit mit dem Chef. Wie würdest du an meiner Stelle vorgehen?
+101|Allerdings lernt man von Kollegen vor allem das, was schon immer so gemacht wurde, und externe Kurse sind teuer. Welche Lösung halten Sie für sinnvoll?
+102|Regeln sind gut, aber Angst lässt sich nicht einfach abstellen, und konzentrieren muss man sich trotzdem. Wie könnte man beiden Seiten gerecht werden?
+103|Wenn man allerdings dauernd erreichbar sein muss, merkt man die Überlastung oft zu spät. Wie setzt man da Grenzen?
+104|Wenn man beim Hören nebenbei etwas anderes macht, bekommt man allerdings oft nur die Hälfte mit. Wann ist für dich welches Format besser?

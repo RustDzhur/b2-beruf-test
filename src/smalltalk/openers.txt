@@ -1,0 +1,104 @@
+1|Ich finde, wir als Praktikantinnen und Praktikanten sollten eigentlich keine Überstunden machen. Was meinst du?|Я считаю, что мы, как стажёры, не должны работать сверхурочно. Что ты думаешь?
+2|Ich gehe in der Mittagspause meist zum Imbiss um die Ecke. Wo isst du?|Я обычно хожу в закусочную за углом во время обеденного перерыва. А ты где ешь?
+3|Der Chef möchte, dass ich einen Computerkurs mache. Weißt du, wie ich das organisieren kann?|Шеф хочет, чтобы я прошла курс по компьютеру. Ты знаешь, как это организовать?
+4|Im Sommer fahre ich gerne an einen See zum Baden. Du auch oder magst du Freibäder lieber?|Летом я люблю ездить на озеро купаться. А ты? Или ты предпочитаешь бассейны под открытым небом?
+5|Wie und wann buchst du deinen Urlaub?|Как и когда ты бронируешь свой отпуск?
+6|Ich habe noch fünf Tage Resturlaub. Was passiert mit diesen Tagen?|У меня осталось пять дней неиспользованного отпуска. Что с ними будет?
+7|Wie kann man die verbleibenden 5 Urlaubstage am besten nutzen?|Как лучше провести оставшиеся 5 дней отпуска?
+8|Ich arbeite im Homeoffice. Ich habe kein Diensthandy bekommen. Denkst du, dass ich mein Privathandy benutzen soll?|Я работаю из дома и не получила служебный телефон. Как думаешь, стоит ли использовать личный телефон?
+9|Der Chef möchte von den Mitarbeitern die Arbeitsunfähigkeitsbescheinigung schon ab dem ersten Tag und nicht erst ab dem dritten Tag. Was hältst du davon?|Шеф хочет, чтобы сотрудники приносили больничный с первого дня, а не с третьего. Что ты думаешь об этом?
+10|Am Samstag ist der Tag der offenen Tür im Unternehmen. Wir können unsere Kinder mitbringen. Bist du dabei?|В субботу в компании день открытых дверей. Мы можем привести детей. Ты пойдешь?
+11|Das Unternehmen gewährt keine Boni für dieses Jahr. Was hältst du davon?|Компания в этом году не выплачивает бонусы. Что ты об этом думаешь?
+12|80 % der Mitarbeiter kommen mit dem Fahrrad zur Arbeit. Findest du es auch toll?|80 % сотрудников приезжают на работу на велосипеде. Ты тоже считаешь это классным?
+13|Im Dezember gibt es Urlaubssperre. Findest du das fair?|В декабре запрещено брать отпуск. Ты считаешь это справедливым?
+14|Wo verbringst du am liebsten deine Mittagspause? Ich verbringe sie gerne außerhalb des Betriebs.|Где ты предпочитаешь проводить обеденный перерыв? Я люблю обедать вне офиса.
+15|Wo ist es besser, Mittag zu essen: im Büro oder draußen, mit Kollegen oder alleine?|Где лучше обедать: внутри офиса или снаружи, с коллегами или одному?
+16|Arbeitest du bevorzugt im Büro oder lieber von zu Hause aus?|Ты предпочитаешь работать в офисе или из дома?
+17|Ich bevorzuge im Herbst Urlaub zu nehmen, weil es viele Vorteile hat. Und du? Wann machst du Urlaub?|Я предпочитаю брать отпуск осенью, потому что это имеет много преимуществ. А ты? Когда ты берешь отпуск?
+18|Ich würde gerne in meiner Freizeit ehrenamtlich arbeiten. Hast du eine Idee, was man machen könnte?|Я бы хотела заниматься волонтерской работой в свободное время. У тебя есть идеи, чем можно заняться?
+19|Wie kann man mit ehrenamtlicher Arbeit anfangen?|Как начать заниматься волонтёрской деятельностью?
+20|Ich habe nächste Woche meine erste Nachtschicht. Was machst du, um wach zu bleiben?|На следующей неделе у меня первая ночная смена. Что ты делаешь, чтобы не уснуть?
+21|Bist du auch produktiver in der Frühschicht? Das trifft auf mich zu.|Ты тоже продуктивнее в утреннюю смену? Это про меня.
+22|Brauchst du nach der Arbeit auch erstmal Ruhe, wie ich?|Тебе тоже нужно немного отдыха после работы, как и мне?
+23|Sollen wir mittags etwas bestellen? Wie wäre es mit einem gemeinsamen Mittagessen?|Может, закажем что-то на обед? Как насчет совместного обеда?
+24|Nächsten Monat kann ich leider keine Überstunden machen. Denkst du, dass es geht?|В следующем месяце я, к сожалению, не могу работать сверхурочно. Как думаешь, это возможно?
+25|Meine neue Kollegin ist unfreundlich. Hast du vielleicht Ratschläge, wie ich damit umgehen könnte?|Моя новая коллега недружелюбна. У тебя есть советы, как с этим справиться?
+26|Ich soll am Samstag für eine Kollegin einspringen. Weißt du, ob ich dafür nächste Woche einen anderen Tag frei bekomme?|Мне нужно заменить коллегу в субботу. Знаешь, получу ли я за это выходной на следующей неделе?
+27|Mein Kind weint in der Kita. Hast du Erfahrungen damit und Tipps, was ich tun könnte?|Мой ребенок плачет в детском саду. У тебя есть опыт в этом и советы, что делать?
+28|Ich möchte meine Kollegen besser kennenlernen. Hast du eine Idee, wie ich das machen könnte?|Я хочу лучше узнать своих коллег. У тебя есть идеи, как это сделать?
+29|Ich möchte gerne mal im Sommer Urlaub machen. Leider dürfen das nur Kolleginnen und Kollegen mit Kindern. Findest du das fair?|Я бы хотела взять отпуск летом, но это разрешено только сотрудникам с детьми. Ты считаешь это справедливым?
+30|Bei uns in der Firma haben wir eine dreimonatige Kündigungsfrist. Ist das nicht zu viel?|У нас в компании срок увольнения — три месяца. Это не слишком долго?
+31|Ich würde am Wochenende mit Freunden bei mir im Garten grillen. Magst du auch kommen?|Я собираюсь на выходных устроить барбекю в саду с друзьями. Хочешь присоединиться?
+32|Eine Freundin von mir sagt, dass in ihrer Firma freitags schon um 14 Uhr Feierabend ist. Was hältst du davon?|Моя подруга говорит, что в её компании в пятницу рабочий день заканчивается в 14:00. Что ты об этом думаешь?
+33|Im Unternehmen findet ein Seminar zur Stressbewältigung statt. Ich würde es gerne besuchen. Bist du auch dabei?|В компании проводится семинар по управлению стрессом. Я бы хотела его посетить. Ты тоже?
+34|Ich arbeite schon lange hier und würde mich gerne weiterentwickeln. Hast du Ideen, was ich machen könnte?|Я уже давно работаю здесь и хочу развиваться. У тебя есть идеи, что мне можно сделать?
+35|Ich brauche ein zusätzliches Einkommen. Denkst du, es ist eine gute Idee, einen Nebenjob anzunehmen?|Мне нужен дополнительный доход. Ты думаешь, подработка – это хорошая идея?
+36|Wie kann man das Einkommen erhöhen, wenn die Ausgaben gestiegen sind?|Как можно увеличить доходы, если расходы выросли?
+37|Was hältst du von zusätzlicher Arbeit wie einem Minijob?|Что ты думаешь о дополнительной работе, например, мини-джоб?
+38|In der Firma soll es Maßnahmen zur betrieblichen Gesundheitsförderung geben. Wie findest du das?|В компании должны внедрить меры по укреплению здоровья сотрудников. Как ты к этому относишься?
+39|Wie stehen Sie zu Gesundheitsvorsorge-Veranstaltungen?|Как Вы относитесь к мероприятиям по профилактике здоровья?
+40|Findest du es auch super, dass in unserer Kantine mehr vegane und vegetarische Gerichte angeboten werden?|Ты тоже считаешь классным, что в нашей столовой стало больше веганских и вегетарианских блюд?
+41|Spielst du ein Musikinstrument? Ich würde gerne eins lernen. Kennst du hier gute Lehrmöglichkeiten?|Ты играешь на музыкальном инструменте? Я бы хотела научиться. Знаешь хорошие курсы?
+42|Diesen Sommer fahren wir im Urlaub nicht in die Heimat, sondern bleiben hier. Wollen wir mal etwas zusammen unternehmen?|Этим летом мы не поедем в отпуск на родину, а останемся здесь. Давай что-нибудь вместе организуем?
+43|Weißt du schon, was du für unsere Weihnachtsfeier anziehst? Sie findet schon nächste Woche statt.|Ты уже знаешь, что наденешь на нашу рождественскую вечеринку? Она уже на следующей неделе.
+44|Weißt du, wie das in der Firma eigentlich mit der Krankmeldung geregelt ist?|Ты знаешь, как у нас в компании оформляют больничный?
+45|Die Firma plant, ab diesem Jahr nur noch ein Sommerfest zu veranstalten. Die Weihnachtsfeier wird gestrichen. Wie findest du das?|Компания планирует теперь проводить только летний праздник, а рождественскую вечеринку отменить. Как тебе это?
+46|Hast du von dem Zuschuss der Firma für den Kauf eines E-Bikes gehört? Was denkst du darüber?|Ты слышал, что компания дает субсидию на покупку электровелосипеда? Что думаешь об этом?
+47|Verbringst du wichtige Feiertage eher mit der Familie oder mit Freunden?|Ты важные праздники проводишь с семьей или с друзьями?
+48|Was hältst du von Fahrgemeinschaften auf dem Weg zur Arbeit? Auf diese Weise könnte man Fahrtkosten sparen.|Что ты думаешь о совместных поездках на работу? Так можно сэкономить на проезде.
+49|Bevorzugst du bargeldlose Zahlungen oder zahlst du lieber bar?|Ты предпочитаешь безналичную оплату или платишь наличными?
+50|Denkst du, es ist eine gute Idee, sich selbstständig zu machen?|Ты считаешь хорошей идеей открыть собственное дело?
+51|Hast du auch mitbekommen, unsere Kantine wird für zwei Monate geschlossen, weil sie umgebaut wird? Was sagst du dazu?|Ты слышал, что нашу столовую закроют на два месяца из-за ремонта? Что ты думаешь об этом?
+52|Meinst du, dass man wirklich alle zwei Jahre ein neues Handy benötigt?|Ты считаешь, что действительно нужно менять телефон каждые два года?
+53|Nächsten Monat muss ich in eine Wohnung umziehen. Könntest du mir mit der Renovierung helfen?|В следующем месяце я переезжаю в новую квартиру. Ты мог бы помочь с ремонтом?
+54|Ich muss bald umziehen. Wo finde ich einen guten Handwerker für den Umzug?|Мне предстоит переезд. Где найти хорошего мастера для переезда?
+55|Findest du eine Betriebsfeier mit oder ohne Partner besser?|Как ты считаешь, корпоратив лучше проводить с партнерами или без них?
+56|Soll man einen Partner oder eine Partnerin zur Firmenfeier mitbringen?|Нужно ли брать партнёра на корпоративную вечеринку?
+57|Ich mache gerne Überstunden. Du auch?|Мне нравится работать сверхурочно. А тебе?
+58|Hast du gehört, dass es in der Firma bald kostenlose Sportkurse geben soll? Ich würde gerne dran teilnehmen. Und du?|Ты слышал, что скоро в компании будут бесплатные спортивные занятия? Я хочу участвовать. А ты?
+59|Für mich wäre Schichtarbeit kein Problem. Wie siehst du das?|Мне было бы несложно работать посменно. А как ты к этому относишься?
+60|Wollen wir mal an einem Abend etwas mit Kolleginnen und Kollegen unternehmen?|Может, как-нибудь вечером организуем что-то с коллегами?
+61|Arbeitest du lieber im Team oder alleine? Ich persönlich bevorzuge, im Team zu arbeiten.|Ты предпочитаешь работать в команде или самостоятельно? Лично я предпочитаю работать в команде.
+62|Unser Betriebsausflug findet am Samstag statt. Was hältst du davon?|Наш корпоративный выезд состоится в субботу. Как ты к этому относишься?
+63|Ich nehme an Brückentagen immer frei. Und du?|Я всегда беру выходной на стыке праздников. А ты?
+64|Ich finde einen Tag extra Urlaub für einen Umzug sehr wenig. Was denkst du darüber?|Я считаю, что один день отпуска на переезд – это мало. Что ты думаешь?
+65|Alle Fortbildungen sollen dieses Jahr an Wochenenden stattfinden. Was hältst du davon?|Все курсы повышения квалификации в этом году будут проводиться по выходным. Как тебе это?
+66|Du arbeitest doch Vollzeit, oder? Wie schaffst du das denn mit deinem Kind?|Ты же работаешь полный день, верно? Как ты справляешься с этим и с ребенком?
+67|Dieses Jahr fällt unser Betriebsausflug aus. Was hältst du davon?|В этом году наш корпоративный выезд отменили. Как ты к этому относишься?
+68|Was wäre eine gute Idee für unseren nächsten Betriebsausflug?|Какая идея для следующего корпоративного выезда была бы хорошей?
+69|Bald ziehen wir um. Im neuen Gebäude arbeiten wir im Großraumbüro. Freust du dich auch darauf?|Скоро мы переезжаем. В новом здании у нас будет офис открытого типа. Ты этому рад?
+70|Ich wünsche, es gäbe mehr vegetarische Gerichte in der Kantine. Was denkst du darüber?|Я бы хотела, чтобы в столовой было больше вегетарианских блюд. Что ты об этом думаешь?
+71|Ich finde es gut, wenn wir uns einmal im Monat abends zu einem Stammtisch treffen würden. Und du? Machst du mit?|Я думаю, было бы здорово встречаться раз в месяц вечером за неформальным столом. А ты? Присоединишься?
+72|Ich überlege, meine Stunden zu reduzieren und in Teilzeit zu arbeiten. Was denkst du? Ist das gut?|Я думаю о том, чтобы сократить рабочие часы и работать на полставки. Как ты считаешь, это хорошая идея?
+73|Mein Zug kommt jeden Morgen spät. Ich habe Angst, ich bekomme bald Ärger vom Chef. Was soll ich machen?|Мой поезд каждое утро опаздывает. Боюсь, что начальник начнет ругаться. Что мне делать?
+74|Was tun, wenn der Zug ständig Verspätung hat?|Что делать, если поезд постоянно опаздывает?
+75|Was kann man tun, wenn man 45 Minuten im Zug verbringen muss?|Чем заняться, если предстоит провести 45 минут в поезде?
+76|Ich möchte gerne mal einen Bildungsurlaub machen. Weißt du, wie das bei uns in der Firma geregelt ist?|Я хочу взять учебный отпуск. Ты знаешь, как это устроено в нашей компании?
+77|Unsere Abteilung plant, in ein Kochstudio zu gehen, um gemeinsam zu kochen. Mir gefällt diese Idee. Wie findest du sie?|Наш отдел планирует сходить в кулинарную студию и приготовить что-то вместе. Мне нравится эта идея. А тебе?
+78|Weißt du schon, wohin du in den Urlaub fährst? Bist du auf die Schulferien angewiesen?|Ты уже знаешь, куда поедешь в отпуск? Ты зависишь от школьных каникул?
+79|In der Kantine kann man nur noch abgepackte Brötchen kaufen. Ich würde gerne eine warme Mahlzeit essen. Wie ist das bei dir?|В столовой теперь можно купить только упакованные булочки. Я бы хотела есть теплую еду. А ты?
+80|Als neues Angebot für eine aktive Pause gibt es jetzt Tischtennis. Wollen wir mal in der Pause spielen?|Теперь в качестве активного отдыха на работе есть настольный теннис. Может, поиграем в перерыв?
+81|Die Firma plant einen Betriebsausflug über das ganze Wochenende. Was hältst du davon?|Компания планирует корпоративный выезд на целый уик-энд. Как ты к этому относишься?
+82|Soll man an den Betriebsausflügen teilnehmen?|Нужно ли участвовать в корпоративных выездах?
+83|Weißt du, was man in den Ferien mit Kindern hier in der Stadt unternehmen kann?|Ты знаешь, чем можно заняться с детьми в городе во время каникул?
+84|Was soll man zur Party mit den Kollegen anziehen?|Что надеть на вечеринку с коллегами?
+85|Ich finde flexible Arbeitszeiten großartig. Wann fängst du morgens mit der Arbeit an?|Я считаю, что гибкий график работы – это здорово. Во сколько ты начинаешь работать по утрам?
+86|Ich finde die Uniform langweilig. Was ist deine Meinung?|Я считаю, что униформа скучная. Каково твое мнение?
+87|Findest du es fair, dass wir die Kosten für die Fortbildungen selbst tragen sollen?|Ты считаешь справедливым, что мы должны сами оплачивать курсы повышения квалификации?
+88|Ich finde die Gleitzeit sehr familienfreundlich. Und du auch?|Я считаю, что гибкий график работы удобен для семейных людей. Ты согласен?
+89|Was denkst du? Was könnte eine gute Idee für eine aktive Pause sein?|Как ты думаешь, какая идея для активного перерыва была бы хорошей?
+90|Was ist wichtiger? Familie oder Karriere?|Что важнее? Семья или карьера?
+91|Ich habe so viele Überstunden. Ist es besser, diese abzubummeln oder sich diese auszahlen zu lassen?|У меня так много переработок. Лучше взять отгулы или получить за них деньги?
+92|Ich bin nach der Arbeit immer so müde. Hast du eine Idee, wie ich mich trotz Familie erholen kann?|Я всегда такая уставшая после работы. У тебя есть идея, как я могу отдохнуть, несмотря на семью?
+93|Wie kann man Müdigkeit von der Arbeit nicht ins Familienleben tragen?|Как не переносить усталость с работы в семью?
+94|Was kann man nach der Arbeit tun, um die Stimmung zu verbessern?|Что можно делать после работы для улучшения настроения?
+95|Müssen wir eigentlich im Homeoffice unser privates Handy für die Arbeit benutzen? Ich habe nämlich kein Diensthandy bekommen.|Должны ли мы вообще в хоум-офисе использовать свой личный телефон для работы? Дело в том, что мне не выдали служебный телефон.
+96|Gibt es in deinem Heimatland auch so viele Formulare und Bürokratie wie hier in Deutschland?|В твоей родной стране тоже так много формуляров, как здесь, в Германии?
+97|In der Firma ist die Rede davon, dass wir an einer Spendenaktion teilnehmen sollen. Machst du mit?|В компании говорят о том, что мы должны принять участие в благотворительной акции. Ты будешь участвовать?
+98|Wir bekommen Zuschuss für das Mittagessen in der Kantine. Findest du das gut?|Мы получаем дотацию на обед в столовой. Ты считаешь это хорошим?
+99|Wäre ein Seminar für Konfliktmanagement für unser Team nützlich? Was meinst du?|Был бы полезен семинар по управлению конфликтами для нашей команды? Как ты думаешь?
+100|Ich hätte gerne rückenfreundliche Bürostühle, aber die Firma bezahlt das nicht.|Я бы хотела удобные для спины офисные стулья, но компания за это не платит.
+101|Wie stehen Sie zum zusätzlichen Lernen oder zur Weiterbildung am Arbeitsplatz?|Как Вы относитесь к дополнительному обучению на работе?
+102|Was soll man machen, wenn im Büro Hunde erlaubt sind und man Angst vor ihnen hat?|Что делать, если в офисе разрешают приводить собак, а у меня страх?
+103|Wie kann man die Balance zwischen Freizeit und Arbeit halten?|Как поддерживать баланс между свободным временем и работой?
+104|Liest du lieber Bücher oder hörst du Hörbücher?|Тебе больше нравится читать книги или слушать аудиокниги?
