@@ -57,16 +57,10 @@ async function route({ method, path, headers, body, ip }) {
     const only = new URL("http://x" + (headers["x-url"] || "")).searchParams.get("group") || "";
     return out(200, await admin.buildDashboard(need(role), only));
   }
-  if (path === "/api/admin/verify" && method === "POST") {
-    superOnly(role);
-    await verify.setVerified(b.uid, !!b.verified);
-    if (b.verified) await subs.start(b.uid, "ai"); else await subs.downgrade(b.uid); // payment for the AI plan starts a month
-    return out(200, { ok: true, uid: String(b.uid), verified: !!b.verified, sub: await subs.get(b.uid) });
-  }
-  if (path === "/api/admin/admit" && method === "POST") { // admission to the trainer (not the AI)
+  if (path === "/api/admin/admit" && method === "POST") { // admission to the trainer
     superOnly(role);
     await require("./_admit.js").setAdmitted(b.uid, !!b.admitted);
-    const sub = b.admitted ? await subs.start(b.uid, "basic") : null; // payment confirmed: one month starts now
+    const sub = b.admitted ? await subs.start(b.uid) : null; // payment confirmed: one month starts now
     return out(200, { ok: true, uid: String(b.uid), admitted: !!b.admitted, sub });
   }
   if (path === "/api/admin/delete" && method === "POST") {
@@ -81,14 +75,12 @@ async function route({ method, path, headers, body, ip }) {
   }
   if (path === "/api/admin/sub" && method === "POST") { // paid month, trial or unlimited, set by the main administrator
     superOnly(role);
-    const plan = b.plan === "ai" ? "ai" : "basic";
     let sub;
-    if (b.action === "month") sub = await subs.extend(b.uid, plan);
-    else if (b.action === "trial") sub = await subs.trial(b.uid, b.days, plan);
+    if (b.action === "month") sub = await subs.extend(b.uid);
+    else if (b.action === "trial") sub = await subs.trial(b.uid, b.days);
     else if (b.action === "unlimited") return out(200, { ok: true, sub: await subs.clear(b.uid) });
     else return out(400, { code: "bad_action", message: "Неизвестное действие." });
     await require("./_admit.js").setAdmitted(b.uid, true);
-    await verify.setVerified(b.uid, plan === "ai");
     return out(200, { ok: true, sub });
   }
   if (path === "/api/admin/move" && method === "POST") { // move students to another group
@@ -108,7 +100,11 @@ async function route({ method, path, headers, body, ip }) {
       if (role !== "super") return out(403, { code: "forbidden", message: "Группами управляет главный администратор." });
       if (b.remove) { await groups.deleteGroup(b.code); return out(200, { ok: true }); }
       const g = await groups.updateGroup(b.code, { name: b.name, status: b.status });
-      if (b.status === "ok" && g.owner) await require("./_admit.js").setAdmitted(g.owner, true); // the organizer may use the trainer too (the AI stays closed)
+      if (b.status === "ok" && g.owner) { // the organizer uses the trainer too, without the free day's end date
+        await require("./_admit.js").setAdmitted(g.owner, true);
+        const term = await subs.get(g.owner, true);
+        if (term && term.trial) await subs.clear(g.owner);
+      }
       return out(200, { ok: true, group: groups.publicGroup(g) });
     }
   }

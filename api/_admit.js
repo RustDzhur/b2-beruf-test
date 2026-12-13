@@ -1,6 +1,7 @@
-// Admission to the trainer (separate from the paid AI access in _verify.js / Firestore `verified`).
+// Admission to the trainer.
 // Accounts created before ADMIT_BEFORE (the switch to e-mail sign-up) are admitted automatically.
-// Newer accounts need the teacher's "Допустить" in /admin, stored as Firestore `admitted/{uid}`.
+// Newer accounts are admitted by welcome() as soon as the e-mail is confirmed (with one free day, see _subs.js),
+// or by the teacher's "Допустить" in /admin. Both are stored as Firestore `admitted/{uid}`.
 const admin = require("./_admin.js");
 
 const CUTOFF = Date.parse(process.env.ADMIT_BEFORE || "2026-11-21T17:30:00Z");
@@ -45,6 +46,19 @@ async function isAdmitted(uid, createdAt) {
     try { return (await docState(uid)) !== "blocked"; } catch { return true; }
   }
   return (await docState(uid)) === "yes" || (useMem() && !memNew.has(uid));
+}
+
+// a new account with a confirmed e-mail and no decision of the teacher gets one free day, once
+async function welcome(uid) {
+  uid = String(uid || "");
+  if (!UID_RE.test(uid) || (await docState(uid)) !== "") return false; // blocked by the teacher
+  const subs = require("./_subs.js");
+  // the term is written first: an admitted account without a term would have unlimited access
+  let term = await subs.get(uid, true);
+  if (!term) term = await subs.trial(uid, 1);
+  if (!term.trial) return false;
+  await setAdmitted(uid, true);
+  return true;
 }
 
 async function setAdmitted(uid, on) {
@@ -94,4 +108,4 @@ async function listAdmitted() {
   return out;
 }
 
-module.exports = { CUTOFF, isOld, isAdmitted, setAdmitted, listAdmitted, _mem: mem, _memNew: memNew };
+module.exports = { CUTOFF, isOld, isAdmitted, welcome, setAdmitted, listAdmitted, _mem: mem, _memNew: memNew };

@@ -1,16 +1,16 @@
-// Monthly subscriptions and trials. The main administrator confirms a payment by hand in /admin; that starts a term
-// of exactly one calendar month ("basic" = trainer, 5 €; "ai" = trainer + AI, 10 €). A trial gives 2 or 3 days once
-// per account. When a term is over, the server closes the trainer and the AI for that student by itself (see
-// _verify.js), and the daily check (Vercel Cron -> /api/cron/subs) e-mails a reminder 3 days before the end of a paid
-// month and a notice when a month or a trial has ended.
-// Firestore `subs/{uid}`: plan, until (ms; 0 = unlimited), warned / ended (the `until` a letter was sent for),
+// Terms of access. A new student who has confirmed the e-mail gets one free day by itself (see _admit.js). After that
+// the student pays 5 € and the main administrator confirms the payment by hand in /admin, which starts a term of
+// exactly one calendar month. The administrator may also give a trial of 2 or 3 days. When a term is over, the server
+// closes the trainer for that student by itself (see _verify.js), and the daily check (Vercel Cron -> /api/cron/subs)
+// e-mails a reminder 3 days before the end of a paid month and a notice when a month or a trial has ended.
+// Firestore `subs/{uid}`: until (ms; 0 = unlimited), warned / ended (the `until` a letter was sent for),
 // trial (the current term is a trial), trialUsed (a trial was given once).
 // No document = no term (unlimited): old students and everybody admitted before this feature keep their access.
 const admin = require("./_admin.js");
 
 const UID_RE = /^[A-Za-z0-9_-]{6,128}$/;
 const DAY = 24 * 3600 * 1000, WARN_DAYS = 3;
-const PRICE = { basic: 5, ai: 10 };
+const PRICE = 5; // € per month
 const fail = (status, code, message) => Object.assign(new Error(message), { status, code });
 const mem = new Map(); // local preview / tests (fixtures, no Firestore)
 const cache = new Map();
@@ -40,19 +40,19 @@ const num = f => f ? Number(f.integerValue || f.doubleValue || 0) : 0;
 const bool = f => !!(f && f.booleanValue);
 function fromDoc(d) {
   const f = (d && d.fields) || {};
-  return { plan: f.plan && f.plan.stringValue === "ai" ? "ai" : "basic", until: num(f.until), warned: num(f.warned), ended: num(f.ended),
-    trial: bool(f.trial), trialUsed: bool(f.trialUsed), updateTime: (d && d.updateTime) || "" };
+  return { until: num(f.until), warned: num(f.warned), ended: num(f.ended), trial: bool(f.trial), trialUsed: bool(f.trialUsed), updateTime: (d && d.updateTime) || "" };
 }
-const clean = s => ({ plan: s.plan === "ai" ? "ai" : "basic", until: s.until || 0, warned: s.warned || 0, ended: s.ended || 0, trial: !!s.trial, trialUsed: !!s.trialUsed });
-const toFields = s => ({ plan: { stringValue: s.plan }, until: { integerValue: String(s.until) }, warned: { integerValue: String(s.warned) },
+const clean = s => ({ until: s.until || 0, warned: s.warned || 0, ended: s.ended || 0, trial: !!s.trial, trialUsed: !!s.trialUsed });
+const toFields = s => ({ until: { integerValue: String(s.until) }, warned: { integerValue: String(s.warned) },
   ended: { integerValue: String(s.ended) }, trial: { booleanValue: s.trial }, trialUsed: { booleanValue: s.trialUsed } });
 
-async function get(uid) {
+// fresh = skip the 60 s cache (needed before writing a new term, so that a stale answer never overwrites a paid month)
+async function get(uid, fresh) {
   uid = String(uid || "");
   if (!UID_RE.test(uid)) return null;
   if (useMem()) return mem.has(uid) ? Object.assign({}, mem.get(uid)) : null;
   const hit = cache.get(uid);
-  if (hit && hit.exp > Date.now()) return hit.v;
+  if (!fresh && hit && hit.exp > Date.now()) return hit.v;
   const r = await req(col() + "/" + uid);
   if (r.status !== 200 && r.status !== 404) throw fail(502, "verify_unavailable", "Firestore: HTTP " + r.status);
   const v = r.status === 200 ? fromDoc(await r.json().catch(() => ({}))) : null;
@@ -76,46 +76,39 @@ function checkUid(uid) {
   return uid;
 }
 
-// "Допустить" / "Открыть ИИ" after payment. A running paid month is kept as it is, except that opening the AI on a
-// "basic" month starts a new month on the AI plan. A trial or an ended term is replaced by a new month from today.
-async function start(uid, plan, now = Date.now()) {
+// "Допустить" after payment. A running paid month is kept as it is; a trial or an ended term is replaced by a new
+// month from today.
+async function start(uid, now = Date.now()) {
   uid = checkUid(uid);
-  plan = plan === "ai" ? "ai" : "basic";
-  const cur = await get(uid);
-  if (cur && cur.until > 0 && !cur.trial && !expired(cur, now) && (cur.plan === plan || plan === "basic")) return cur;
-  return put(uid, { plan, until: addMonth(now), trialUsed: cur ? cur.trialUsed : false });
+  const cur = await get(uid, true);
+  if (cur && cur.until > 0 && !cur.trial && !expired(cur, now)) return cur;
+  return put(uid, { until: addMonth(now), trialUsed: cur ? cur.trialUsed : false });
 }
 // one more paid month: from the end of the running paid month, else from today (after a trial or an ended term)
-async function extend(uid, plan, now = Date.now()) {
+async function extend(uid, now = Date.now()) {
   uid = checkUid(uid);
-  const cur = await get(uid);
+  const cur = await get(uid, true);
   const from = cur && cur.until > now && !cur.trial ? cur.until : now;
-  return put(uid, { plan: plan === "ai" || plan === "basic" ? plan : (cur ? cur.plan : "basic"), until: addMonth(from), trialUsed: cur ? cur.trialUsed : false });
+  return put(uid, { until: addMonth(from), trialUsed: cur ? cur.trialUsed : false });
 }
-// a free trial of 2 or 3 days, once per account
-async function trial(uid, days, plan, now = Date.now()) {
+// a free trial of 1 to 3 days, once per account (1 day is given automatically after the e-mail is confirmed)
+async function trial(uid, days, now = Date.now()) {
   uid = checkUid(uid);
   days = Number(days);
-  if (days !== 2 && days !== 3) throw fail(400, "bad_days", "Пробный период: 2 или 3 дня.");
-  const cur = await get(uid);
+  if (days !== 1 && days !== 2 && days !== 3) throw fail(400, "bad_days", "Пробный период: от 1 до 3 дней.");
+  const cur = await get(uid, true);
   if (cur && cur.trialUsed) throw fail(409, "trial_used", "Пробный период этому ученику уже давали.");
-  return put(uid, { plan, until: now + days * DAY, trial: true, trialUsed: true });
-}
-// the AI was closed by hand: the rest of the term continues on the trainer plan
-async function downgrade(uid) {
-  uid = checkUid(uid);
-  const cur = await get(uid);
-  if (cur && cur.plan === "ai") await put(uid, Object.assign({}, cur, { plan: "basic" }));
+  return put(uid, { until: now + days * DAY, trial: true, trialUsed: true });
 }
 // no term any more (unlimited access); a used trial stays remembered
 async function clear(uid) {
   uid = checkUid(uid);
-  const cur = await get(uid);
+  const cur = await get(uid, true);
   if (!cur) return null;
-  return put(uid, { plan: cur.plan, until: 0, trialUsed: cur.trialUsed });
+  return put(uid, { until: 0, trialUsed: cur.trialUsed });
 }
 
-// every term: Map uid -> {plan, until, warned, ended, trial, trialUsed, updateTime}
+// every term: Map uid -> {until, warned, ended, trial, trialUsed, updateTime}
 async function list() {
   if (useMem()) return new Map([...mem].map(([k, v]) => [k, Object.assign({}, v)]));
   const out = new Map();
@@ -161,20 +154,19 @@ function waLink() {
 // kind: "warn" (3 days before the end of a paid month), "ended" (a paid month is over), "trial" (the trial is over).
 // Russian + German in one letter.
 function letter(kind, sub, name) {
-  const price = PRICE[sub.plan] || 5, date = fmtDate(sub.until), wa = waLink();
-  const planRu = sub.plan === "ai" ? "«Тренажёр + ИИ»" : "«Тренажёр»", planDe = sub.plan === "ai" ? "„Trainer + KI“" : "„Trainer“";
+  const date = fmtDate(sub.until), wa = waLink();
   const hiRu = "Здравствуйте" + (name ? ", " + name : "") + "!", hiDe = "Hallo" + (name ? " " + name : "") + ",";
-  const payRu = "оплатите 5 € в месяц (без ИИ) или 10 € в месяц (с ИИ) и напишите администратору в WhatsApp. Пожалуйста, не звоните, только сообщение.";
-  const payDe = "zahlen Sie 5 € pro Monat (ohne KI) oder 10 € pro Monat (mit KI) und schreiben Sie dem Administrator auf WhatsApp. Bitte nicht anrufen, nur eine Nachricht.";
+  const payRu = "пополните счёт на " + PRICE + " € (это доступ на 1 месяц) и напишите администратору в WhatsApp. Пожалуйста, не звоните, только сообщение.";
+  const payDe = "zahlen Sie " + PRICE + " € (Zugang für 1 Monat) und schreiben Sie dem Administrator auf WhatsApp. Bitte nicht anrufen, nur eine Nachricht.";
   const T = {
     warn: {
       subject: "Подписка заканчивается " + date + " · Ihr Abo endet am " + date,
-      ru: [hiRu, "Ваша подписка " + planRu + " на тренажёр DTB B2 Beruf заканчивается " + date + ".", "Чтобы продлить её ещё на месяц, оплатите " + price + " € и напишите администратору в WhatsApp. Пожалуйста, не звоните, только сообщение."],
-      de: [hiDe, "Ihr Abo " + planDe + " für den Trainer DTB B2 Beruf endet am " + date + ".", "Um es um einen Monat zu verlängern, zahlen Sie " + price + " € und schreiben Sie dem Administrator auf WhatsApp. Bitte nicht anrufen, nur eine Nachricht."] },
+      ru: [hiRu, "Ваша подписка на тренажёр DTB B2 Beruf заканчивается " + date + ".", "Чтобы продлить доступ, " + payRu],
+      de: [hiDe, "Ihr Abo für den Trainer DTB B2 Beruf endet am " + date + ".", "Um den Zugang zu verlängern, " + payDe] },
     ended: {
       subject: "Подписка закончилась · Ihr Abo ist abgelaufen",
-      ru: [hiRu, "Ваша подписка " + planRu + " на тренажёр DTB B2 Beruf закончилась " + date + ". Доступ закрыт, ваш прогресс сохранён.", "Для продления " + payRu],
-      de: [hiDe, "Ihr Abo " + planDe + " für den Trainer DTB B2 Beruf ist am " + date + " abgelaufen. Der Zugang ist gesperrt, Ihr Fortschritt bleibt gespeichert.", "Zur Verlängerung " + payDe] },
+      ru: [hiRu, "Ваша подписка на тренажёр DTB B2 Beruf закончилась " + date + ". Доступ закрыт, ваш прогресс сохранён.", "Для продления " + payRu],
+      de: [hiDe, "Ihr Abo für den Trainer DTB B2 Beruf ist am " + date + " abgelaufen. Der Zugang ist gesperrt, Ihr Fortschritt bleibt gespeichert.", "Zur Verlängerung " + payDe] },
     trial: {
       subject: "Пробный период закончился · Ihre Testphase ist vorbei",
       ru: [hiRu, "Пробный период тренажёра DTB B2 Beruf закончился. Доступ закрыт, ваш прогресс сохранён.", "Чтобы продолжить, " + payRu],
@@ -224,4 +216,4 @@ async function runDaily(now = Date.now()) {
   return res;
 }
 
-module.exports = { PRICE, DAY, addMonth, expired, daysLeft, get, start, extend, trial, downgrade, clear, list, mark, letter, mailer, runDaily, _mem: mem };
+module.exports = { PRICE, DAY, addMonth, expired, daysLeft, get, start, extend, trial, clear, list, mark, letter, mailer, runDaily, _mem: mem };

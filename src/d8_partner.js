@@ -1,4 +1,4 @@
-/* ---------- virtual conversation partner for Sprechen without AI ----------
+/* ---------- virtual conversation partner for Sprechen ----------
    A scripted partner in the browser: it leads through the task, asks again, objects, answers questions and at the end rates
    the learner by rules (content, interaction, grammar, vocabulary). No AI service is called. */
 
@@ -424,7 +424,7 @@ function pxReport(d) {
   const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
   const checks = d.items.flatMap(x => x.checks);
   return h("div", { class: "card stack sp-report px-report" },
-    h("div", { class: "spread" }, h("h2", null, "Оценка разговора без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Оценка разговора"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, d.pct + "%"), chip(verdict[0], verdict[1]),
       h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Оценка по правилам: произношение и смысл ответов она не проверяет. Экзаменатор может поставить другие баллы.")),
     h("div", { class: "crit" },
@@ -507,7 +507,7 @@ function partnerTalk(cfg) {
     if (engine.turns.length) finish();
   });
   return h("div", { class: "card stack px-talk" },
-    h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник (без ИИ)"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
+    h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
     h("p", { class: "small muted", style: "margin:0" }, about),
     h("div", { class: "row" }, startBtn, againBtn), chat, area, fb);
 }

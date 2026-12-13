@@ -39,7 +39,7 @@ test("free check: correct subordinate clauses are not flagged", () => {
 
 test("speech texts are translated into every interface language", () => {
   const I18N = vm.runInContext(fs.readFileSync("src/i18n.js", "utf8") + ";I18N", vm.createContext({}));
-  const keys = [...Object.values(ctx.SR_ERR), ...ctx.SP_RULES.map(r => r.hint), "Говорить", "Стоп", "Проверить бесплатно", "Проверить с ИИ", "Бесплатная проверка",
+  const keys = [...Object.values(ctx.SR_ERR), ...ctx.SP_RULES.map(r => r.hint), "Говорить", "Стоп", "Проверить ответ", "Проверка ответа",
     "Этот браузер не умеет превращать речь в текст (например, Firefox). Откройте страницу в Chrome, Edge или Safari, а пока введите ответ вручную."];
   for (const k of keys) {
     const row = I18N[k];

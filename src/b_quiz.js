@@ -27,11 +27,8 @@ function quiz(cfg) {
 
   function build(it) {
     const s = st[it.key] = { val: null, done: false };
-    const explainBox = h("div", { class: "explain", hidden: true });
-    const why = aiButton("Почему?", () => explain(it, explainBox, why), "small");
-    why.hidden = true; why.dataset.ai = "";
     const verdict = h("span", { class: "small" });
-    const foot = h("div", { class: "qfoot" }, verdict, why);
+    const foot = h("div", { class: "qfoot" }, verdict);
     const btns = [];
     let el;
     const choose = (val) => {
@@ -50,7 +47,7 @@ function quiz(cfg) {
       sel.onchange = () => choose(sel.value || null);
       const fix = h("span", { class: "fix", hidden: true });
       el = h("span", { class: "gap" }, h("span", { class: "gn" }, it.n), sel, fix);
-      W[it.key] = { el, btns, sel, fix, why, explainBox, verdict, foot, choose: (v) => { sel.value = v; choose(v); } };
+      W[it.key] = { el, btns, sel, fix, verdict, foot, choose: (v) => { sel.value = v; choose(v); } };
       return el;
     }
     let optsEl;
@@ -61,8 +58,8 @@ function quiz(cfg) {
     } else {
       optsEl = h("div", { class: "letters" }, it.letters.map(l => { const b = h("button", { class: "lb", "data-v": l, onclick: () => choose(l), "aria-label": "Ответ " + l }, l === "x" ? "X" : l); btns.push(b); return b; }));
     }
-    el = h("div", { class: "q" }, h("div", { class: "qh" }, h("span", { class: "qn" }, it.n), h("div", { class: "qt" }, it.textEl || it.text)), optsEl, foot, explainBox);
-    W[it.key] = { el, btns, why, explainBox, verdict, foot, choose };
+    el = h("div", { class: "q" }, h("div", { class: "qh" }, h("span", { class: "qn" }, it.n), h("div", { class: "qt" }, it.textEl || it.text)), optsEl, foot);
+    W[it.key] = { el, btns, verdict, foot, choose };
     return el;
   }
 
@@ -79,7 +76,6 @@ function quiz(cfg) {
       w.btns.forEach(b => { b.disabled = true; b.classList.remove("sel"); if (b.dataset.v === it.ans) b.classList.add("good"); else if (b.dataset.v === s.val) b.classList.add("badc"); });
       w.verdict.replaceChildren(mode === "learn" ? h("span", { class: "chip ok" }, "Ответ: " + optLabel(it, it.ans)) :
         ok ? h("span", { class: "chip ok" }, "Верно") : h("span", { class: "chip bad" }, s.val ? "Неверно · правильно: " + optLabel(it, it.ans) : "Нет ответа · правильно: " + optLabel(it, it.ans)));
-      w.why.hidden = !SAMPLE;
     }
     paint(it);
     cfg.onReveal && cfg.onReveal(it, ok);
@@ -103,28 +99,6 @@ function quiz(cfg) {
     }));
   }
 
-  async function explain(it, box, btn) {
-    box.hidden = false; btn.disabled = true;
-    box.replaceChildren(thinking("ИИ разбирает вопрос…"));
-    const s = st[it.key];
-    const L = aiLang(), de = L === "de";
-    const p = `Ты — опытный преподаватель немецкого, готовишь ученика к экзамену telc DTB B2 Beruf.
-Объясни ${de ? "на простом, понятном немецком языке (уровень B2)" : "на языке интерфейса ученика: " + LANG_NAME[L]}, почему в задании ниже правильный ответ «${optLabel(it, it.ans)}».
-${s.val && s.val !== it.ans ? `Ученик выбрал «${optLabel(it, s.val)}» — объясни, почему это неверно.` : ""}
-Процитируй дословно немецкую фразу из текста, которая доказывает ответ${de ? " (без перевода на другие языки)" : ", и переведи её на " + LANG_NAME[L]}. В конце дай 2–3 полезных немецких слова или выражения из этого места${de ? " с коротким объяснением по-немецки, без переводов" : " с переводом на " + LANG_NAME[L]}.
-Пиши коротко и понятно (5–9 предложений), без Markdown-разметки, без заголовков.
-
-Часть экзамена: ${cfg.label}
-${(cfg.context ? cfg.context(it) : "").slice(0, 14000)}
-
-Вопрос ${it.n}: ${it.text || ""}
-${it.kind === "mc" ? it.opts.map((o, i) => `${LET[i]}) ${o}`).join("\n") : it.kind === "gap" ? "Варианты: " + it.opts.map(o => `${o[0]}) ${o[1]}`).join(", ") : it.kind === "rf" ? "Richtig / Falsch" : "Варианты ответа: буквы " + it.letters.join(", ")}`;
-    try {
-      await askText(p, { onText: ({ text }) => { box.textContent = text; } });
-    } catch (e) { box.textContent = e.text || errText(e); }
-    btn.disabled = false;
-  }
-
   function score() { return items.reduce((n, it) => n + (st[it.key] && st[it.key].val === it.ans ? 1 : 0), 0); }
   function showResult() {
     finished = true;
@@ -137,7 +111,7 @@ ${it.kind === "mc" ? it.opts.map((o, i) => `${LET[i]}) ${o}`).join("\n") : it.ki
     resultBox.replaceChildren(h("div", { class: "result" },
       h("span", { class: "big" }, `${sc}/${mx}`),
       h("span", { class: "chip " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad") }, `${pct}% · ${pts} из ${pmx} баллов`),
-      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и нажмите «Почему?»."),
+      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и повторите эти вопросы."),
       h("button", { class: "btn", onclick: () => cfg.restart && cfg.restart() }, "↻ Пройти заново"),
       cfg.next ? h("a", { class: "btn primary", href: cfg.next }, "Следующий вариант →") : null));
     const rn = repeatNote(changes); if (rn) resultBox.append(rn);

@@ -1,4 +1,4 @@
-/* ---------- free letter check without AI: Aufgabe 21 (Beschwerde) and 58 (Forum) ----------
+/* ---------- letter check: Aufgabe 21 (Beschwerde) and 58 (Forum) ----------
    Everything runs in the browser: rules for structure, the chef's instructions, spelling, grammar, punctuation and register,
    plus a dictionary built from the German texts of the trainer. It is a rule check, so it cannot judge the meaning. */
 
@@ -432,7 +432,7 @@ function ltReport(d) {
   const crit = ["I · Выполнение задания", "II · Связность и оформление", "III · Грамматика и правописание", "IV · Словарный запас и предложения"];
   const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
   return h("div", { class: "card stack sp-report lt-report" },
-    h("div", { class: "spread" }, h("h2", null, "Проверка письма без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Проверка письма"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, `${d.total}/${d.max}`), chip(pct >= .6 ? "ok" : pct >= .4 ? "warn" : "bad", pct >= .6 ? "на уровне сдачи" : "пока ниже 60%"),
       h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Проверка по правилам и словарю. Смысл и все возможные ошибки она не оценивает: экзаменатор может поставить другие баллы.")),
     h("div", { class: "crit" }, crit.map((c, i) => h("div", null, h("span", { class: "small muted" }, c), h("span", null, chip(lvSt(d.levels[i]), d.levels[i]))))),

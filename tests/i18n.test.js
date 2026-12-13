@@ -74,31 +74,27 @@ test("teacher cabinet: counted phrases and tooltips lose no Russian in any langu
   }
 });
 
-// the "not verified" message is built in a_util.js (notVerifiedText), the profile hint/error in e_main.js; all must exist in every language
-test("student interface: verification texts are translated, with and without the WhatsApp number", () => {
+// the e-mail confirmation screen and the personal cabinet must exist in every language
+test("student interface: e-mail confirmation and cabinet texts are translated; nothing mentions AI or 10 €", () => {
   const { I18N, I18N_RULES } = load("src/i18n.js", "I18N, I18N_RULES");
-  const util = fs.readFileSync("src/a_util.js", "utf8");
-  const fn = new Function(util.match(/const notVerifiedText = [^\n]+/)[0] + "; return notVerifiedText;")();
-  const exact = fn("");
-  assert.ok(I18N[exact], "no exact translation for the text without a number");
-  assert.equal(I18N[exact].length, N);
-  I18N[exact].forEach((t, i) => assert.ok(t && !RU_LEFT(t, i), LANGS[i]));
-  const withNumber = fn("+49 000 0000000");
-  const rule = I18N_RULES.find(r => new RegExp(r[0]).test(withNumber));
-  assert.ok(rule, "no rule for the text with a number");
-  rule[1].forEach((t, i) => assert.ok(t.includes("{1}") && !RU_LEFT(t, i), LANGS[i]));
-  for (const k of ["E-mail нужен для верификации: тот же адрес отправьте преподавателю в WhatsApp. ИИ доступен после верификации и символического взноса на оплату API.", "Укажите e-mail: он нужен для сохранения прогресса в облаке и для верификации."]) {
+  for (const k of ["Подтвердите e-mail", "Отправить письмо ещё раз", "Письма нет? Проверьте папку «Спам».",
+    "После регистрации на e-mail придёт письмо. Нажмите на ссылку в нём, и тренажёр откроется.",
+    "Личный кабинет", "Дней осталось", "Часов и минут осталось", "Пробный день закончился",
+    "Чтобы дальше пользоваться платформой, пополните счёт на 5 €. Ваш прогресс сохранён.", "Пополнить на 5 €"]) {
     assert.ok(I18N[k] && I18N[k].length === N, k);
     I18N[k].forEach((t, i) => assert.ok(t && !RU_LEFT(t, i), LANGS[i] + ": " + k));
   }
+  const all = JSON.stringify([I18N, I18N_RULES]);
+  assert.doesNotMatch(all, /ИИ|10 ?€|€10/);
 });
 
-test("teacher cabinet: verification labels are translated into every language", () => {
+test("teacher cabinet: access labels are translated into every language", () => {
   const { ADM_I18N } = load("src/admin_i18n.js", "ADM_I18N");
-  for (const k of ["Доступ к ИИ", "Верифицирован", "Не верифицирован", "Не верифицированные", "Подтвердить", "Отозвать", "Не удалось сохранить.", "Не удалось загрузить статусы верификации"]) {
+  for (const k of ["Доступ открыт", "+1 месяц · 5 €", "Не удалось сохранить.", "Не удалось загрузить статусы доступа"]) {
     assert.ok(ADM_I18N[k] && ADM_I18N[k].length === N, "missing: " + k);
     ADM_I18N[k].forEach((t, i) => assert.ok(t && !RU_LEFT(t, i), LANGS[i] + ": " + k));
   }
+  assert.doesNotMatch(JSON.stringify(ADM_I18N), /ИИ|10 ?€|€10/);
 });
 
 test('Redemittel (DB.RM) are translated into every interface language', () => {

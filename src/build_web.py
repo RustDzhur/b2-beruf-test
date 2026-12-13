@@ -9,7 +9,7 @@ shutil.copy(os.path.join(H, 'style.css'), os.path.join(OUT, 'assets', 'style.css
 shutil.copy(os.path.join(H, 'data.js'), os.path.join(OUT, 'assets', 'data.js'))
 with open(os.path.join(OUT, 'assets', 'data.js'), 'a', encoding='utf-8') as f:
     f.write(open(os.path.join(H, 'i18n.js'), encoding='utf-8').read())
-js = ''.join(open(os.path.join(H, f), encoding='utf-8').read() for f in ['a0_repeat.js', 'a_util.js', 'b_quiz.js', 'c_parts.js', 'd_pages.js', 'd4_speak.js', 'd7_check.js', 'd8_partner.js', 'd2_learn.js', 'd3_i18n.js', 'd5_cloud.js', 'd6_progress.js', 'e_main.js'])
+js = ''.join(open(os.path.join(H, f), encoding='utf-8').read() for f in ['a0_repeat.js', 'a_util.js', 'b_quiz.js', 'c_parts.js', 'd_pages.js', 'd4_speak.js', 'd7_check.js', 'd8_partner.js', 'd2_learn.js', 'd3_i18n.js', 'd5_cloud.js', 'd6_progress.js', 'd9_cabinet.js', 'e_main.js'])
 open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)
 # teacher cabinet: standalone page at /admin (server.js rewrite locally, vercel.json in production)
 shutil.copy(os.path.join(H, 'admin.css'), os.path.join(OUT, 'assets', 'admin.css'))
@@ -17,11 +17,11 @@ shutil.copy(os.path.join(H, 'admin.js'), os.path.join(OUT, 'assets', 'admin.js')
 shutil.copy(os.path.join(H, 'admin_i18n.js'), os.path.join(OUT, 'assets', 'admin_i18n.js'))
 # Link preview (Telegram, WhatsApp, Facebook): always German, same for every visitor, no login needed.
 # Image source: project marketing/og/source (og.html + render_og.js).
-OG = '''<meta name="description" content="Online-Trainer für die Prüfung telc Deutsch B2 Beruf (DTB): Lesen, Hören, Schreiben und Sprechen mit Fortschritt in Grafiken und Kabinett für Lehrkräfte. 3 Tage gratis.">
+OG = '''<meta name="description" content="Online-Trainer für die Prüfung telc Deutsch B2 Beruf (DTB): Lesen, Hören, Schreiben und Sprechen mit Fortschritt in Grafiken und Kabinett für Lehrkräfte.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="prufungen.de">
 <meta property="og:locale" content="de_DE">
-<meta property="og:title" content="telc DTB B2 Beruf Trainer · 3 Tage gratis · prufungen.de">
+<meta property="og:title" content="telc DTB B2 Beruf Trainer · 1 Tag gratis · prufungen.de">
 <meta property="og:description" content="Lesen, Hören, Schreiben und Sprechen wie in der echten Prüfung. Fortschritt in Grafiken, Fehlertraining, Probeprüfung und Kabinett für Lehrkräfte.">
 <meta property="og:url" content="https://www.prufungen.de/">
 <meta property="og:image" content="https://www.prufungen.de/assets/og-de.jpg">
@@ -31,7 +31,7 @@ OG = '''<meta name="description" content="Online-Trainer für die Prüfung telc 
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="telc DTB B2 Beruf Trainer: Lehrerkabinett mit Grafiken auf dem Laptop, Mein Fortschritt auf dem Handy">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="telc DTB B2 Beruf Trainer · 3 Tage gratis · prufungen.de">
+<meta name="twitter:title" content="telc DTB B2 Beruf Trainer · 1 Tag gratis · prufungen.de">
 <meta name="twitter:description" content="Lesen, Hören, Schreiben und Sprechen wie in der echten Prüfung. Fortschritt in Grafiken und Kabinett für Lehrkräfte.">
 <meta name="twitter:image" content="https://www.prufungen.de/assets/og-de.jpg">
 '''

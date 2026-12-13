@@ -6,6 +6,9 @@ let ADM_LANG = (() => { try { return localStorage.getItem("dtb.adminLang") || "d
 if (!ADM_LANGS[ADM_LANG]) ADM_LANG = "de";
 
 const ADM_I18N = {
+  "Доступ открыт": ["Access open", "Zugang offen", "Accès ouvert", "Erişim açık", "الوصول مفتوح", "Accesso aperto", "Доступ відкрито"],
+  "Не удалось загрузить статусы доступа": ["Could not load access states", "Zugangsstatus konnte nicht geladen werden", "Impossible de charger les statuts d'accès", "Erişim durumları yüklenemedi", "تعذّر تحميل حالات الوصول", "Impossibile caricare gli stati di accesso", "Не вдалося завантажити статуси доступу"],
+  "Статусы доступа и подписок могут быть неточными. Нажмите «Обновить» или проверьте ключ Firebase.": ["Access and subscription states may be inaccurate. Press “Refresh” or check the Firebase key.", "Zugangs- und Abo-Status können ungenau sein. Klicken Sie auf „Aktualisieren“ oder prüfen Sie den Firebase-Schlüssel.", "Les statuts d'accès et d'abonnement peuvent être inexacts. Cliquez sur « Actualiser » ou vérifiez la clé Firebase.", "Erişim ve abonelik durumları hatalı olabilir. “Yenile”ye basın veya Firebase anahtarını kontrol edin.", "قد تكون حالات الوصول والاشتراك غير دقيقة. اضغط «تحديث» أو تحقق من مفتاح Firebase.", "Gli stati di accesso e abbonamento potrebbero essere inesatti. Premi «Aggiorna» o controlla la chiave Firebase.", "Статуси доступу та підписок можуть бути неточними. Натисніть «Оновити» або перевірте ключ Firebase."],
   "Пробный закончился": ["Trial ended", "Testphase vorbei", "Essai terminé", "Deneme bitti", "انتهت التجربة", "Prova terminata", "Пробний закінчився"],
   "Тренажёр закрыт до оплаты": ["Trainer closed until payment", "Trainer bis zur Zahlung gesperrt", "Entraîneur fermé jusqu'au paiement", "Ödemeye kadar kapalı", "المدرب مغلق حتى الدفع", "Trainer chiuso fino al pagamento", "Тренажер закритий до оплати"],
   "Срок истёк": ["Expired", "Abgelaufen", "Expiré", "Süresi doldu", "انتهت المدة", "Scaduto", "Термін минув"],
@@ -18,11 +21,9 @@ const ADM_I18N = {
   "Подписка закончилась": ["Subscription ended", "Abo abgelaufen", "Abonnement terminé", "Abonelik bitti", "انتهى الاشتراك", "Abbonamento scaduto", "Підписка закінчилася"],
   "Пробный период до": ["Trial until", "Testphase bis", "Essai jusqu'au", "Deneme bitişi", "الفترة التجريبية حتى", "Prova fino al", "Пробний період до"],
   "Оплачено до": ["Paid until", "Bezahlt bis", "Payé jusqu'au", "Ödeme bitişi", "مدفوع حتى", "Pagato fino al", "Оплачено до"],
-  "Тренажёр + ИИ": ["Trainer + AI", "Trainer + KI", "Entraîneur + IA", "Alıştırma + yapay zekâ", "المدرّب + الذكاء الاصطناعي", "Trainer + IA", "Тренажер + ШІ"],
   "Тренажёр": ["Trainer", "Trainer", "Entraîneur", "Alıştırma", "المدرّب", "Trainer", "Тренажер"],
   "осталось дней:": ["days left:", "Tage übrig:", "jours restants :", "kalan gün:", "الأيام المتبقية:", "giorni rimasti:", "залишилося днів:"],
   "+1 месяц · 5 €": ["+1 month · €5", "+1 Monat · 5 €", "+1 mois · 5 €", "+1 ay · 5 €", "+1 شهر · 5 €", "+1 mese · 5 €", "+1 місяць · 5 €"],
-  "+1 месяц с ИИ · 10 €": ["+1 month with AI · €10", "+1 Monat mit KI · 10 €", "+1 mois avec IA · 10 €", "+1 ay yapay zekâlı · 10 €", "+1 شهر مع الذكاء الاصطناعي · 10 €", "+1 mese con IA · 10 €", "+1 місяць із ШІ · 10 €"],
   "Пробный 2 дня": ["2-day trial", "Test 2 Tage", "Essai 2 jours", "2 günlük deneme", "تجربة يومين", "Prova 2 giorni", "Пробний 2 дні"],
   "Пробный 3 дня": ["3-day trial", "Test 3 Tage", "Essai 3 jours", "3 günlük deneme", "تجربة 3 أيام", "Prova 3 giorni", "Пробний 3 дні"],
   "Бессрочно": ["Unlimited", "Unbefristet", "Illimité", "Süresiz", "غير محدود", "Illimitato", "Безстроково"],
@@ -221,15 +222,10 @@ const ADM_I18N = {
   "Тот же рейтинг, что видят ученики: очки за всё время": ["The same ranking students see: total points", "Dieselbe Rangliste wie bei den Schülern: Gesamtpunkte", "Le même classement que celui des élèves : points totaux", "Öğrencilerin gördüğü sıralamayla aynı: toplam puan", "الترتيب نفسه الذي يراه الطلاب: النقاط الإجمالية", "La stessa classifica degli studenti: punti totali", "Той самий рейтинг, що бачать учні: бали за весь час"],
   "с первой попытки": ["from first attempt", "beim ersten Versuch", "au premier essai", "ilk denemede", "من المحاولة الأولى", "al primo tentativo", "з першої спроби"],
   "Средний успех (с первой попытки)": ["Average success (first attempt)", "Durchschnitt (erster Versuch)", "Réussite moyenne (premier essai)", "Ortalama başarı (ilk deneme)", "متوسط النجاح (المحاولة الأولى)", "Successo medio (primo tentativo)", "Середній успіх (з першої спроби)"],
-  "Доступ к ИИ": ["AI access", "KI-Zugang", "Accès à l'IA", "Yapay zekâ erişimi", "الوصول إلى الذكاء الاصطناعي", "Accesso all'IA", "Доступ до ШІ"],
   "Выбрать всех в списке": ["Select all in the list", "Alle in der Liste auswählen", "Tout sélectionner dans la liste", "Listedekilerin hepsini seç", "تحديد الكل في القائمة", "Seleziona tutti nell'elenco", "Вибрати всіх у списку"],
   "Ждёт допуска": ["Awaiting admission", "Wartet auf Zulassung", "En attente d'admission", "Onay bekliyor", "بانتظار القبول", "In attesa di ammissione", "Чекає допуску"],
   "Ждут допуска": ["Awaiting admission", "Warten auf Zulassung", "En attente d'admission", "Onay bekleyenler", "بانتظار القبول", "In attesa di ammissione", "Чекають допуску"],
   "Допустить": ["Admit", "Zulassen", "Admettre", "Kabul et", "قبول", "Ammetti", "Допустити"],
-  "ИИ открыт": ["AI on", "KI an", "IA activée", "Yapay zekâ açık", "الذكاء الاصطناعي مفعّل", "IA attiva", "ШІ відкрито"],
-  "ИИ закрыт": ["AI off", "KI aus", "IA désactivée", "Yapay zekâ kapalı", "الذكاء الاصطناعي معطّل", "IA disattivata", "ШІ закрито"],
-  "Открыть ИИ": ["Open AI", "KI freischalten", "Ouvrir l'IA", "Yapay zekâyı aç", "تفعيل الذكاء الاصطناعي", "Attiva IA", "Відкрити ШІ"],
-  "Закрыть ИИ": ["Close AI", "KI sperren", "Fermer l'IA", "Yapay zekâyı kapat", "إيقاف الذكاء الاصطناعي", "Disattiva IA", "Закрити ШІ"],
   "Главный администратор": ["Main administrator", "Hauptadministrator", "Administrateur principal", "Ana yönetici", "المسؤول الرئيسي", "Amministratore principale", "Головний адміністратор"],
   "Организатор группы": ["Group organizer", "Gruppenleitung", "Organisateur du groupe", "Grup organizatörü", "منظّم المجموعة", "Organizzatore del gruppo", "Організатор групи"],
   "E-mail организатора": ["Organizer e-mail", "E-Mail der Gruppenleitung", "E-mail de l'organisateur", "Organizatör e-postası", "بريد المنظّم", "E-mail dell'organizzatore", "E-mail організатора"],
@@ -263,8 +259,6 @@ const ADM_I18N = {
   "Подтвердить": ["Verify", "Bestätigen", "Valider", "Onayla", "تأكيد", "Conferma", "Підтвердити"],
   "Отозвать": ["Revoke", "Entziehen", "Révoquer", "Geri al", "سحب", "Revoca", "Відкликати"],
   "Не удалось сохранить.": ["Could not save.", "Speichern fehlgeschlagen.", "Enregistrement impossible.", "Kaydedilemedi.", "تعذّر الحفظ.", "Impossibile salvare.", "Не вдалося зберегти."],
-  "Не удалось загрузить статусы верификации": ["Could not load verification statuses", "Verifizierungsstatus konnten nicht geladen werden", "Impossible de charger les statuts de vérification", "Doğrulama durumları yüklenemedi", "تعذّر تحميل حالات التحقق", "Impossibile caricare gli stati di verifica", "Не вдалося завантажити статуси верифікації"],
-  "Все ученики пока показаны как не верифицированные. Нажмите «Обновить» или проверьте ключ Firebase.": ["All students are shown as not verified for now. Press “Refresh” or check the Firebase key.", "Alle Schüler werden vorerst als nicht verifiziert angezeigt. Klicken Sie auf „Aktualisieren“ oder prüfen Sie den Firebase-Schlüssel.", "Tous les élèves sont affichés comme non vérifiés pour l'instant. Cliquez sur « Actualiser » ou vérifiez la clé Firebase.", "Şimdilik tüm öğrenciler doğrulanmamış görünüyor. «Yenile»ye basın veya Firebase anahtarını kontrol edin.", "يظهر جميع الطلاب حاليًا كغير موثّقين. اضغط «تحديث» أو تحقق من مفتاح Firebase.", "Per ora tutti gli studenti risultano non verificati. Premi «Aggiorna» o controlla la chiave Firebase.", "Усі учні поки показані як неверифіковані. Натисніть «Оновити» або перевірте ключ Firebase."],
   "Общий рейтинг: —":["Overall rank: —", "Gesamtrang: —", "Classement général : —", "Genel sıra: —", "الترتيب العام: —", "Posizione generale: —", "Загальний рейтинг: —"],
   "Язык": ["Language", "Sprache", "Langue", "Dil", "اللغة", "Lingua", "Мова"],
   "Распределение по успеваемости": ["Distribution by performance", "Verteilung nach Leistung", "Répartition par résultats", "Başarıya göre dağılım", "التوزيع حسب التحصيل", "Distribuzione per rendimento", "Розподіл за успішністю"],
@@ -341,7 +335,7 @@ function admTr(s) {
   const core = admNorm(s.trim());
   if (!core) return s;
   let out = null;
-  const hit = ADM_I18N[core];
+  const hit = ADM_I18N[s.trim()] || ADM_I18N[core]; // the exact text first: the plural forms are only for patterns
   if (hit) out = hit[li] || hit[0];
   if (out == null) {
     for (const [rx, tpl] of ADM_RULES) {

@@ -1,18 +1,10 @@
-0|You did not allow this page to use AI. Automatic answer checking still works without it.|Sie haben der Seite den Zugriff auf KI nicht erlaubt. Die automatische Antwortprüfung funktioniert auch ohne KI.
-1|AI is not available for this account.|KI ist für dieses Konto nicht verfügbar.
 2|Too many requests in a row or the limit is used up. Try again a little later.|Zu viele Anfragen hintereinander oder das Limit ist erreicht. Versuchen Sie es etwas später noch einmal.
 3|Session expired. Sign in to claude.ai again and reload the page.|Die Sitzung ist abgelaufen. Melden Sie sich bei claude.ai erneut an und laden Sie die Seite neu.
 4|The answer came in an unexpected format. Press the button again.|Die Antwort hatte ein unerwartetes Format. Klicken Sie die Schaltfläche noch einmal.
-5|AI did not answer this request. Change the text.|KI hat auf diese Anfrage nicht geantwortet. Ändern Sie den Text.
 6|The text is too long. Shorten it.|Der Text ist zu lang. Kürzen Sie ihn.
 7|Request stopped.|Anfrage gestoppt.
 8|No connection to the local server. Is npm start running?|Keine Verbindung zum lokalen Server. Läuft npm start?
 9|The API key is not accepted. Check OPENAI_API_KEY.|Der API-Schlüssel wird nicht akzeptiert. Prüfen Sie OPENAI_API_KEY.
-10|AI returned an error. Try again.|KI hat einen Fehler gemeldet. Versuchen Sie es noch einmal.
-11|Could not reach AI. Try again.|KI ist nicht erreichbar. Versuchen Sie es noch einmal.
-12|AI is thinking…|KI denkt nach…
-13|AI checking is off: no API key set. Stop the server and start it like this: OPENAI_API_KEY=sk-ant-... npm start (create a key at platform.openai.com). Or write the letters in the online version on claude.ai, where checking works without a key.|Die KI-Prüfung ist aus: Es ist kein API-Schlüssel gesetzt. Stoppen Sie den Server und starten Sie ihn so: OPENAI_API_KEY=sk-ant-... npm start (den Schlüssel erstellen Sie auf platform.openai.com). Oder schreiben Sie die Briefe in der Online-Version auf claude.ai, dort funktioniert die Prüfung ohne Schlüssel.
-14|Checking with AI is not available in this view. Open the page on claude.ai and allow access to AI when asked.|Die Prüfung mit KI ist in dieser Ansicht nicht verfügbar. Öffnen Sie die Seite auf claude.ai und erlauben Sie den Zugriff auf KI, wenn Sie gefragt werden.
 15|▶ Play|▶ Abspielen
 16|speaker: Microsoft neural voice|Sprecher: Microsoft-Neural-Stimme
 17|This browser cannot read text aloud. Open the page in Chrome or Edge, or read the transcript.|Dieser Browser kann Text nicht vorlesen. Öffnen Sie die Seite in Chrome oder Edge oder lesen Sie das Transkript.
@@ -38,7 +30,6 @@
 38|Answer:|Antwort:
 39|Wrong · correct:|Falsch · richtig:
 40|No answer · correct:|Keine Antwort · richtig:
-41|AI is analysing the question…|KI analysiert die Frage…
 43|This is a passing level (60% and above).|Das ist Bestehensniveau (60 % und mehr).
 44|Still below 60%. Look at the mistakes and press "Why?".|Noch unter 60 %. Sehen Sie sich die Fehler an und klicken Sie „Warum?“.
 45|↻ Start again|↻ Noch einmal von vorn
@@ -58,10 +49,7 @@
 60|Boss's note and customer's letter|Notiz der Chefin / des Chefs und Kundenbrief
 62|Read the boss's note and the customer's letter and answer questions 19 and 20.|Lesen Sie die Notiz und den Kundenbrief und beantworten Sie die Fragen 19 und 20.
 63|Letter to the customer (Beschwerde)|Brief an den Kunden (Beschwerde)
-64|You write it yourself, AI checks|Sie schreiben selbst, KI prüft
-65|Read the boss's note and the customer's letter and write the reply to the customer yourself. AI checks grammar, sentence structure and B2 level.|Lesen Sie die Notiz und den Kundenbrief und schreiben Sie die Antwort an den Kunden selbst. KI prüft Grammatik, Satzbau und B2-Niveau.
 66|Opinion on the forum: you write it yourself|Meinung im Forum: Sie schreiben selbst
-67|Write a message on the internal forum: what happened, pros, cons, your opinion. AI checks the text.|Schreiben Sie einen Beitrag im internen Forum: was passiert ist, Vorteile, Nachteile, Ihre Meinung. KI prüft den Text.
 68|Gaps: words a–j|Lücken: Wörter a–j
 69|Which word (a–j) fits the gap? Each word is used once, some are extra.|Welches Wort (a–j) passt in die Lücke? Jedes Wort wird nur einmal verwendet, einige bleiben übrig.
 70|Gaps: a, b or c|Lücken: a, b oder c
@@ -77,11 +65,8 @@
 81|Note from a phone message|Notiz zu einer Telefonnachricht
 82|Listen to the message and fill in the note: name, phone, important information, what has to be done.|Hören Sie die Nachricht und füllen Sie die Notiz aus: Name, Telefon, wichtige Information, was zu tun ist.
 83|Presentation + questions (2+2 min)|Präsentation + Fragen (2+2 Min.)
-84|Prepare and give a short presentation on the topic (about 2 minutes), then answer the examiner's questions. AI checks your text and plays the examiner.|Bereiten Sie eine kurze Präsentation zum Thema vor (etwa 2 Minuten) und beantworten Sie danach die Fragen der Prüferin. KI prüft Ihren Text und spielt die Prüferin.
 85|Smalltalk (3 min)|Smalltalk (3 Min.)
-86|A relaxed chat with a colleague about an everyday topic. Look at the sample conversation, then talk with AI.|Ein lockeres Gespräch mit einer Kollegin / einem Kollegen über ein Alltagsthema. Sehen Sie sich das Mustergespräch an und sprechen Sie dann mit KI.
 87|Find a solution together (4 min)|Gemeinsam eine Lösung finden (4 Min.)
-88|You and your partner discuss a problem at work and look for a solution together. Look at the sample dialogue, then talk with AI.|Sie besprechen mit Ihrer Partnerin / Ihrem Partner ein Problem bei der Arbeit und suchen gemeinsam eine Lösung. Sehen Sie sich den Musterdialog an und sprechen Sie dann mit KI.
 89|Texts a–h|Texte a–h
 90|Answers a–f|Antworten a–f
 91|Note from the manager|Notiz der Führungskraft
@@ -110,19 +95,14 @@
 117|Stop|Stopp
 118|Check the letter|Brief prüfen
 119|Write at least 40 words, then the check will be useful.|Schreiben Sie mindestens 40 Wörter, dann ist die Prüfung hilfreich.
-120|AI is checking the letter against the exam criteria… usually 30–90 seconds|KI prüft den Brief nach den Prüfungskriterien… meist 30–90 Sekunden
 121|Show sample|Muster anzeigen
 122|Hide sample|Muster ausblenden
-123|Example from AI|Beispiel von KI
-124|AI is writing an example…|KI schreibt ein Beispiel…
 125|Skip the letter|Brief überspringen
-126|Checking the letter with AI is not available in this view. Compare your text with the sample and go through the Redemittel.|Die Briefprüfung mit KI ist in dieser Ansicht nicht verfügbar. Vergleichen Sie Ihren Text mit dem Muster und gehen Sie die Redemittel durch.
 127|done|erledigt
 128|partly|teilweise
 129|no|nein
 130|Show corrected text|Korrigierten Text anzeigen
 131|Hide corrected text|Korrigierten Text ausblenden
-132|AI's assessment|Bewertung von KI
 133|approximate|ungefähr
 134|at passing level|auf Bestehensniveau
 135|still below 60%|noch unter 60 %
@@ -134,7 +114,6 @@
 142|How to say it at B2 level|So sagt man es auf B2-Niveau
 143|Tips|Tipps
 144|Write a message to your colleagues on the forum: what is planned, pros, cons, your opinion with reasons. Choose one style: ihr/euch or Sie, and do not mix them.|Schreiben Sie Ihren Kolleginnen und Kollegen im Forum: was geplant ist, Vorteile, Nachteile, Ihre Meinung mit Begründung. Wählen Sie einen Stil: ihr/euch oder Sie, und mischen Sie sie nicht.
-145|The example from the file (topic "fitness room") shows the structure. For your own topic press "Example from AI".|Das Beispiel aus der Datei (Thema „Fitnessraum“) zeigt den Aufbau. Für Ihr eigenes Thema klicken Sie „Beispiel von KI“.
 146|Checked by keywords and numbers. The wording can be your own; meaning and numbers matter.|Geprüft werden Stichwörter und Zahlen. Die Formulierung darf eigen sein, wichtig sind Inhalt und Zahlen.
 147|↻ Again|↻ Neu
 148|Correct note ·|Richtige Notiz ·
@@ -155,31 +134,22 @@
 163|Send|Senden
 164|Rate my conversation|Mein Gespräch bewerten
 165|First answer at least 2–3 times.|Antworten Sie zuerst mindestens 2–3 Mal.
-166|AI is rating the conversation…|KI bewertet das Gespräch…
 167|Level:|Niveau:
 168|What went well|Das ist gut gelungen
 169|Useful phrases|Nützliche Wendungen
 170|read replies aloud|Antworten vorlesen
-171|Conversation with AI is not available here. Practise aloud following the points and Redemittel and compare with the sample.|Das Gespräch mit KI ist hier nicht verfügbar. Üben Sie laut anhand der Stichpunkte und Redemittel und vergleichen Sie mit dem Muster.
 172|Ctrl+Enter to send|Strg+Enter zum Senden
 173|Sample dialogue|Musterdialog
 174|A is you, B is your partner. This is one possible version: take the structure and phrases, but speak in your own words.|A sind Sie, B ist Ihr Partner. Das ist eine mögliche Variante: Übernehmen Sie Aufbau und Wendungen, sprechen Sie aber mit eigenen Worten.
-175|Conversation with the partner (AI)|Gespräch mit dem Partner (KI)
-176|Partner (AI)|Partner (KI)
 177|Start the conversation|Gespräch beginnen
 178|Sample conversation|Mustergespräch
 179|A is you, B is the other person. Take the phrases and structure, and answer about yourself.|A sind Sie, B ist die andere Person. Übernehmen Sie Wendungen und Aufbau und antworten Sie über sich selbst.
-180|Conversation with the other person (AI)|Gespräch mit dem Gegenüber (KI)
-181|Conversation partner (AI)|Gesprächspartner (KI)
 182|Sample presentation|Musterpräsentation
 183|Example structure: greeting and outline, main part with examples, opinion, conclusion. Your text must be about you.|Beispielaufbau: Begrüßung und Gliederung, Hauptteil mit Beispielen, Meinung, Schluss. Ihr Text muss von Ihnen handeln.
-184|Prepare a talk of about 2 minutes (150–260 words) on the topic and these points. Then read it aloud; in the exam you speak freely. AI checks the text, then asks questions like an examiner.|Bereiten Sie einen Vortrag von etwa 2 Minuten (150–260 Wörter) zum Thema und zu diesen Punkten vor. Lesen Sie ihn danach laut vor; in der Prüfung sprechen Sie frei. KI prüft den Text und stellt dann Fragen wie eine Prüferin.
 185|One possible version. You can also listen to it below.|Eine mögliche Variante. Sie können sie unten auch anhören.
 186|Examiner's questions (2 minutes)|Fragen der Prüferin (2 Minuten)
-187|Examiner (AI)|Prüferin (KI)
 188|Ask questions about my presentation|Fragen zu meiner Präsentation stellen
 189|from your file|aus Ihrer Datei
-190|example by AI, not from the file|Beispiel von KI, nicht aus der Datei
 191|Copy|Kopieren
 192|Copied|Kopiert
 193|Failed|Fehlgeschlagen
@@ -217,7 +187,6 @@
 231|More →|Mehr →
 232|🎲 Random task|🎲 Zufällige Aufgabe
 233|Trainer for the exam tickets|Trainer für die Prüfungstickets
-234|All variants by exam part: Lesen, Hören with audio, Sprachbausteine, Telefonnotiz, letters checked by AI and Sprechen with a partner.|Alle Varianten nach Prüfungsteilen: Lesen, Hören mit Audio, Sprachbausteine, Telefonnotiz, Briefe mit KI-Prüfung und Sprechen mit Partner.
 235|✍ Write letters|✍ Briefe schreiben
 236|📖 Learn by heart|📖 Auswendig lernen
 237|Mock exam|Probeprüfung
@@ -273,7 +242,6 @@
 292|Letter 21|Brief 21
 293|Forum 58|Forum 58
 294|: not rated|: nicht bewertet
-295|A random variant of each part, as in the real exam: answers are checked at the end of the part, each audio plays once, the transcript is hidden. AI checks the letters; if you have no time, you can skip a letter.|Eine zufällige Variante jedes Teils wie in der echten Prüfung: Die Antworten werden am Ende des Teils geprüft, jedes Audio läuft einmal, das Transkript ist verborgen. Die Briefe prüft KI; wenn Sie keine Zeit haben, können Sie einen Brief überspringen.
 296|Exam time|Prüfungszeit
 297|Lesen + Lesen und Schreiben: 65 minutes · Hören + Hören und Schreiben: 25 minutes · Sprachbausteine + Schreiben: 35 minutes. 125 minutes in total. Each block's timer starts with its first part; you can take a break between blocks.|Lesen + Lesen und Schreiben: 65 Minuten · Hören + Hören und Schreiben: 25 Minuten · Sprachbausteine + Schreiben: 35 Minuten. Insgesamt 125 Minuten. Der Timer eines Blocks startet mit seinem ersten Teil; zwischen den Blöcken können Sie eine Pause machen.
 298|Start the exam|Prüfung starten
@@ -286,7 +254,6 @@
 307|Result|Ergebnis
 308|Mock exam result|Ergebnis der Probeprüfung
 311|. Unrated letters count as 0.|. Nicht bewertete Briefe zählen als 0.
-312|Sprechen (another 60 points) is not counted here: practise it in the Sprechen section with AI.|Sprechen (weitere 60 Punkte) wird hier nicht gezählt: Üben Sie es im Bereich Sprechen mit KI.
 313|New mock exam|Neue Probeprüfung
 314|My mistakes|Meine Fehler
 315|Like in the exam: before you start, fill in your details on the answer sheet. They will appear in the header of every answer-sheet page.|Wie in der Prüfung: Füllen Sie vor Beginn Ihre Daten auf dem Antwortbogen aus. Sie erscheinen im Kopf jeder Seite des Antwortbogens.
@@ -458,11 +425,8 @@ x26|Now|Aktuell
 x27|Overall ranking|Gesamtrangliste
 x28|Points build up from registration and never expire|Punkte sammeln sich seit der Registrierung und verfallen nie
 x29|Collect points over time and compare yourself with other students. Students with cloud progress take part.|Sammeln Sie dauerhaft Punkte und vergleichen Sie sich mit anderen Schülern. Es nehmen Schüler mit Cloud-Fortschritt teil.
-x30|The trainer is a volunteer project and stays free. Only the AI costs money: every answer it gives is paid for through the API. That is why full access to the AI is open to those who make a symbolic contribution towards it. To get access, register in the cloud (profile: e-mail and password) and write on WhatsApp. They will tell you how to make the contribution. Once you are confirmed, all tools will open up and you can prepare for the exam fully.|Der Trainer ist ein ehrenamtliches Projekt und bleibt kostenlos. Nur die KI kostet Geld: Für jede ihrer Antworten muss die API bezahlt werden. Deshalb steht der volle KI-Zugang denjenigen offen, die einen symbolischen Beitrag dazu leisten. Um Zugang zu erhalten, registrieren Sie sich in der Cloud (Anmeldebogen: E-Mail und Kennwort) und schreiben Sie per WhatsApp. Dort erfahren Sie, wie Sie den Beitrag leisten können. Nach der Bestätigung stehen Ihnen alle Werkzeuge zur Verfügung, und Sie können sich vollständig auf die Prüfung vorbereiten.
-x31|The e-mail is needed for verification: send the same address to the teacher on WhatsApp. The AI is available after verification and a symbolic contribution towards the API cost.|Die E-Mail wird zur Verifizierung benötigt: Senden Sie dieselbe Adresse per WhatsApp an die Lehrkraft. Die KI steht nach der Verifizierung und einem symbolischen Beitrag zu den API-Kosten zur Verfügung.
 x32|Enter an e-mail: it is needed to save progress in the cloud and for verification.|Geben Sie eine E-Mail an: Sie wird zum Speichern in der Cloud und für die Verifizierung benötigt.
 r29|From {~1}|Ab {~1}
-r30|The trainer is a volunteer project and stays free. Only the AI costs money: every answer it gives is paid for through the API. That is why full access to the AI is open to those who make a symbolic contribution towards it. To get access, register in the cloud (profile: e-mail and password) and write on WhatsApp: {1}. They will tell you how to make the contribution. Once you are confirmed, all tools will open up and you can prepare for the exam fully.|Der Trainer ist ein ehrenamtliches Projekt und bleibt kostenlos. Nur die KI kostet Geld: Für jede ihrer Antworten muss die API bezahlt werden. Deshalb steht der volle KI-Zugang denjenigen offen, die einen symbolischen Beitrag dazu leisten. Um Zugang zu erhalten, registrieren Sie sich in der Cloud (Anmeldebogen: E-Mail und Kennwort) und schreiben Sie per WhatsApp: {1}. Dort erfahren Sie, wie Sie den Beitrag leisten können. Nach der Bestätigung stehen Ihnen alle Werkzeuge zur Verfügung, und Sie können sich vollständig auf die Prüfung vorbereiten.
 x33|Sign up with your e-mail: enter your e-mail and a password. Your progress is saved in the cloud, and on another device you only need the same e-mail and password.|Registrierung per E-Mail: Geben Sie Ihre E-Mail-Adresse und ein Kennwort ein. Ihr Fortschritt wird in der Cloud gespeichert; auf einem anderen Gerät genügen dieselbe E-Mail-Adresse und dasselbe Kennwort.
 x34|Sign-up and sign-in with e-mail and password. After signing up you will receive a confirmation e-mail. Access to the trainer opens once the teacher approves it: contact the teacher via WhatsApp or by phone. First name and surname are only used for the ranking and are optional.|Registrierung und Anmeldung mit E-Mail und Kennwort. Nach der Registrierung erhalten Sie eine Bestätigungs-E-Mail. Der Zugang zum Trainer wird nach Freigabe durch die Lehrkraft geöffnet: Kontaktieren Sie sie per WhatsApp oder Telefon. Vor- und Nachname werden nur für die Rangliste verwendet und sind freiwillig.
 x35|Enter a valid e-mail: it is used to sign up and sign in.|Geben Sie eine gültige E-Mail-Adresse ein: Sie dient zur Registrierung und Anmeldung.
@@ -522,10 +486,7 @@ x88|Back|Zurück
 x89|Subscription price|Preis des Abos
 x90|Trainer|Trainer
 x91|month|Monat
-x92|All exam tasks, answer checking, mistake review and the group ranking. Without AI.|Alle Prüfungsaufgaben, Antwortprüfung, Fehlertraining und Gruppenrangliste. Ohne KI.
 x93|Best preparation|Beste Vorbereitung
-x94|Trainer + AI|Trainer + KI
-x95|Everything in “Trainer” plus AI that checks your homework, letters and spoken answers and helps you prepare better for the exam.|Alles aus „Trainer“ plus KI, die Hausaufgaben, Briefe und mündliche Antworten prüft und Ihnen hilft, sich besser auf die Prüfung vorzubereiten.
 x96|Confirm your e-mail: open the letter and click the link.|Bestätigen Sie Ihre E-Mail: Öffnen Sie die Nachricht und klicken Sie auf den Link.
 x97|Write to the administrator on WhatsApp.|Schreiben Sie dem Administrator auf WhatsApp.
 x98|Please do not call: send a message asking for access. Include your surname, first name, sign-up e-mail and the plan you chose.|Bitte nicht anrufen: nur eine Nachricht mit der Bitte um Zugang. Geben Sie Familienname, Vorname, Ihre Registrierungs-E-Mail und den gewählten Tarif an.
@@ -538,7 +499,6 @@ x104|Open group: I study on my own, without a teacher|Offene Gruppe: Ich lerne s
 x105|Your trial period has ended|Ihre Testphase ist vorbei
 x106|Your subscription has ended|Ihr Abo ist abgelaufen
 x107|Access is closed, your progress is saved.|Der Zugang ist gesperrt, Ihr Fortschritt bleibt gespeichert.
-x108|To continue, pay €5 per month (without AI) or €10 per month (with AI) and write to the administrator on WhatsApp.|Um weiterzumachen, zahlen Sie 5 € pro Monat (ohne KI) oder 10 € pro Monat (mit KI) und schreiben Sie dem Administrator auf WhatsApp.
 x109|Please do not call, send a message only.|Bitte nicht anrufen, nur eine Nachricht.
 x110|Pay online: access opens right after payment.|Online bezahlen: Der Zugang wird sofort nach der Zahlung freigeschaltet.
 x111|Payment received, access is open.|Zahlung erhalten, der Zugang ist freigeschaltet.
@@ -558,7 +518,6 @@ x124|Send a screenshot of the payment. The administrator checks it and opens acc
 x125|Activate my access|Zugang freischalten
 x126|More|Mehr
 x127|Free check|Kostenlose Prüfung
-x128|The free check works for everyone, without AI. The AI check (grammar, B2 level, corrected version) is part of the “Trainer + AI” plan, 10 € a month.|Die kostenlose Prüfung funktioniert für alle und ohne KI. Die KI-Prüfung (Grammatik, B2-Niveau, korrigierte Fassung) gehört zum Tarif „Trainer + KI“, 10 € im Monat.
 x129|The browser did not allow speech recognition. On iPhone and Mac, turn on Dictation (Settings → Keyboard → Dictation) or type your answer.|Der Browser hat die Spracherkennung nicht erlaubt. Schalten Sie auf iPhone und Mac die Diktierfunktion ein (Einstellungen → Tastatur → Diktierfunktion) oder tippen Sie die Antwort ein.
 x130|The browser cannot recognise German. Open Chrome, Edge or Safari.|Der Browser erkennt kein Deutsch. Öffnen Sie Chrome, Edge oder Safari.
 x131|In a subordinate clause (weil, dass, obwohl, wenn …) the conjugated verb goes to the end.|Im Nebensatz (weil, dass, obwohl, wenn …) steht das konjugierte Verb am Ende.
@@ -573,7 +532,6 @@ x139|Add subordinate clauses: weil, dass, obwohl, wenn. They are a sign of B2 le
 x140|Microphone access is blocked. Allow the microphone for this site (lock or microphone icon in the address bar) and press the button again.|Der Zugriff auf das Mikrofon ist gesperrt. Erlauben Sie das Mikrofon für diese Seite (Schloss- oder Mikrofonsymbol in der Adressleiste) und klicken Sie noch einmal.
 x141|An article is needed here: in + dem = im (or ins).|Hier fehlt der Artikel: in + dem = im (oder ins).
 x142|A reflexive verb is needed here: ich freue mich, ich interessiere mich.|Hier braucht man ein reflexives Verb: ich freue mich, ich interessiere mich.
-x143|AI is checking your answer against the exam criteria… usually 30–90 seconds|KI prüft die Antwort nach den Prüfungskriterien… meist 30–90 Sekunden
 x144|No microphone found. Connect a microphone or close the program that is using it.|Kein Mikrofon gefunden. Schließen Sie ein Mikrofon an oder beenden Sie das Programm, das es gerade benutzt.
 x145|Could be better|Geht noch besser
 x146|Press “Speak” and answer in German, or type your answer here…|Klicken Sie auf „Sprechen“ und antworten Sie auf Deutsch oder tippen Sie die Antwort hier ein…
@@ -585,20 +543,13 @@ x151|Repetitions|Wiederholungen
 x152|Try, for example:|Versuchen Sie zum Beispiel:
 x153|After modal verbs the infinitive comes without zu.|Nach Modalverben steht der Infinitiv ohne zu.
 x154|Check for free|Kostenlos prüfen
-x155|Check with AI|Mit KI prüfen
-x156|Checking the answer with AI is not available in this view. Use the free check and compare your answer with the model.|Die KI-Prüfung der Antwort ist in dieser Ansicht nicht verfügbar. Nutzen Sie die kostenlose Prüfung und vergleichen Sie Ihre Antwort mit dem Muster.
-x157|A rule-based check: task points, Redemittel, connectors, length, repetitions and typical mistakes. It does not check all the grammar: the AI does that.|Prüfung nach Regeln: Aufgabenpunkte, Redemittel, Konnektoren, Länge, Wiederholungen und typische Fehler. Die ganze Grammatik prüft sie nicht, das macht die KI.
 x158|Task points (by key words)|Aufgabenpunkte (nach Schlüsselwörtern)
 x159|Recognition stopped with an error. Press the microphone again or type your answer.|Die Spracherkennung wurde mit einem Fehler beendet. Klicken Sie noch einmal auf das Mikrofon oder tippen Sie die Antwort ein.
 x160|Speech recognition is not working right now: no connection to the browser’s service. It is turned off in Brave, Opera and some other browsers. Open Chrome, Edge or Safari, or type your answer.|Die Spracherkennung funktioniert gerade nicht: keine Verbindung zum Dienst des Browsers. In Brave, Opera und einigen anderen Browsern ist sie abgeschaltet. Öffnen Sie Chrome, Edge oder Safari oder tippen Sie die Antwort ein.
-x161|Talk about the topic for about 2 minutes (150–260 words) using these points. Press “Speak” and talk freely, as in the exam: your speech turns into text. Then check the answer for free or with AI, and the AI examiner will ask questions.|Sprechen Sie etwa 2 Minuten (150–260 Wörter) zum Thema und zu diesen Punkten. Klicken Sie auf „Sprechen“ und sprechen Sie frei wie in der Prüfung: Ihre Sprache wird zu Text. Prüfen Sie die Antwort danach kostenlos oder mit KI, und die KI-Prüferin stellt Fragen.
 x162|Connectors and subordinate clauses|Konnektoren und Nebensätze
 x163|No connectors yet.|Noch keine Konnektoren.
 x164|Synonyms:|Synonyme:
-x165|Say your part of the conversation: answer each point, talk about your own experience and ask your partner 1–2 questions back. Below you can talk with the AI partner.|Sprechen Sie Ihren Teil des Gesprächs: Gehen Sie auf jeden Punkt ein, erzählen Sie von eigenen Erfahrungen und stellen Sie 1–2 Gegenfragen. Unten können Sie mit dem KI-Gesprächspartner sprechen.
-x166|Say your part of the conversation: a suggestion for each point, a reason, a reply to a possible objection and, at the end, a proposal to agree. Below you can practise the dialogue with the AI partner.|Sprechen Sie Ihren Teil des Gesprächs: zu jedem Punkt einen Vorschlag mit Begründung, eine Antwort auf einen möglichen Einwand und am Ende einen Vorschlag zur Einigung. Unten können Sie den Dialog mit der KI-Partnerin üben.
 x167|Say at least 15 words so that the check is useful.|Sagen Sie mindestens 15 Wörter, dann ist die Prüfung hilfreich.
-x168|Say at least 25 words so that the AI check is useful.|Sagen Sie mindestens 25 Wörter, dann ist die KI-Prüfung hilfreich.
 x169|Useful words from the model answer|Nützliche Wörter aus dem Muster
 x170|Filler words:|Füllwörter:
 x171|Word twice in a row:|Wort zweimal hintereinander:
@@ -608,7 +559,6 @@ x174|Good answer|Gute Antwort
 x175|Goal for B2:|Ziel für B2:
 x176|This point is missing from the answer. Say at least 1–2 sentences about it.|Dieser Punkt fehlt in der Antwort. Sagen Sie mindestens 1–2 Sätze dazu.
 x177|This browser cannot turn speech into text (Firefox, for example). Open the page in Chrome, Edge or Safari, or type your answer for now.|Dieser Browser kann Sprache nicht in Text umwandeln (zum Beispiel Firefox). Öffnen Sie die Seite in Chrome, Edge oder Safari oder tippen Sie die Antwort vorerst ein.
-x178|without AI · approximate|ohne KI · Richtwert
 x179|words|Wörter
 x180|words per minute|Wörter pro Minute
 x181|goal|Ziel
@@ -781,7 +731,6 @@ x347|I · Task fulfilment|I · Aufgabenerfüllung
 x348|II · Coherence and layout|II · Zusammenhang und Gestaltung
 x349|III · Grammar and spelling|III · Grammatik und Rechtschreibung
 x350|IV · Vocabulary and sentences|IV · Wortschatz und Satzbau
-x351|Letter check without AI|Briefprüfung ohne KI
 x352|A check by rules and a dictionary. It does not judge meaning or find every mistake: an examiner may give different points.|Prüfung nach Regeln und Wörterbuch. Sinn und alle Fehler kann sie nicht bewerten: Prüfende können anders punkten.
 x353|characters with spaces|Zeichen mit Leerzeichen
 x354|characters without spaces|Zeichen ohne Leerzeichen
@@ -826,7 +775,6 @@ x392|Enough knowledge: a confident performance|Die Kenntnisse reichen: sichere L
 x393|Enough knowledge to pass this part|Die Kenntnisse reichen, um diesen Teil zu bestehen
 x394|Borderline for now: practise more|Noch knapp: Üben Sie weiter
 x395|Not yet enough to pass|Noch nicht genug zum Bestehen
-x396|Conversation rating without AI|Gesprächsbewertung ohne KI
 x397|A rule-based rating: it does not check pronunciation or meaning. An examiner may give different points.|Bewertung nach Regeln: Aussprache und Sinn prüft sie nicht. Prüfende können anders punkten.
 x398|words in German|deutsche Wörter
 x399|different connectors|verschiedene Konnektoren
@@ -842,14 +790,9 @@ x408|I have finished my presentation|Ich bin mit der Präsentation fertig
 x409|Hint|Hilfe
 x410|🔊 Repeat|🔊 Wiederholen
 x411|Finish and rate|Beenden und bewerten
-x412|Virtual conversation partner (no AI)|Virtueller Gesprächspartner (ohne KI)
 x413|Answer by voice or text, in German. The partner follows the task points, asks again and objects according to a prepared script, and rates the conversation at the end.|Antworten Sie gesprochen oder schriftlich auf Deutsch. Der Partner geht die Punkte der Aufgabe durch, fragt nach und widerspricht nach einem festen Drehbuch und bewertet am Ende das Gespräch.
 x414|characters|Zeichen
 x415|Write at least 15 words for a useful check.|Schreiben Sie mindestens 15 Wörter, damit die Prüfung sinnvoll ist.
-x416|Check the letter without AI|Brief ohne KI prüfen
-x417|The check without AI works for everyone: structure, instructions, spelling, grammar and punctuation. The AI additionally judges meaning and rewrites the text.|Die Prüfung ohne KI steht allen offen: Aufbau, Aufträge, Rechtschreibung, Grammatik und Zeichensetzung. Die KI bewertet zusätzlich den Inhalt und schreibt den Text neu.
-x418|The AI check is not available in this view. Use the check without AI and compare your text with the sample.|Die KI-Prüfung ist in dieser Ansicht nicht verfügbar. Nutzen Sie die Prüfung ohne KI und vergleichen Sie mit dem Muster.
-x419|A random variant of every part, as in the real exam: answers are checked at the end of a part, each audio plays once, the transcript is hidden. Letters are checked with or without AI, and in Sprechen a virtual partner talks with you. Any part can be skipped.|Zu jedem Teil eine zufällige Version wie in der echten Prüfung: Antworten werden am Ende eines Teils geprüft, jedes Audio läuft einmal, das Transkript ist verborgen. Briefe werden ohne oder mit KI geprüft, im Sprechen spricht ein virtueller Partner mit Ihnen. Jeder Teil kann übersprungen werden.
 x420|Sprechen follows the written part: about 16 minutes. For spoken answers open the page in Chrome, Edge or Safari and allow the microphone.|Nach dem schriftlichen Teil folgt Sprechen: etwa 16 Minuten. Für gesprochene Antworten öffnen Sie die Seite in Chrome, Edge oder Safari und erlauben das Mikrofon.
 x421|Oral exam: a virtual partner stands in for your exam partner and the examiner. Answer aloud, as in the exam.|Mündliche Prüfung: Ein virtueller Partner ersetzt Prüfungspartner und Prüferin. Antworten Sie laut wie in der Prüfung.
 x422|Fluency, grammar, vocabulary|Flüssigkeit, Grammatik, Wortschatz
@@ -861,10 +804,7 @@ x427|You need at least 144 of 240 points and 36 in each part (one may be 24–36
 x428|You need at least 36 points in each part (one may be 24–36). Look at «Mistakes» and repeat the weak parts.|Nötig sind 36 Punkte in jedem Teil (einer darf bei 24–36 liegen). Sehen Sie unter «Fehler» nach und wiederholen Sie schwache Teile.
 x429|not rated|nicht bewertet
 x430|Unrated parts count as 0.|Nicht bewertete Teile zählen als 0.
-x431|The check without AI and the virtual partner count points by rules: this is a guide, not an examiner's grade.|Die Prüfung ohne KI und der virtuelle Partner vergeben Punkte nach Regeln: Das ist eine Orientierung, keine Prüferbewertung.
 x432|Sprechen (another 60 points) was not taken, so the result counts the written part only.|Sprechen (weitere 60 Punkte) wurde nicht absolviert, daher zählt nur der schriftliche Teil.
-x433|Read the boss's note and the customer's e-mail and write the reply to the customer yourself. The check without AI shows mistakes and structure; the AI additionally judges meaning and B2 level.|Lesen Sie die Notiz und die Kundenmail und schreiben Sie die Antwort an den Kunden selbst. Die Prüfung ohne KI zeigt Fehler und Aufbau, die KI bewertet zusätzlich Inhalt und B2-Niveau.
-x434|Write a post on the internal forum: what happened, advantages, disadvantages, your opinion. You can check the text with or without AI.|Schreiben Sie einen Beitrag im Intranet-Forum: Anlass, Vorteile, Nachteile, Ihre Meinung. Den Text können Sie ohne oder mit KI prüfen.
 x435|You explained your own opinion in detail|Eigene Meinung ausführlich dargelegt
 x436|The opinion is backed by a reason and an example|Meinung mit Begründung und Beispiel gestützt
 x437|You answered your partner's objection|Auf den Einwand des Partners geantwortet
@@ -882,3 +822,60 @@ x448|Show translation|Übersetzung anzeigen
 x449|Hide translation|Übersetzung ausblenden
 x450|Exam topics with samples: a talk of four long turns, with audio and a translation on demand. A starts the conversation, B answers.|Prüfungsthemen mit Mustern: ein Gespräch aus vier langen Beiträgen, mit Audio. A beginnt das Gespräch, B antwortet.
 x451|Could not load the translation. Tap again|Die Übersetzung konnte nicht geladen werden. Bitte noch einmal tippen
+x452|Still below 60%. Look at the mistakes and repeat these questions.|Noch unter 60 %. Sehen Sie sich die Fehler an und wiederholen Sie diese Fragen.
+x453|You write, the trainer checks|Sie schreiben, der Trainer prüft
+x454|Read the boss's note and the customer's letter and write the reply yourself. The trainer checks structure, tasks and mistakes.|Lesen Sie die Notiz des Chefs und den Brief des Kunden und schreiben Sie selbst die Antwort. Der Trainer prüft Aufbau, Aufträge und Fehler.
+x455|Write a post on the company forum: what happened, pros, cons, your opinion. The trainer checks structure and mistakes.|Schreiben Sie einen Beitrag im Firmenforum: was passiert ist, Vorteile, Nachteile, Ihre Meinung. Der Trainer prüft Aufbau und Fehler.
+x456|Prepare and give a short presentation on the topic (about 2 minutes), then answer the examiner's questions. The trainer checks your answer and the virtual examiner asks the questions.|Bereiten Sie eine kurze Präsentation zum Thema vor und halten Sie sie (etwa 2 Minuten), dann beantworten Sie die Fragen der Prüferin. Der Trainer prüft Ihre Antwort, die virtuelle Prüferin stellt die Fragen.
+x457|You and a partner discuss a problem at work and look for a solution together. Look at the sample dialogue, then practise with the virtual partner.|Sie besprechen mit einem Partner ein Problem bei der Arbeit und suchen gemeinsam eine Lösung. Sehen Sie sich den Beispieldialog an und üben Sie dann mit dem virtuellen Partner.
+x458|Check the answer|Antwort prüfen
+x459|The trainer checks structure, task fulfilment, spelling, grammar and punctuation. The score is approximate.|Der Trainer prüft Aufbau, Erfüllung der Aufträge, Rechtschreibung, Grammatik und Zeichensetzung. Die Bewertung ist ein Richtwert.
+x460|The trainer checks the task points, Redemittel, connectors, length and typical mistakes. The score is approximate.|Der Trainer prüft die Aufgabenpunkte, Redemittel, Konnektoren, Länge und typische Fehler. Die Bewertung ist ein Richtwert.
+x461|Say your part of the conversation: a suggestion for each point, a reason, an answer to a possible objection and finally a proposal to agree. Below you can practise the dialogue with the virtual partner.|Sprechen Sie Ihren Teil des Gesprächs: ein Vorschlag zu jedem Punkt, eine Begründung, eine Antwort auf einen möglichen Einwand und am Ende ein Vorschlag zur Einigung. Unten können Sie den Dialog mit dem virtuellen Partner üben.
+x462|Talk about the topic for about 2 minutes (150–260 words) following these points. Press “Speak” and talk freely, as in the exam: your speech turns into text. Then check the answer; the virtual examiner below will ask questions.|Sprechen Sie etwa 2 Minuten (150–260 Wörter) zum Thema entlang dieser Punkte. Drücken Sie „Sprechen“ und reden Sie frei wie in der Prüfung: Ihre Rede wird zu Text. Prüfen Sie dann die Antwort; unten stellt die virtuelle Prüferin Fragen.
+x463|Answer check|Prüfung der Antwort
+x464|Rule-based check: task points, Redemittel, connectors, length, repetitions and typical mistakes. It is a guide, not an examiner's grade.|Prüfung nach Regeln: Aufgabenpunkte, Redemittel, Konnektoren, Länge, Wiederholungen und typische Fehler. Ein Richtwert, keine Prüferbewertung.
+x465|Letter check|Brief-Check
+x466|Conversation score|Bewertung des Gesprächs
+x467|Virtual conversation partner|Virtueller Gesprächspartner
+x468|Access closed|Zugang geschlossen
+x469|Unlimited access|Unbefristeter Zugang
+x470|Hours and minutes left|Stunden und Minuten übrig
+x471|Days left|Tage übrig
+x472|Trial access until|Testzugang bis
+x473|Subscription valid until|Abo gültig bis
+x474|Your subscription is about to end|Ihr Abo läuft bald ab
+x475|Your free day is over|Der Testtag ist vorbei
+x476|To keep using the platform, top up 5 €. Your progress is saved.|Um die Plattform weiter zu nutzen, zahlen Sie 5 € ein. Ihr Fortschritt ist gespeichert.
+x477|To avoid an interruption, top up 5 € in advance.|Damit der Zugang nicht unterbrochen wird, zahlen Sie die 5 € rechtzeitig ein.
+x478|Pay 5 € with PayPal: the amount is already filled in.|Zahlen Sie 5 € per PayPal: Der Betrag ist schon eingetragen.
+x479|Send the administrator a screenshot of the payment on WhatsApp. Please write only, do not call.|Schicken Sie dem Administrator einen Screenshot der Zahlung per WhatsApp. Bitte nur schreiben, nicht anrufen.
+x480|The administrator checks the payment and opens access for 1 month.|Der Administrator prüft die Zahlung und öffnet den Zugang für 1 Monat.
+x481|1 month|1 Monat
+x482|Top up 5 €|5 € einzahlen
+x483|I have paid|Ich habe bezahlt
+x484|The payment is not confirmed yet.|Die Zahlung ist noch nicht bestätigt.
+x485|My account|Mein Konto
+x486|Awaiting payment|Zahlung ausstehend
+x487|Trial access|Testzugang
+x488|Access open|Zugang offen
+x489|My exam sections|Meine Prüfungsteile
+x490|My details and sign-out|Meine Daten und Abmelden
+x491|All variants by exam part: Lesen, Hören with audio, Sprachbausteine, Telefonnotiz, letters with automatic checking and Sprechen with a virtual partner.|Alle Varianten nach Prüfungsteilen: Lesen, Hören mit Audio, Sprachbausteine, Telefonnotiz, Briefe mit automatischer Prüfung und Sprechen mit virtuellem Partner.
+x492|A random variant of every part, as in the real exam: answers are checked at the end of a part, each audio plays once, the transcript is hidden. Letters are checked automatically, and in Sprechen a virtual partner talks with you. You can skip any part.|Eine zufällige Variante jedes Teils wie in der echten Prüfung: Die Antworten werden am Ende des Teils geprüft, jedes Audio läuft einmal, das Transkript ist verborgen. Briefe werden automatisch geprüft, und im Sprechen redet ein virtueller Partner mit Ihnen. Jeden Teil kann man überspringen.
+x493|The trainer and the virtual partner score by rules: it is a guide, not an examiner's grade.|Trainer und virtueller Partner vergeben Punkte nach Regeln: ein Richtwert, keine Prüferbewertung.
+x494|After registering you will get an e-mail. Click the link in it and the trainer opens.|Nach der Registrierung erhalten Sie eine E-Mail. Klicken Sie auf den Link darin, und der Trainer öffnet sich.
+x495|Confirm your e-mail|Bestätigen Sie Ihre E-Mail
+x496|We sent an e-mail to:|Wir haben eine E-Mail gesendet an:
+x497|Open your mailbox and find our e-mail.|Öffnen Sie Ihr Postfach und suchen Sie unsere E-Mail.
+x498|Click the link in the e-mail.|Klicken Sie auf den Link in der E-Mail.
+x499|Come back here: the trainer opens by itself.|Kommen Sie hierher zurück: Der Trainer öffnet sich von selbst.
+x500|No e-mail? Check your spam folder.|Keine E-Mail? Schauen Sie in den Spam-Ordner.
+x501|The e-mail is not confirmed yet.|Die E-Mail ist noch nicht bestätigt.
+x502|I have confirmed my e-mail|Ich habe die E-Mail bestätigt
+x503|The e-mail has been sent again.|Die E-Mail wurde erneut gesendet.
+x504|The e-mail could not be sent. Try again in a few minutes.|Die E-Mail konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten.
+x505|Send the e-mail again|E-Mail erneut senden
+x506|Access is closed for now|Der Zugang ist noch geschlossen
+x507|Write to the administrator, who will open access.|Schreiben Sie dem Administrator, dann wird der Zugang geöffnet.
+x508|Access is not open yet.|Der Zugang ist noch nicht geöffnet.

@@ -1,18 +1,10 @@
-0|Non ha consentito a questa pagina di usare IA. Il controllo automatico delle risposte funziona anche senza.
-1|IA non è disponibile per questo account.
 2|Troppe richieste consecutive oppure il limite è esaurito. Riprovi tra un po'.
 3|Sessione scaduta. Acceda di nuovo a claude.ai e ricarichi la pagina.
 4|La risposta è arrivata in un formato inatteso. Prema di nuovo il pulsante.
-5|IA non ha risposto a questa richiesta. Modifichi il testo.
 6|Il testo è troppo lungo. Lo accorci.
 7|Richiesta interrotta.
 8|Nessuna connessione al server locale. npm start è in esecuzione?
 9|La chiave API non è accettata. Controlli OPENAI_API_KEY.
-10|IA ha restituito un errore. Riprovi.
-11|IA non è raggiungibile. Riprovi.
-12|IA sta riflettendo…
-13|Il controllo con IA è disattivato: nessuna chiave API impostata. Fermi il server e lo avvii così: OPENAI_API_KEY=sk-ant-... npm start (la chiave si crea su platform.openai.com). Oppure scriva le lettere nella versione online su claude.ai, dove il controllo funziona senza chiave.
-14|Il controllo con IA non è disponibile in questa visualizzazione. Apra la pagina su claude.ai e consenta l'accesso a IA quando richiesto.
 15|▶ Riproduci
 16|voce: Microsoft neural voice
 17|Questo browser non può leggere il testo ad alta voce. Apra la pagina in Chrome o Edge, oppure legga la trascrizione.
@@ -38,7 +30,6 @@
 38|Risposta:
 39|Errato · corretto:
 40|Nessuna risposta · corretto:
-41|IA sta analizzando la domanda…
 43|Questo è un livello da promozione (60% e oltre).
 44|Ancora sotto il 60%. Guardi gli errori e prema «Perché?».
 45|↻ Ricomincia
@@ -58,10 +49,7 @@
 60|Nota del capo e lettera del cliente
 62|Legga la nota del capo e la lettera del cliente e risponda alle domande 19 e 20.
 63|Lettera al cliente (Beschwerde)
-64|Scrive Lei, IA controlla
-65|Legga la nota del capo e la lettera del cliente e scriva Lei stesso la risposta al cliente. IA controlla grammatica, struttura delle frasi e livello B2.
 66|Opinione nel forum: scrive Lei
-67|Scriva un messaggio nel forum interno: che cosa è successo, vantaggi, svantaggi, la Sua opinione. IA controlla il testo.
 68|Lacune: parole a–j
 69|Quale parola (a–j) va nella lacuna? Ogni parola si usa una sola volta, alcune restano in più.
 70|Lacune: a, b o c
@@ -77,11 +65,8 @@
 81|Appunto da un messaggio telefonico
 82|Ascolti il messaggio e compili l'appunto: nome, telefono, informazione importante, che cosa si deve fare.
 83|Presentazione + domande (2+2 min)
-84|Prepari e tenga una breve presentazione sull'argomento (circa 2 minuti), poi risponda alle domande dell'esaminatrice. IA controlla il Suo testo e interpreta l'esaminatrice.
 85|Smalltalk (3 min)
-86|Una conversazione informale con un collega su un tema quotidiano. Guardi la conversazione di esempio, poi parli con IA.
 87|Trovare insieme una soluzione (4 min)
-88|Discute con il Suo partner un problema sul lavoro e cercate insieme una soluzione. Guardi il dialogo di esempio, poi parli con IA.
 89|Testi a–h
 90|Risposte a–f
 91|Nota del superiore
@@ -110,19 +95,14 @@
 117|Stop
 118|Controlla la lettera
 119|Scriva almeno 40 parole, così il controllo sarà utile.
-120|IA sta controllando la lettera in base ai criteri d'esame… di solito 30–90 secondi
 121|Mostra modello
 122|Nascondi modello
-123|Esempio di IA
-124|IA sta scrivendo un esempio…
 125|Salta la lettera
-126|Il controllo della lettera con IA non è disponibile in questa visualizzazione. Confronti il Suo testo con il modello e ripassi i Redemittel.
 127|fatto
 128|in parte
 129|no
 130|Mostra testo corretto
 131|Nascondi testo corretto
-132|Valutazione di IA
 133|approssimativo
 134|a livello di promozione
 135|ancora sotto il 60%
@@ -134,7 +114,6 @@
 142|Come si dice a livello B2
 143|Consigli
 144|Scriva ai Suoi colleghi nel forum: che cosa è previsto, vantaggi, svantaggi, la Sua opinione con motivazione. Scelga uno stile: ihr/euch oppure Sie, e non li mescoli.
-145|L'esempio dal file (tema «Fitnessraum») mostra la struttura. Per un Suo tema prema «Esempio di IA».
 146|Vengono controllate parole chiave e numeri. La formulazione può essere Sua; contano il contenuto e i numeri.
 147|↻ Di nuovo
 148|Appunto corretto ·
@@ -155,31 +134,22 @@
 163|Invia
 164|Valuta la mia conversazione
 165|Prima risponda almeno 2–3 volte.
-166|IA sta valutando la conversazione…
 167|Livello:
 168|Che cosa è andato bene
 169|Espressioni utili
 170|leggere le risposte ad alta voce
-171|La conversazione con IA non è disponibile qui. Si eserciti ad alta voce seguendo i punti e i Redemittel e confronti con il modello.
 172|Ctrl+Invio per inviare
 173|Dialogo di esempio
 174|A è Lei, B è il Suo partner. È una delle versioni possibili: prenda la struttura e le espressioni, ma parli con parole Sue.
-175|Conversazione con il partner (IA)
-176|Partner (IA)
 177|Inizia la conversazione
 178|Conversazione di esempio
 179|A è Lei, B è l'altra persona. Prenda le espressioni e la struttura, e risponda parlando di sé.
-180|Conversazione con l'interlocutore (IA)
-181|Interlocutore (IA)
 182|Presentazione di esempio
 183|Struttura di esempio: saluto e scaletta, parte centrale con esempi, opinione, conclusione. Il Suo testo deve parlare di Lei.
-184|Prepari un intervento di circa 2 minuti (150–260 parole) sul tema e su questi punti. Poi lo legga ad alta voce; nell'esame parla a braccio. IA controlla il testo, poi pone domande come un'esaminatrice.
 185|Una versione possibile. Può anche ascoltarla qui sotto.
 186|Domande dell'esaminatrice (2 minuti)
-187|Esaminatrice (IA)
 188|Fai domande sulla mia presentazione
 189|dal Suo file
-190|esempio di IA, non dal file
 191|Copia
 192|Copiato
 193|Non riuscito
@@ -217,7 +187,6 @@
 231|Altro →
 232|🎲 Esercizio casuale
 233|Trainer per i ticket d'esame
-234|Tutte le varianti per parte d’esame: Lesen, Hören con audio, Sprachbausteine, Telefonnotiz, lettere controllate dall’IA e Sprechen con un partner.
 235|✍ Scrivi lettere
 236|📖 Da imparare a memoria
 237|Esame di prova
@@ -273,7 +242,6 @@
 292|Lettera 21
 293|Forum 58
 294|: non valutato
-295|Una variante casuale di ogni parte, come nell'esame vero: le risposte vengono controllate alla fine della parte, ogni audio viene riprodotto una sola volta, la trascrizione è nascosta. Le lettere le controlla IA; se non ha tempo, può saltare una lettera.
 296|Tempo d'esame
 297|Lesen + Lesen und Schreiben: 65 minuti · Hören + Hören und Schreiben: 25 minuti · Sprachbausteine + Schreiben: 35 minuti. In totale 125 minuti. Il timer di ogni blocco parte con la sua prima parte; tra un blocco e l'altro puoi fare una pausa.
 298|Avvia l'esame
@@ -286,7 +254,6 @@
 307|Risultato
 308|Risultato dell'esame di prova
 311|. Le lettere non valutate contano come 0.
-312|Sprechen (altri 60 punti) non viene conteggiato qui: lo eserciti nella sezione Sprechen con IA.
 313|Nuovo esame di prova
 314|I miei errori
 315|Come all'esame: prima di iniziare compila i tuoi dati sul foglio delle risposte. Compariranno nell'intestazione di ogni pagina del foglio.
@@ -458,11 +425,8 @@ x26|Ora
 x27|Classifica generale
 x28|I punti si accumulano dalla registrazione e non scadono mai
 x29|Accumula punti nel tempo e confrontati con gli altri studenti. Partecipano gli studenti con progressi nel cloud.
-x30|Il trainer è un progetto di volontariato e resta gratuito. Solo l'IA costa: ogni sua risposta si paga tramite l'API. Per questo l'accesso completo all'IA è aperto a chi dà un contributo simbolico. Per ottenerlo, registrati nel cloud (scheda: e-mail e password) e scrivi su WhatsApp. Lì ti spiegheranno come versare il contributo. Dopo la conferma si apriranno tutti gli strumenti e potrai prepararti pienamente all'esame.
-x31|L'e-mail serve per la verifica: invia lo stesso indirizzo all'insegnante su WhatsApp. L'IA è disponibile dopo la verifica e un contributo simbolico ai costi dell'API.
 x32|Inserisci un'e-mail: serve per salvare i progressi nel cloud e per la verifica.
 r29|Da {~1}
-r30|Il trainer è un progetto di volontariato e resta gratuito. Solo l'IA costa: ogni sua risposta si paga tramite l'API. Per questo l'accesso completo all'IA è aperto a chi dà un contributo simbolico. Per ottenerlo, registrati nel cloud (scheda: e-mail e password) e scrivi su WhatsApp: {1}. Lì ti spiegheranno come versare il contributo. Dopo la conferma si apriranno tutti gli strumenti e potrai prepararti pienamente all'esame.
 x33|Registrazione via e-mail: inserisci la tua e-mail e una password. I tuoi progressi vengono salvati nel cloud; su un altro dispositivo bastano la stessa e-mail e la stessa password.
 x34|Registrazione e accesso con e-mail e password. Dopo la registrazione riceverai un'e-mail di conferma. L'accesso al trainer si apre dopo l'autorizzazione dell'insegnante: contattalo via WhatsApp o per telefono. Nome e cognome servono solo per la classifica e sono facoltativi.
 x35|Inserisci un'e-mail valida: serve per la registrazione e l'accesso.
@@ -522,10 +486,7 @@ x88|Indietro
 x89|Prezzo dell'abbonamento
 x90|Trainer
 x91|mese
-x92|Tutte le attività d'esame, correzione delle risposte, lavoro sugli errori e classifica del gruppo. Senza IA.
 x93|Preparazione migliore
-x94|Trainer + IA
-x95|Tutto il pacchetto «Trainer» più l'IA che corregge compiti, lettere e risposte orali e ti aiuta a prepararti meglio all'esame.
 x96|Conferma l'e-mail: apri il messaggio e clicca sul link.
 x97|Scrivi all'amministratore su WhatsApp.
 x98|Per favore non chiamare: invia un messaggio per chiedere l'accesso. Indica cognome, nome, e-mail di registrazione e il pacchetto scelto.
@@ -538,7 +499,6 @@ x104|Gruppo aperto: studio da solo, senza insegnante
 x105|Il periodo di prova è terminato
 x106|L'abbonamento è scaduto
 x107|L'accesso è chiuso, i tuoi progressi sono salvati.
-x108|Per continuare paga 5 € al mese (senza IA) o 10 € al mese (con IA) e scrivi all'amministratore su WhatsApp.
 x109|Per favore non chiamare, solo un messaggio.
 x110|Paga online: l'accesso si apre subito dopo il pagamento.
 x111|Pagamento ricevuto, l'accesso è aperto.
@@ -558,7 +518,6 @@ x124|Invia uno screenshot del pagamento. L'amministratore lo controlla e apre l'
 x125|Attiva il mio accesso
 x126|Altro
 x127|Controllo gratuito
-x128|Il controllo gratuito funziona per tutti, senza IA. Il controllo con l’IA (grammatica, livello B2, versione corretta) fa parte del piano «Trainer + IA», 10 € al mese.
 x129|Il browser non ha consentito il riconoscimento vocale. Su iPhone e Mac attiva la dettatura (Impostazioni → Tastiera → Dettatura) oppure scrivi la risposta.
 x130|Il browser non riconosce il tedesco. Apri Chrome, Edge o Safari.
 x131|Nella frase secondaria (weil, dass, obwohl, wenn …) il verbo coniugato va alla fine.
@@ -573,7 +532,6 @@ x139|Aggiungi frasi secondarie: weil, dass, obwohl, wenn. Sono un segno del live
 x140|L’accesso al microfono è bloccato. Consenti il microfono per questo sito (icona del lucchetto o del microfono nella barra degli indirizzi) e premi di nuovo il pulsante.
 x141|Qui serve l’articolo: in + dem = im (oppure ins).
 x142|Qui serve un verbo riflessivo: ich freue mich, ich interessiere mich.
-x143|L’IA controlla la risposta secondo i criteri d’esame… di solito 30–90 secondi
 x144|Nessun microfono trovato. Collega un microfono o chiudi il programma che lo sta usando.
 x145|Si può migliorare
 x146|Premi «Parla» e rispondi in tedesco, oppure scrivi qui la risposta…
@@ -585,20 +543,13 @@ x151|Ripetizioni
 x152|Prova per esempio:
 x153|Dopo i verbi modali l’infinito va senza zu.
 x154|Controlla gratis
-x155|Controlla con l’IA
-x156|Il controllo con l’IA non è disponibile in questa visualizzazione. Usa il controllo gratuito e confronta la risposta con il modello.
-x157|Controllo basato su regole: punti del compito, Redemittel, connettivi, lunghezza, ripetizioni ed errori tipici. Non controlla tutta la grammatica: lo fa l’IA.
 x158|Punti del compito (per parole chiave)
 x159|Il riconoscimento si è interrotto con un errore. Premi di nuovo il microfono o scrivi la risposta.
 x160|Il riconoscimento vocale ora non funziona: nessuna connessione al servizio del browser. In Brave, Opera e alcuni altri browser è disattivato. Apri Chrome, Edge o Safari oppure scrivi la risposta.
-x161|Parla del tema per circa 2 minuti (150–260 parole) seguendo questi punti. Premi «Parla» e parla liberamente come all’esame: la voce diventa testo. Poi controlla la risposta gratis o con l’IA, e l’esaminatore IA ti farà delle domande.
 x162|Connettivi e frasi secondarie
 x163|Ancora nessun connettivo.
 x164|Sinonimi:
-x165|Di’ la tua parte della conversazione: rispondi a ogni punto, racconta la tua esperienza e fai 1–2 domande all’interlocutore. Qui sotto puoi parlare con l’interlocutore IA.
-x166|Di’ la tua parte della conversazione: una proposta per ogni punto, il motivo, una risposta a una possibile obiezione e alla fine una proposta per mettervi d’accordo. Qui sotto puoi esercitarti nel dialogo con il partner IA.
 x167|Di’ almeno 15 parole, così il controllo sarà utile.
-x168|Di’ almeno 25 parole, così il controllo con l’IA sarà utile.
 x169|Parole utili dal modello
 x170|Parole riempitive:
 x171|Parola due volte di seguito:
@@ -608,7 +559,6 @@ x174|Buona risposta
 x175|Obiettivo per B2:
 x176|Questo punto manca nella risposta. Di’ almeno 1–2 frasi su di esso.
 x177|Questo browser non sa trasformare la voce in testo (per esempio Firefox). Apri la pagina in Chrome, Edge o Safari oppure, per ora, scrivi la risposta.
-x178|senza IA · indicativo
 x179|parole
 x180|parole al minuto
 x181|obiettivo
@@ -781,7 +731,6 @@ x347|I · Svolgimento del compito
 x348|II · Coerenza e forma
 x349|III · Grammatica e ortografia
 x350|IV · Lessico e frasi
-x351|Controllo della lettera senza IA
 x352|Controllo con regole e dizionario. Non valuta il senso né trova tutti gli errori: l'esaminatore può dare punti diversi.
 x353|caratteri con spazi
 x354|caratteri senza spazi
@@ -826,7 +775,6 @@ x392|Conoscenze sufficienti: prova sicura
 x393|Conoscenze sufficienti per superare questa parte
 x394|Per ora al limite: esercitatevi ancora
 x395|Non ancora sufficiente per superare
-x396|Valutazione della conversazione senza IA
 x397|Valutazione a regole: non controlla pronuncia né senso. L'esaminatore può dare punti diversi.
 x398|parole in tedesco
 x399|connettivi diversi
@@ -842,14 +790,9 @@ x408|Ho finito la presentazione
 x409|Suggerimento
 x410|🔊 Ripeti
 x411|Termina e valuta
-x412|Interlocutore virtuale (senza IA)
 x413|Rispondete a voce o per iscritto, in tedesco. L'interlocutore segue i punti del compito, chiede chiarimenti e obietta secondo un copione e alla fine valuta la conversazione.
 x414|caratteri
 x415|Scrivete almeno 15 parole perché il controllo sia utile.
-x416|Controlla la lettera senza IA
-x417|Il controllo senza IA è per tutti: struttura, incarichi, ortografia, grammatica e punteggiatura. L'IA valuta inoltre il senso e riscrive il testo.
-x418|Il controllo con IA non è disponibile qui. Usate il controllo senza IA e confrontate con il modello.
-x419|Una versione casuale di ogni parte, come all'esame: le risposte si controllano a fine parte, ogni audio si sente una volta, il testo è nascosto. Le lettere si controllano con o senza IA e nello Sprechen parla con voi un interlocutore virtuale. Ogni parte si può saltare.
 x420|Dopo la parte scritta c'è lo Sprechen: circa 16 minuti. Per rispondere a voce aprite la pagina in Chrome, Edge o Safari e consentite il microfono.
 x421|Esame orale: un interlocutore virtuale sostituisce il partner e l'esaminatore. Rispondete ad alta voce, come all'esame.
 x422|Scioltezza, grammatica, lessico
@@ -861,10 +804,7 @@ x427|Servono 144 punti su 240 e 36 in ogni parte (una può essere 24–36). Guar
 x428|Servono 36 punti in ogni parte (una può essere 24–36). Guardate «Errori» e ripassate le parti deboli.
 x429|non valutato
 x430|Le parti non valutate contano 0.
-x431|Il controllo senza IA e l'interlocutore virtuale assegnano punti con regole: è un'indicazione, non il voto di un esaminatore.
 x432|Lo Sprechen (altri 60 punti) non è stato svolto, quindi il risultato riguarda solo la parte scritta.
-x433|Leggete la nota del responsabile e la mail del cliente e scrivete voi la risposta. Il controllo senza IA mostra errori e struttura; l'IA valuta inoltre il senso e il livello B2.
-x434|Scrivete un post sul forum interno: i fatti, i pro, i contro, la vostra opinione. Potete controllare il testo con o senza IA.
 x435|Hai esposto la tua opinione in modo articolato
 x436|L'opinione è sostenuta da un motivo e un esempio
 x437|Hai risposto all'obiezione dell'interlocutore
@@ -882,3 +822,60 @@ x448|Mostra traduzione
 x449|Nascondi traduzione
 x450|Temi d'esame con modelli: una conversazione di quattro interventi lunghi, con audio e traduzione a richiesta. A apre la conversazione, B risponde.
 x451|Impossibile caricare la traduzione. Tocca di nuovo
+x452|Ancora sotto il 60%. Guarda gli errori e ripeti queste domande.
+x453|Scrivi tu, il trainer controlla
+x454|Leggi la nota del capo e la lettera del cliente e scrivi tu la risposta. Il trainer controlla struttura, richieste ed errori.
+x455|Scrivi un post nel forum aziendale: cosa è successo, vantaggi, svantaggi, la tua opinione. Il trainer controlla struttura ed errori.
+x456|Prepara ed esponi una breve presentazione sul tema (circa 2 minuti), poi rispondi alle domande dell'esaminatore. Il trainer controlla la tua risposta e l'esaminatore virtuale fa le domande.
+x457|Con un partner discutete un problema di lavoro e cercate insieme una soluzione. Guarda il dialogo di esempio, poi esercitati con il partner virtuale.
+x458|Controlla la risposta
+x459|Il trainer controlla struttura, svolgimento delle richieste, ortografia, grammatica e punteggiatura. Il voto è indicativo.
+x460|Il trainer controlla i punti della consegna, le Redemittel, i connettivi, la lunghezza e gli errori tipici. Il voto è indicativo.
+x461|Di' la tua parte della conversazione: una proposta per ogni punto, un motivo, una risposta a una possibile obiezione e infine una proposta di accordo. Sotto puoi esercitarti con il partner virtuale.
+x462|Parla del tema per circa 2 minuti (150–260 parole) seguendo questi punti. Premi «Parla» e parla liberamente, come all'esame: il parlato diventa testo. Poi controlla la risposta; l'esaminatore virtuale qui sotto farà le domande.
+x463|Controllo della risposta
+x464|Controllo basato su regole: punti della consegna, Redemittel, connettivi, lunghezza, ripetizioni ed errori tipici. È un'indicazione, non il voto di un esaminatore.
+x465|Controllo della lettera
+x466|Valutazione della conversazione
+x467|Interlocutore virtuale
+x468|Accesso chiuso
+x469|Accesso illimitato
+x470|Ore e minuti rimasti
+x471|Giorni rimasti
+x472|Accesso di prova fino al
+x473|Abbonamento valido fino al
+x474|Il tuo abbonamento sta per scadere
+x475|Il giorno di prova è finito
+x476|Per continuare a usare la piattaforma, ricarica 5 €. I tuoi progressi sono salvati.
+x477|Per non interrompere l'accesso, ricarica 5 € in anticipo.
+x478|Paga 5 € con PayPal: l'importo è già inserito.
+x479|Invia all'amministratore uno screenshot del pagamento su WhatsApp. Solo messaggi, per favore, non chiamare.
+x480|L'amministratore verifica il pagamento e apre l'accesso per 1 mese.
+x481|1 mese
+x482|Ricarica 5 €
+x483|Ho pagato
+x484|Il pagamento non è ancora confermato.
+x485|Il mio account
+x486|In attesa di pagamento
+x487|Accesso di prova
+x488|Accesso aperto
+x489|Le mie sezioni d'esame
+x490|I miei dati e uscita
+x491|Tutte le varianti per parte d'esame: Lesen, Hören con audio, Sprachbausteine, Telefonnotiz, lettere con correzione automatica e Sprechen con un partner virtuale.
+x492|Una variante casuale di ogni parte, come al vero esame: le risposte si controllano alla fine della parte, ogni audio suona una volta, la trascrizione è nascosta. Le lettere sono corrette automaticamente e in Sprechen parla con te un partner virtuale. Ogni parte si può saltare.
+x493|Il trainer e il partner virtuale assegnano i punti secondo regole: è un'indicazione, non il voto di un esaminatore.
+x494|Dopo la registrazione riceverai un'e-mail. Clicca sul link e il trainer si apre.
+x495|Conferma la tua e-mail
+x496|Abbiamo inviato un'e-mail a:
+x497|Apri la posta e trova la nostra e-mail.
+x498|Clicca sul link nell'e-mail.
+x499|Torna qui: il trainer si apre da solo.
+x500|Nessuna e-mail? Controlla la cartella spam.
+x501|L'e-mail non è ancora confermata.
+x502|Ho confermato l'e-mail
+x503|L'e-mail è stata inviata di nuovo.
+x504|Non è stato possibile inviare l'e-mail. Riprova tra qualche minuto.
+x505|Invia di nuovo l'e-mail
+x506|L'accesso è ancora chiuso
+x507|Scrivi all'amministratore per farti aprire l'accesso.
+x508|L'accesso non è ancora aperto.

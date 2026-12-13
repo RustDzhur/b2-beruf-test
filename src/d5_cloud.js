@@ -117,7 +117,7 @@ async function cloudConnect(c, password, opt) {
   if (legacy) {
     try { await fetch("/api/link-email", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.idToken }, body: JSON.stringify({ email }) }); } catch {}
   }
-  // confirmation letter; its link leads back to the waiting screen with the WhatsApp request and the prices
+  // confirmation letter; its link leads back to the site, which then opens
   if (created) {
     const send = extra => fbReq("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: a.idToken, ...extra });
     try { await send({ continueUrl: location.origin + "/#home" }); store.set("mailsent", email); }
@@ -138,9 +138,16 @@ async function cloudGroupRequest(name, email) {
 }
 async function cloudResetPw(email) { await fbReq("sendOobCode", { requestType: "PASSWORD_RESET", email }); }
 
-// access to the trainer: only after the teacher approved the account in /admin (server checks Firestore `verified`)
+// access to the trainer: the server decides (GET /api/access): confirmed e-mail, then one free day, then paid months
 cloud.ok = store.get("approved", false) === true; cloud.contact = store.get("contact", ""); cloud.pay = store.get("pay", "");
-cloud.sub = store.get("sub", null); cloud.expired = false;
+cloud.sub = store.get("sub", null); cloud.expired = false; cloud.needMail = false; cloud.owner = false;
+// the confirmation letter once more (the link leads back to the site)
+async function cloudResendMail() {
+  const idToken = await fbToken();
+  const send = extra => fbReq("sendOobCode", { requestType: "VERIFY_EMAIL", idToken, ...extra });
+  try { await send({ continueUrl: location.origin + "/#home" }); }
+  catch (e) { if (/TOO_MANY_ATTEMPTS/.test(e.msg || "")) throw e; await send({}); }
+}
 // a paid month or a trial that ran out closes the trainer at once, even offline or in a tab that stayed open
 function cloudTermOver() {
   const t = cloud.sub;
@@ -159,6 +166,7 @@ async function cloudAccess() {
     if (j.verified === true || j.verified === false) {
       cloud.ok = j.verified; store.set("approved", j.verified); cloud.expired = j.expired === true;
       cloud.sub = j.sub || null; store.set("sub", cloud.sub);
+      cloud.needMail = j.needMail === true; cloud.owner = j.owner === true;
     }
   } catch {} // offline: keep the last known answer (but a known end date still closes the trainer)
   cloudTermOver();
@@ -175,10 +183,11 @@ function cloudWatch(onChange) {
   let endTimer = null;
   const recheck = async () => {
     if (!cloud.s) return;
-    const was = cloud.ok;
+    const state = () => [cloud.ok, cloud.expired, cloud.needMail, cloud.sub && cloud.sub.until].join("|");
+    const was = state();
     await cloudAccess();
     plan();
-    if (cloud.ok !== was) onChange();
+    if (state() !== was) onChange();
   };
   // a timer exactly at the end of the term (setTimeout is limited to ~24 days; the periodic check covers the rest)
   const plan = () => {
@@ -199,7 +208,7 @@ function cloudOff(wipe) {
   if (wipe) SYNC_KEYS.forEach(k => { try { localStorage.removeItem("dtb." + k); } catch {} });
   try { localStorage.removeItem("dtb.cloud"); localStorage.removeItem("dtb.syncts"); } catch {}
   try { localStorage.removeItem("dtb.approved"); localStorage.removeItem("dtb.sub"); } catch {}
-  cloud.s = null; cloud.id = null; cloud.ok = false; cloud.sub = null; cloud.expired = false;
+  cloud.s = null; cloud.id = null; cloud.ok = false; cloud.sub = null; cloud.expired = false; cloud.needMail = false; cloud.owner = false; cloud.checked = false;
 }
 function cloudBoot(then) {
   if (!cloud.s) return;

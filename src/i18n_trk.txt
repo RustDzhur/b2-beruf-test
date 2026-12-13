@@ -1,18 +1,10 @@
-0|Bu sayfanın yapay zekâ kullanmasına izin vermediniz. Otomatik cevap kontrolü bunsuz da çalışır.
-1|yapay zekâ bu hesap için kullanılamıyor.
 2|Art arda çok fazla istek gönderildi veya limit doldu. Biraz sonra tekrar deneyin.
 3|Oturumun süresi doldu. claude.ai'de yeniden giriş yapın ve sayfayı yenileyin.
 4|Cevap beklenmedik bir biçimde geldi. Düğmeye tekrar basın.
-5|yapay zekâ bu isteğe cevap vermedi. Metni değiştirin.
 6|Metin çok uzun. Kısaltın.
 7|İstek durduruldu.
 8|Yerel sunucuyla bağlantı yok. npm start çalışıyor mu?
 9|API anahtarı kabul edilmiyor. OPENAI_API_KEY değerini kontrol edin.
-10|yapay zekâ bir hata bildirdi. Tekrar deneyin.
-11|yapay zekâ ulaşılamadı. Tekrar deneyin.
-12|yapay zekâ düşünüyor…
-13|yapay zekâ kontrolü kapalı: API anahtarı ayarlanmamış. Sunucuyu durdurun ve şöyle başlatın: OPENAI_API_KEY=sk-ant-... npm start (anahtarı platform.openai.com adresinde oluşturabilirsiniz). Veya mektupları claude.ai üzerindeki çevrimiçi sürümde yazın; orada kontrol anahtarsız çalışır.
-14|yapay zekâ ile kontrol bu görünümde kullanılamıyor. Sayfayı claude.ai üzerinde açın ve sorulduğunda yapay zekâ erişimine izin verin.
 15|▶ Oynat
 16|konuşmacı: Microsoft nöral ses
 17|Bu tarayıcı metni sesli okuyamıyor. Sayfayı Chrome veya Edge'de açın ya da transkripti okuyun.
@@ -38,7 +30,6 @@
 38|Cevap:
 39|Yanlış · doğru:
 40|Cevap yok · doğru:
-41|yapay zekâ soruyu analiz ediyor…
 43|Bu, geçme seviyesidir (%60 ve üzeri).
 44|Hâlâ %60'ın altında. Hatalara bakın ve "Neden?" düğmesine basın.
 45|↻ Baştan başla
@@ -58,10 +49,7 @@
 60|Yöneticinin notu ve müşterinin mektubu
 62|Yöneticinin notunu ve müşterinin mektubunu okuyun ve 19. ve 20. soruları cevaplayın.
 63|Müşteriye mektup (Beschwerde)
-64|Kendiniz yazarsınız, yapay zekâ kontrol eder
-65|Yöneticinin notunu ve müşterinin mektubunu okuyun ve müşteriye cevabı kendiniz yazın. yapay zekâ dilbilgisini, cümle yapısını ve B2 seviyesini kontrol eder.
 66|Forumda görüş: Kendiniz yazarsınız
-67|Şirket içi foruma bir mesaj yazın: ne oldu, artıları, eksileri, görüşünüz. yapay zekâ metni kontrol eder.
 68|Boşluklar: a–j kelimeleri
 69|Hangi kelime (a–j) boşluğa uyuyor? Her kelime yalnızca bir kez kullanılır, bazıları fazladır.
 70|Boşluklar: a, b veya c
@@ -77,11 +65,8 @@
 81|Telefon mesajından not
 82|Mesajı dinleyin ve notu doldurun: ad, telefon, önemli bilgi, yapılması gereken.
 83|Sunum + sorular (2+2 dk.)
-84|Konu hakkında kısa bir sunum hazırlayın ve yapın (yaklaşık 2 dakika), sonra sınav görevlisinin sorularını cevaplayın. yapay zekâ metninizi kontrol eder ve sınav görevlisini canlandırır.
 85|Smalltalk (3 dk.)
-86|Bir iş arkadaşıyla günlük bir konuda rahat bir sohbet. Örnek konuşmaya bakın, sonra yapay zekâ ile konuşun.
 87|Birlikte çözüm bulma (4 dk.)
-88|Partnerinizle iş yerindeki bir sorunu tartışır ve birlikte çözüm ararsınız. Örnek diyaloğa bakın, sonra yapay zekâ ile konuşun.
 89|Metinler a–h
 90|Cevaplar a–f
 91|Yöneticinin notu
@@ -110,19 +95,14 @@
 117|Dur
 118|Mektubu kontrol et
 119|En az 40 kelime yazın, o zaman kontrol işe yarar.
-120|yapay zekâ mektubu sınav kriterlerine göre kontrol ediyor… genellikle 30–90 saniye
 121|Örneği göster
 122|Örneği gizle
-123|yapay zekâ örnek
-124|yapay zekâ bir örnek yazıyor…
 125|Mektubu atla
-126|yapay zekâ ile mektup kontrolü bu görünümde kullanılamıyor. Metninizi örnekle karşılaştırın ve Redemittel'i gözden geçirin.
 127|yapıldı
 128|kısmen
 129|hayır
 130|Düzeltilmiş metni göster
 131|Düzeltilmiş metni gizle
-132|yapay zekâ değerlendirmesi
 133|yaklaşık
 134|geçme seviyesinde
 135|hâlâ %60'ın altında
@@ -134,7 +114,6 @@
 142|B2 seviyesinde bunu böyle söylersiniz
 143|İpuçları
 144|Forumda iş arkadaşlarınıza bir mesaj yazın: ne planlanıyor, artıları, eksileri, gerekçeli görüşünüz. Bir üslup seçin: ihr/euch veya Sie, ve ikisini karıştırmayın.
-145|Dosyadaki örnek (konu "fitness odası") yapıyı gösterir. Kendi konunuz için "yapay zekâ örnek" düğmesine basın.
 146|Anahtar kelimeler ve sayılar kontrol edilir. İfade size ait olabilir; anlam ve sayılar önemlidir.
 147|↻ Yeni
 148|Doğru not ·
@@ -155,31 +134,22 @@
 163|Gönder
 164|Konuşmamı değerlendir
 165|Önce en az 2–3 kez cevap verin.
-166|yapay zekâ konuşmayı değerlendiriyor…
 167|Seviye:
 168|İyi giden noktalar
 169|Faydalı ifadeler
 170|cevapları sesli oku
-171|yapay zekâ ile konuşma burada kullanılamıyor. Maddelere ve Redemittel'e göre yüksek sesle alıştırma yapın ve örnekle karşılaştırın.
 172|Göndermek için Ctrl+Enter
 173|Örnek diyalog
 174|A siz, B partnerinizdir. Bu olası bir versiyondur: Yapıyı ve ifadeleri alın, ama kendi sözlerinizle konuşun.
-175|Partnerle konuşma (yapay zekâ)
-176|Partner (yapay zekâ)
 177|Konuşmayı başlat
 178|Örnek konuşma
 179|A siz, B karşınızdaki kişidir. İfadeleri ve yapıyı alın, kendiniz hakkında cevap verin.
-180|Karşınızdaki kişiyle konuşma (yapay zekâ)
-181|Konuşma partneri (yapay zekâ)
 182|Örnek sunum
 183|Örnek yapı: selamlama ve ana hatlar, örneklerle ana bölüm, görüş, sonuç. Metniniz sizinle ilgili olmalı.
-184|Konu ve bu maddeler hakkında yaklaşık 2 dakikalık (150–260 kelime) bir konuşma hazırlayın. Sonra yüksek sesle okuyun; sınavda serbest konuşursunuz. yapay zekâ metni kontrol eder, sonra bir sınav görevlisi gibi sorular sorar.
 185|Olası bir versiyon. Aşağıdan dinleyebilirsiniz de.
 186|Sınav görevlisinin soruları (2 dakika)
-187|Sınav görevlisi (yapay zekâ)
 188|Sunumumla ilgili soru sor
 189|dosyanızdan
-190|yapay zekâ örnek, dosyadan değil
 191|Kopyala
 192|Kopyalandı
 193|Başarısız
@@ -217,7 +187,6 @@
 231|Daha fazla →
 232|🎲 Rastgele görev
 233|Sınav biletleri için antrenör
-234|Sınav bölümlerine göre tüm varyantlar: Lesen, sesli Hören, Sprachbausteine, Telefonnotiz, yapay zekâ tarafından kontrol edilen mektuplar ve partnerle Sprechen.
 235|✍ Mektup yaz
 236|📖 Ezberle
 237|Deneme sınavı
@@ -273,7 +242,6 @@
 292|Mektup 21
 293|Forum 58
 294|: değerlendirilmedi
-295|Gerçek sınavdaki gibi her bölümden rastgele bir varyant: Cevaplar bölümün sonunda kontrol edilir, her ses bir kez oynatılır, transkript gizlidir. Mektupları yapay zekâ kontrol eder; vaktiniz yoksa bir mektubu atlayabilirsiniz.
 296|Sınav süresi
 297|Lesen + Lesen und Schreiben: 65 dakika · Hören + Hören und Schreiben: 25 dakika · Sprachbausteine + Schreiben: 35 dakika. Toplam 125 dakika. Her bloğun sayacı ilk bölümüyle başlar; bloklar arasında ara verebilirsiniz.
 298|Sınavı başlat
@@ -286,7 +254,6 @@
 307|Sonuç
 308|Deneme sınavı sonucu
 311|. Değerlendirilmeyen mektuplar 0 sayılır.
-312|Sprechen (60 puan daha) burada sayılmaz: Bunu Sprechen bölümünde yapay zekâ ile alıştırın.
 313|Yeni deneme sınavı
 314|Hatalarım
 315|Sınavdaki gibi: başlamadan önce cevap kâğıdındaki bilgilerinizi doldurun. Bunlar cevap kâğıdının her sayfasının başında görünecek.
@@ -458,11 +425,8 @@ x26|Şimdi
 x27|Genel sıralama
 x28|Puanlar kayıttan itibaren birikir ve asla silinmez
 x29|Zamanla puan biriktirin ve kendinizi diğer öğrencilerle karşılaştırın. Bulut ilerlemesi olan öğrenciler katılır.
-x30|Eğitmen gönüllü bir projedir ve ücretsiz kalır. Yalnızca yapay zekâ para gerektirir: verdiği her yanıt için API ücreti ödenir. Bu yüzden yapay zekâya tam erişim, buna sembolik bir katkı sağlayanlara açılır. Erişim için bulutta kayıt olun (form: e-posta ve şifre) ve WhatsApp'tan yazın. Katkıyı nasıl yapacağınızı orada size anlatacaklar. Onaylandıktan sonra tüm araçlar açılır ve sınava tam olarak hazırlanabilirsiniz.
-x31|E-posta doğrulama için gereklidir: aynı adresi WhatsApp'tan öğretmene gönderin. Yapay zekâ, doğrulamadan ve API maliyetine sembolik bir katkıdan sonra kullanılabilir.
 x32|E-posta girin: ilerlemeyi bulutta saklamak ve doğrulama için gereklidir.
 r29|{~1} itibaren
-r30|Eğitmen gönüllü bir projedir ve ücretsiz kalır. Yalnızca yapay zekâ para gerektirir: verdiği her yanıt için API ücreti ödenir. Bu yüzden yapay zekâya tam erişim, buna sembolik bir katkı sağlayanlara açılır. Erişim için bulutta kayıt olun (form: e-posta ve şifre) ve WhatsApp'tan yazın: {1}. Katkıyı nasıl yapacağınızı orada size anlatacaklar. Onaylandıktan sonra tüm araçlar açılır ve sınava tam olarak hazırlanabilirsiniz.
 x33|E-posta ile kayıt: e-posta adresinizi ve bir şifre girin. İlerlemeniz bulutta saklanır; başka bir cihazda aynı e-posta ve şifreyi girmeniz yeterlidir.
 x34|E-posta ve şifre ile kayıt ve giriş. Kayıttan sonra bir onay e-postası alacaksınız. Eğitmene erişim öğretmen onayladıktan sonra açılır: öğretmenle WhatsApp veya telefonla iletişime geçin. Ad ve soyad yalnızca sıralama için kullanılır ve isteğe bağlıdır.
 x35|Geçerli bir e-posta girin: kayıt ve giriş onunla yapılır.
@@ -522,10 +486,7 @@ x88|Geri
 x89|Abonelik ücreti
 x90|Alıştırma
 x91|ay
-x92|Tüm sınav görevleri, cevap kontrolü, hata çalışması ve grup sıralaması. Yapay zekâ olmadan.
 x93|En iyi hazırlık
-x94|Alıştırma + yapay zekâ
-x95|“Alıştırma” paketindeki her şey ve ödevlerinizi, mektuplarınızı ve sözlü cevaplarınızı kontrol eden, sınava daha iyi hazırlanmanıza yardım eden yapay zekâ.
 x96|E-postanızı onaylayın: mesajı açıp bağlantıya tıklayın.
 x97|Yöneticiye WhatsApp'tan yazın.
 x98|Lütfen aramayın: erişim isteyen bir mesaj gönderin. Soyadınızı, adınızı, kayıt e-postanızı ve seçtiğiniz paketi yazın.
@@ -538,7 +499,6 @@ x104|Açık grup: kendi başıma, öğretmensiz çalışıyorum
 x105|Deneme süreniz sona erdi
 x106|Aboneliğiniz sona erdi
 x107|Erişim kapandı, ilerlemeniz kayıtlı.
-x108|Devam etmek için ayda 5 € (yapay zekâsız) veya ayda 10 € (yapay zekâlı) ödeyin ve yöneticiye WhatsApp'tan yazın.
 x109|Lütfen aramayın, sadece mesaj gönderin.
 x110|Çevrimiçi ödeyin: erişim ödemeden hemen sonra açılır.
 x111|Ödeme alındı, erişim açık.
@@ -558,7 +518,6 @@ x124|Ödemenin ekran görüntüsünü gönderin. Yönetici kontrol edip erişimi
 x125|Erişimimi aç
 x126|Daha fazla
 x127|Ücretsiz kontrol
-x128|Ücretsiz kontrol herkes için, yapay zekâ olmadan çalışır. Yapay zekâ kontrolü (dilbilgisi, B2 seviyesi, düzeltilmiş metin) «Eğitmen + Yapay Zekâ» paketine dahildir, ayda 10 €.
 x129|Tarayıcı konuşma tanımaya izin vermedi. iPhone ve Mac'te Dikte'yi açın (Ayarlar → Klavye → Dikte) ya da cevabınızı yazın.
 x130|Tarayıcı Almancayı tanımıyor. Chrome, Edge veya Safari'yi açın.
 x131|Yan cümlede (weil, dass, obwohl, wenn …) çekimli fiil sona gelir.
@@ -573,7 +532,6 @@ x139|Yan cümleler ekleyin: weil, dass, obwohl, wenn. Bu B2 seviyesinin işareti
 x140|Mikrofon erişimi engellendi. Bu site için mikrofona izin verin (adres çubuğundaki kilit veya mikrofon simgesi) ve düğmeye tekrar basın.
 x141|Burada artikel gerekir: in + dem = im (veya ins).
 x142|Burada dönüşlü fiil gerekir: ich freue mich, ich interessiere mich.
-x143|Yapay zekâ cevabı sınav ölçütlerine göre kontrol ediyor… genellikle 30–90 saniye
 x144|Mikrofon bulunamadı. Bir mikrofon bağlayın veya onu kullanan programı kapatın.
 x145|Daha iyi olabilir
 x146|«Konuş»a basın ve Almanca cevap verin ya da cevabınızı buraya yazın…
@@ -585,20 +543,13 @@ x151|Tekrarlar
 x152|Örneğin şunu deneyin:
 x153|Modal fiillerden sonra mastar zu olmadan gelir.
 x154|Ücretsiz kontrol et
-x155|Yapay zekâ ile kontrol et
-x156|Bu görünümde yapay zekâ ile cevap kontrolü kullanılamıyor. Ücretsiz kontrolü kullanın ve cevabınızı örnekle karşılaştırın.
-x157|Kurallara dayalı kontrol: görev maddeleri, Redemittel, bağlaçlar, uzunluk, tekrarlar ve tipik hatalar. Dilbilgisinin tamamını kontrol etmez: bunu yapay zekâ yapar.
 x158|Görev maddeleri (anahtar kelimelere göre)
 x159|Tanıma bir hatayla durdu. Mikrofona tekrar basın veya cevabınızı yazın.
 x160|Konuşma tanıma şu anda çalışmıyor: tarayıcının hizmetiyle bağlantı yok. Brave, Opera ve bazı başka tarayıcılarda kapalıdır. Chrome, Edge veya Safari'yi açın ya da cevabınızı yazın.
-x161|Bu maddelere göre konu hakkında yaklaşık 2 dakika (150–260 kelime) konuşun. «Konuş»a basın ve sınavdaki gibi serbestçe konuşun: konuşmanız metne dönüşür. Sonra cevabı ücretsiz veya yapay zekâ ile kontrol edin; yapay zekâ sınav görevlisi sorular sorar.
 x162|Bağlaçlar ve yan cümleler
 x163|Henüz bağlaç yok.
 x164|Eş anlamlılar:
-x165|Konuşmadaki kendi bölümünüzü söyleyin: her maddeye cevap verin, kendi deneyiminizi anlatın ve karşınızdakine 1–2 soru sorun. Aşağıda yapay zekâ muhatabıyla konuşabilirsiniz.
-x166|Konuşmadaki kendi bölümünüzü söyleyin: her madde için bir öneri, gerekçe, olası bir itiraza cevap ve sonunda uzlaşma önerisi. Aşağıda yapay zekâ ortağıyla diyaloğu çalışabilirsiniz.
 x167|Kontrolün faydalı olması için en az 15 kelime söyleyin.
-x168|Yapay zekâ kontrolünün faydalı olması için en az 25 kelime söyleyin.
 x169|Örnekten işe yarayacak kelimeler
 x170|Dolgu kelimeleri:
 x171|Art arda iki kez aynı kelime:
@@ -608,7 +559,6 @@ x174|İyi cevap
 x175|B2 için hedef:
 x176|Bu madde cevapta yok. Onun hakkında en az 1–2 cümle söyleyin.
 x177|Bu tarayıcı konuşmayı metne çeviremiyor (örneğin Firefox). Sayfayı Chrome, Edge veya Safari'de açın ya da şimdilik cevabınızı yazın.
-x178|yapay zekâ olmadan · yaklaşık
 x179|kelime
 x180|kelime/dakika
 x181|hedef
@@ -781,7 +731,6 @@ x347|I · Görevin yerine getirilmesi
 x348|II · Bağlantılılık ve biçim
 x349|III · Dilbilgisi ve yazım
 x350|IV · Kelime bilgisi ve cümleler
-x351|Yapay zekâsız mektup kontrolü
 x352|Kurallar ve sözlükle kontrol. Anlamı ve olası tüm hataları değerlendirmez: sınav görevlisi farklı puan verebilir.
 x353|boşluklu karakter
 x354|boşluksuz karakter
@@ -826,7 +775,6 @@ x392|Bilgi yeterli: kendinden emin yanıt
 x393|Bu bölümü geçmek için bilgi yeterli
 x394|Şimdilik sınırda: biraz daha çalışın
 x395|Geçmek için henüz yeterli değil
-x396|Yapay zekâsız konuşma değerlendirmesi
 x397|Kurallara dayalı değerlendirme: telaffuzu ve anlamı denetlemez. Sınav görevlisi farklı puan verebilir.
 x398|Almanca kelime
 x399|farklı bağlaç
@@ -842,14 +790,9 @@ x408|Sunumumu bitirdim
 x409|İpucu
 x410|🔊 Tekrarla
 x411|Bitir ve değerlendir
-x412|Sanal konuşma partneri (yapay zekâsız)
 x413|Sesle veya yazıyla, Almanca yanıtlayın. Partner görev maddelerini izler, hazır senaryoya göre tekrar sorar ve itiraz eder, sonunda konuşmayı değerlendirir.
 x414|karakter
 x415|Kontrolün yararlı olması için en az 15 kelime yazın.
-x416|Mektubu yapay zekâsız kontrol et
-x417|Yapay zekâsız kontrol herkese açık: yapı, talimatlar, yazım, dilbilgisi ve noktalama. Yapay zekâ ayrıca anlamı değerlendirir ve metni yeniden yazar.
-x418|Bu görünümde yapay zekâ kontrolü yok. Yapay zekâsız kontrolü kullanın ve metni örnekle karşılaştırın.
-x419|Her bölümden gerçek sınavdaki gibi rastgele bir sürüm: yanıtlar bölüm sonunda kontrol edilir, her ses bir kez çalar, metni gizlidir. Mektuplar yapay zekâlı veya yapay zekâsız kontrol edilir, Sprechen bölümünde sanal bir partner sizinle konuşur. Her bölüm atlanabilir.
 x420|Yazılı bölümden sonra Sprechen gelir: yaklaşık 16 dakika. Sesli yanıt için sayfayı Chrome, Edge veya Safari'de açın ve mikrofona izin verin.
 x421|Sözlü sınav: sınav partneri ve görevlisi yerine sanal bir partner var. Sınavdaki gibi sesli yanıtlayın.
 x422|Akıcılık, dilbilgisi, kelime bilgisi
@@ -861,10 +804,7 @@ x427|240 üzerinden en az 144 puan ve her bölümde 36 gerekir (biri 24–36 ola
 x428|Her bölümde en az 36 puan gerekir (biri 24–36 olabilir). «Hatalar»a bakın ve zayıf bölümleri tekrarlayın.
 x429|değerlendirilmedi
 x430|Değerlendirilmeyen bölümler 0 sayılır.
-x431|Yapay zekâsız kontrol ve sanal partner puanı kurallara göre verir: bu bir fikir verir, sınav görevlisinin notu değildir.
 x432|Sprechen (60 puan daha) yapılmadı, bu yüzden sonuç yalnızca yazılı bölüme göre.
-x433|Yöneticinin notunu ve müşterinin mektubunu okuyup yanıtı kendiniz yazın. Yapay zekâsız kontrol hataları ve yapıyı gösterir; yapay zekâ ayrıca anlamı ve B2 düzeyini değerlendirir.
-x434|Şirket forumunda bir ileti yazın: ne oldu, artılar, eksiler, görüşünüz. Metni yapay zekâlı veya yapay zekâsız kontrol edebilirsiniz.
 x435|Kendi görüşünüzü ayrıntılı anlattınız
 x436|Görüş bir gerekçe ve örnekle desteklendi
 x437|Karşınızdakinin itirazına yanıt verdiniz
@@ -882,3 +822,60 @@ x448|Çeviriyi göster
 x449|Çeviriyi gizle
 x450|Örnekli sınav konuları: dört uzun bölümden oluşan bir konuşma, sesli ve isteğe bağlı çevirili. A konuşmayı başlatır, B yanıtlar.
 x451|Çeviri yüklenemedi. Tekrar dokunun
+x452|Henüz %60'ın altında. Hatalara bakın ve bu soruları tekrarlayın.
+x453|Siz yazın, alıştırma kontrol etsin
+x454|Şefin notunu ve müşterinin mektubunu okuyup yanıtı kendiniz yazın. Alıştırma yapıyı, görevleri ve hataları kontrol eder.
+x455|Şirket içi foruma bir mesaj yazın: ne oldu, artılar, eksiler, görüşünüz. Alıştırma yapıyı ve hataları kontrol eder.
+x456|Konu hakkında kısa bir sunum hazırlayıp yapın (yaklaşık 2 dakika), sonra sınav görevlisinin sorularını yanıtlayın. Alıştırma yanıtınızı kontrol eder, sanal sınav görevlisi soruları sorar.
+x457|Bir partnerle işteki bir sorunu tartışıp birlikte çözüm ararsınız. Örnek diyaloğa bakın, sonra sanal partnerle alıştırma yapın.
+x458|Yanıtı kontrol et
+x459|Alıştırma yapıyı, görevlerin yerine getirilmesini, yazımı, dilbilgisini ve noktalamayı kontrol eder. Puan yaklaşıktır.
+x460|Alıştırma görev maddelerini, Redemittel'i, bağlaçları, uzunluğu ve tipik hataları kontrol eder. Puan yaklaşıktır.
+x461|Konuşmanın size düşen kısmını söyleyin: her madde için bir öneri, gerekçe, olası bir itiraza yanıt ve sonda anlaşma teklifi. Aşağıda diyaloğu sanal partnerle çalışabilirsiniz.
+x462|Konuyu bu maddelere göre yaklaşık 2 dakika (150–260 kelime) anlatın. “Konuş” düğmesine basıp sınavdaki gibi serbestçe konuşun: konuşmanız metne dönüşür. Sonra yanıtı kontrol edin; aşağıdaki sanal sınav görevlisi soru sorar.
+x463|Yanıt kontrolü
+x464|Kurallara göre kontrol: görev maddeleri, Redemittel, bağlaçlar, uzunluk, tekrarlar ve tipik hatalar. Bu bir göstergedir, sınav görevlisinin notu değildir.
+x465|Mektup kontrolü
+x466|Konuşma değerlendirmesi
+x467|Sanal konuşma partneri
+x468|Erişim kapalı
+x469|Süresiz erişim
+x470|Kalan saat ve dakika
+x471|Kalan gün
+x472|Deneme erişimi bitişi:
+x473|Abonelik bitişi:
+x474|Aboneliğiniz bitmek üzere
+x475|Deneme günü bitti
+x476|Platformu kullanmaya devam etmek için 5 € yükleyin. İlerlemeniz kayıtlı.
+x477|Erişiminiz kesilmesin diye 5 €'yu önceden yükleyin.
+x478|PayPal ile 5 € ödeyin: tutar hazır yazılı.
+x479|Ödeme ekran görüntüsünü yöneticiye WhatsApp'tan gönderin. Lütfen sadece yazın, aramayın.
+x480|Yönetici ödemeyi kontrol eder ve 1 aylık erişim açar.
+x481|1 ay
+x482|5 € yükle
+x483|Ödedim
+x484|Ödeme henüz onaylanmadı.
+x485|Hesabım
+x486|Ödeme bekleniyor
+x487|Deneme erişimi
+x488|Erişim açık
+x489|Sınav bölümlerim
+x490|Bilgilerim ve çıkış
+x491|Sınav bölümlerine göre tüm varyantlar: Lesen, sesli Hören, Sprachbausteine, Telefonnotiz, otomatik kontrollü mektuplar ve sanal partnerle Sprechen.
+x492|Gerçek sınavdaki gibi her bölümden rastgele bir varyant: yanıtlar bölüm sonunda kontrol edilir, her ses bir kez çalınır, metin gizlidir. Mektuplar otomatik kontrol edilir, Sprechen bölümünde sanal partner sizinle konuşur. Her bölüm atlanabilir.
+x493|Alıştırma ve sanal partner puanları kurallara göre verir: bu bir göstergedir, sınav görevlisinin notu değildir.
+x494|Kayıttan sonra bir e-posta alacaksınız. İçindeki bağlantıya tıklayın, alıştırma açılır.
+x495|E-postanızı onaylayın
+x496|Şu adrese e-posta gönderdik:
+x497|Posta kutunuzu açıp e-postamızı bulun.
+x498|E-postadaki bağlantıya tıklayın.
+x499|Buraya dönün: alıştırma kendiliğinden açılır.
+x500|E-posta yok mu? Spam klasörünü kontrol edin.
+x501|E-posta henüz onaylanmadı.
+x502|E-postamı onayladım
+x503|E-posta tekrar gönderildi.
+x504|E-posta gönderilemedi. Birkaç dakika sonra tekrar deneyin.
+x505|E-postayı tekrar gönder
+x506|Erişim şimdilik kapalı
+x507|Yöneticiye yazın, erişimi açsın.
+x508|Erişim henüz açılmadı.

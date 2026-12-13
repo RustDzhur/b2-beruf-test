@@ -26,7 +26,6 @@ test("leaderboard: old accounts are in it without approval; a new account appear
   await A.setAdmitted(named[0].uid, true);
   lb = await admin.buildLeaderboard("all", me, Date.now() + 183000);
   assert.equal(lb.participants, all);
-  assert.equal(await verify.isVerified(named[0].uid), false); // admission does not open the AI
 });
 
 test("deleteUsers returns a backup and removes the students", async () => {

@@ -60,16 +60,12 @@ test("organizer asks for a group, the main teacher approves it, the organizer se
   assert.equal(r.json.groups.length, 1);
 
   // the organizer cannot touch students of another group, nor manage groups
-  r = await call("POST", "/api/admin/verify", { uid: users[5].uid, verified: true }, orgCookie);
-  assert.equal(r.status, 403);
   r = await call("POST", "/api/admin/delete", { uids: [users[5].uid] }, orgCookie);
   assert.equal(r.status, 403);
   r = await call("POST", "/api/admin/groups", { code, status: "pending" }, orgCookie);
   assert.equal(r.status, 403);
-  // a group teacher only looks: no admission, AI, delete or move even for the own students
+  // a group teacher only looks: no admission, delete or move even for the own students
   r = await call("POST", "/api/admin/admit", { uid: users[1].uid, admitted: true }, orgCookie);
-  assert.equal(r.status, 403);
-  r = await call("POST", "/api/admin/verify", { uid: users[1].uid, verified: true }, orgCookie);
   assert.equal(r.status, 403);
   r = await call("POST", "/api/admin/delete", { uids: [users[1].uid] }, orgCookie);
   assert.equal(r.status, 403);
@@ -139,7 +135,7 @@ test("an old account signed in by name gets its real e-mail attached (and never 
   admin.authAdmin.update = null;
 });
 
-test("main administrator attaches an e-mail; ADMIN_EMAILS owner gets the admin cabinet, admission and AI", async () => {
+test("main administrator attaches an e-mail; ADMIN_EMAILS owner gets the admin cabinet and admission", async () => {
   const calls = [];
   admin.authAdmin.update = async (uid, email, password) => { calls.push([uid, email, password]); };
   let r = await call("POST", "/api/admin/login", { password: "main-teacher-pw" });
@@ -166,7 +162,7 @@ test("main administrator attaches an e-mail; ADMIN_EMAILS owner gets the admin c
   verify._hooks.lookupUid = async () => "bossuid1";
   verify.emails.set("bossuid1", "boss@example.com"); verify.mailOk.set("bossuid1", true);
   const [code, a] = await verify.access("Bearer " + "t".repeat(40));
-  assert.equal(code, 200); assert.equal(a.verified, true); assert.equal(a.ai, true);
+  assert.equal(code, 200); assert.equal(a.verified, true); assert.equal(a.owner, true); assert.equal(a.sub, null);
   verify.mailOk.set("bossuid1", false); // unconfirmed address: no owner rights
   assert.equal(verify.isOwner("bossuid1"), false);
   delete process.env.ADMIN_EMAILS;

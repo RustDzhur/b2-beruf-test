@@ -8,7 +8,7 @@ const NO_MODE = { f: 1, bw: 1, sp1: 1, sp2: 1, sp3: 1 };
 const vidOf = (sec, it) => sec === "bw" || sec === "sp1" ? "w-" + it.id : it.id || "w-F" + it.n;
 function bestOf(sec, it) {
   const ids = [vidOf(sec, it)];
-  if (sec === "sp2" || sec === "sp3") ids.push("w-" + it.id); // spoken answer checked by the AI (the chat rating keeps the plain id)
+  if (sec === "sp2" || sec === "sp3") ids.push("w-" + it.id); // the checked spoken answer (the talk with the partner keeps the plain id)
   let r = null;
   ids.forEach(id => { const x = resOf(id); if (x && x.max && (!r || x.best / x.max > r)) r = x.best / x.max; });
   return r;
@@ -51,7 +51,8 @@ function viewHome() {
       h("div", { class: "card stack" },
         h("div", { class: "eyebrow" }, "telc Deutsch B2 · Beruf"),
         h("h1", null, "Тренажёр по билетам экзамена"),
-        h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с проверкой ИИ и Sprechen с партнёром."),
+        cabStrip(),
+        h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с автоматической проверкой и Sprechen с виртуальным партнёром."),
         h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), h("a", { class: "btn", href: "#learn" }, "📖 Учить наизусть"), h("a", { class: "btn", href: "#exam" }, "Пробный экзамен"), h("a", { class: "btn", href: "#review" }, `Мои ошибки${wrong ? " · " + wrong : ""}`), rndBtn),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("div", { class: "v" }, days), h("div", { class: "l" }, "дней занятий")),
@@ -354,7 +355,7 @@ function viewExam() {
     return h("div", { class: "wrap narrow" },
       crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен"),
       h("h1", null, "Пробный экзамен"),
-      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются без ИИ или с ИИ, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
+      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются автоматически, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
       steps,
       h("div", { class: "card stack" }, h("div", { class: "eyebrow" }, "Время на экзамене"),
         h("p", { style: "margin:0" }, "Lesen + Lesen und Schreiben: 65 минут · Hören + Hören und Schreiben: 25 минут · Sprachbausteine + Schreiben: 35 минут. Всего 125 минут. Таймер блока идёт с первой части блока, паузу между блоками можно делать."),
@@ -414,7 +415,7 @@ function examResult(E, steps) {
         " ", h("span", { class: "mono" }, `${sum} / ${parts.length * 60}`), " ",
         pass ? null : h("span", null, full ? "Нужно от 144 баллов из 240 и от 36 в каждой части (одна может быть 24–36). Посмотрите разбор и повторите слабые части." : "Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.")),
       notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.map(x => [h("span", null, x), ": ", h("span", null, "не оценено"), ". "]), h("span", null, "Неоценённые части считаются как 0.")) : null,
-      h("p", { class: "small muted", style: "margin:0" }, full ? "Проверка без ИИ и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
+      h("p", { class: "small muted", style: "margin:0" }, full ? "Тренажёр и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
     h("div", { class: "card tw" }, h("table", { class: "score" }, h("tr", null, h("th", null, "Часть"), h("th", null, "Вариант"), h("th", null, "Баллы")), rows)),
     reviews,
     h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { EXAM = newExam(); render(); } }, "Новый пробный экзамен"), h("a", { class: "btn", href: "#review" }, "Мои ошибки")));
@@ -508,8 +509,7 @@ function viewProfile(first) {
     mode === "login"
       ? h("div", { class: "reg-grid" }, field("E-mail *", emailIn, true), field("Пароль *", pwIn, true))
       : h("div", null, roleSeg, person, reg ? h("div", { class: "reg-grid" }, field("Пароль * (минимум 6 символов)", pwIn, true)) : null, grpRow, orgRow, sheet),
-    reg ? priceBox() : null,
-    reg ? h("p", { class: "reg-note" }, "После регистрации на e-mail придёт письмо с подтверждением. Доступ откроется после разрешения администратора: напишите ему в WhatsApp. Пожалуйста, только сообщение, не звоните.") : null,
+    reg ? h("p", { class: "reg-note" }, "После регистрации на e-mail придёт письмо. Нажмите на ссылку в нём, и тренажёр откроется.") : null,
     err,
     h("button", { class: "reg-btn", type: "submit" }, mode === "login" ? "Войти" : reg ? "Зарегистрироваться" : "Сохранить"));
 
@@ -567,9 +567,6 @@ function viewProfile(first) {
       form,
       h("div", { class: "reg-links" }, mode === "edit" ? null : reset, out, first || signedIn ? null : h("a", { class: "reg-link", href: "#home" }, "Назад"))));
 }
-// prices: the trainer alone, or the trainer with the AI that checks homework
-// payment under a price card: the PayPal.me link with the amount filled in, then the receipt to the administrator on
-// WhatsApp. The administrator checks the payment and opens access by hand; the month starts then.
 // the administrator's PayPal.me (the server may send another one as `pay`, PAYPAL_ME) and WhatsApp with a ready text
 const PAY_ME = "https://paypal.me/RustemDzhuraiev";
 const payMe = () => cloud.pay || PAY_ME;
@@ -586,77 +583,52 @@ function waBtn(text, label, cls) {
   return href ? h("a", { class: "reg-btn wa " + (cls || ""), href, target: "_blank", rel: "noopener" }, label)
     : h("p", { class: "reg-note" }, "Номер администратора пока не указан.");
 }
-// the first thing a new student sees: pay now, ask for a free trial, or say "I have paid, please activate"
-function accessChoice(expired) {
-  const opt = (n, title, note, ...body) => h("div", { class: "choice-card" },
-    h("div", { class: "choice-head" }, h("span", { class: "choice-num" }, String(n)), h("b", null, title)),
-    note ? h("p", { class: "reg-note" }, note) : null, ...body);
-  let n = 0;
-  return h("div", { class: "choice" },
-    h("div", { class: "price-head" }, "Как получить доступ"),
-    opt(++n, "Оплатить подписку", "Оплата через PayPal. Сумма уже подставлена.",
-      h("div", { class: "choice-pay" },
-        h("a", { class: "reg-btn pay-link", href: payMe() + "/5EUR", target: "_blank", rel: "noopener" }, h("span", null, "Тренажёр"), " · 5 €"),
-        h("a", { class: "reg-btn pay-link best", href: payMe() + "/10EUR", target: "_blank", rel: "noopener" }, h("span", null, "Тренажёр + ИИ"), " · 10 €"))),
-    expired ? null : opt(++n, "Попробовать бесплатно 3 дня", "Напишите администратору, и он включит пробный период.",
-      waBtn("Hallo! Ich möchte den DTB-B2-Beruf-Trainer 3 Tage kostenlos testen." + whoText(), "Запросить пробный период", "ghost")),
-    opt(++n, "Я уже оплатил(а)", "Отправьте скриншот оплаты. Администратор проверит его и откроет доступ, с этого дня начнётся месяц подписки.",
-      waBtn("Hallo! Ich habe per PayPal bezahlt. Bitte schalten Sie meinen Zugang frei, der Beleg ist im Anhang." + whoText(), "Активируйте мой доступ", "ghost")),
-    h("p", { class: "contact-warn" }, "📵 ", h("span", null, "Только сообщения, пожалуйста, не звоните.")));
-}
-function priceBox(pay) {
-  return h("div", { class: "price" },
-    h("div", { class: "price-head" }, "Стоимость подписки"),
-    h("div", { class: "price-grid" },
-      h("div", { class: "price-card" },
-        h("div", { class: "price-name" }, "Тренажёр"),
-        h("div", { class: "price-sum", dir: "ltr" }, h("b", null, "5 €"), h("span", null, " / ", h("span", null, "месяц"))),
-        h("p", null, "Все задания экзамена, проверка ответов, работа над ошибками и рейтинг группы. Без ИИ."),
-        null),
-      h("div", { class: "price-card best" },
-        h("span", { class: "price-tag" }, "Лучшая подготовка"),
-        h("div", { class: "price-name" }, "Тренажёр + ИИ"),
-        h("div", { class: "price-sum", dir: "ltr" }, h("b", null, "10 €"), h("span", null, " / ", h("span", null, "месяц"))),
-        h("p", null, "Всё из тарифа «Тренажёр» и ИИ, который проверяет домашние задания, письма и устные ответы и помогает лучше подготовиться к экзамену."),
-        null)));
-}
-// waiting room: the account exists, but the teacher has not admitted it yet
+// the account exists, but the trainer is not open yet: the e-mail is not confirmed, or the administrator has not opened it
 function viewPending() {
   const c = cand(), mail = (cloud.s && cloud.s.email) || c.email || "";
-  const sent = store.get("mailsent", "") === mail;
-  const msg = h("p", { class: "reg-note", hidden: true });
   if (!cloud.checked) { cloudAccess().then(() => { cloud.checked = true; render(); }); return h("div", { class: "wrap narrow" }, h("p", { class: "lead" }, "Проверяем доступ…")); }
-  const org = c.role === "org";
-  return h("div", { class: "reg" },
-    h("div", { class: "reg-card wide" },
-      h("div", { class: "reg-top" }, h("span", { class: "reg-mark" }, "DTB"), h("span", { class: "reg-brand" }, h("b", null, "DTB B2 Beruf"), h("span", null, "Тренажёр к экзамену telc"))),
-      h("h1", null, cloud.expired ? (cloud.sub && cloud.sub.trial ? "Пробный период закончился" : "Подписка закончилась") : "Ожидает разрешения"),
-      cloud.expired ? h("p", { class: "reg-sub" }, "Доступ закрыт, ваш прогресс сохранён.") : null,
-      h("p", { class: "reg-sub" }, h("span", null, sent ? "Регистрация прошла. Мы отправили письмо с подтверждением на адрес:" : "Вы вошли как:"), " ", h("b", { dir: "ltr" }, mail)),
-      cloud.expired ? h("p", null, "Чтобы продолжить, оплатите 5 € в месяц (без ИИ) или 10 € в месяц (с ИИ) и напишите администратору в WhatsApp.") : null,
-      org ? h("p", null, h("span", null, "Ваша группа ждёт одобрения главного администратора:"), " ", h("b", null, c.groupName || ""), ". ", h("span", null, "После одобрения откроется тренажёр, а кабинет группы будет по адресу /admin (вход «Организатор группы» с вашим e-mail и паролем)."))
-        : accessChoice(cloud.expired),
-      !org && !cloud.expired && sent ? h("p", { class: "reg-note" }, "Подтвердите e-mail: откройте письмо и нажмите на ссылку.") : null,
-      !org && c.groupName ? h("p", { class: "reg-note" }, h("span", null, "Ваша группа:"), " ", h("b", null, c.groupName)) : null,
-      contactBlock(cloud.contact, c, mail),
-      org ? null : priceBox(),
-      msg,
+  const msg = h("p", { class: "reg-note", hidden: true });
+  const say = (t, kind) => { msg.hidden = false; msg.className = "reg-note " + (kind || ""); msg.textContent = T(t); };
+  const logout = h("button", { type: "button", class: "reg-link", onclick: () => { cloudOff(true); store.set("cand", { fam: "", vor: "" }); regMode = "login"; location.hash = "#home"; render(); } }, "Выйти / сменить аккаунт");
+  const shell = (...kids) => h("div", { class: "reg" }, h("div", { class: "reg-card" },
+    h("div", { class: "reg-top" }, h("span", { class: "reg-mark" }, "DTB"), h("span", { class: "reg-brand" }, h("b", null, "DTB B2 Beruf"), h("span", null, "Тренажёр к экзамену telc"))),
+    ...kids, msg, h("div", { class: "reg-links" }, logout)));
+
+  if (cloud.needMail) {
+    const card = shell(
+      h("div", { class: "mail-hero", "aria-hidden": "true" }, h("span", null, "✉️")),
+      h("h1", null, "Подтвердите e-mail"),
+      h("p", { class: "reg-sub" }, h("span", null, "Мы отправили письмо на адрес:"), " ", h("b", { dir: "ltr" }, mail)),
+      h("ol", { class: "reg-steps" },
+        h("li", null, "Откройте почту и найдите наше письмо."),
+        h("li", null, "Нажмите на ссылку в письме."),
+        h("li", null, "Вернитесь сюда: тренажёр откроется сам.")),
+      h("p", { class: "reg-note" }, "Письма нет? Проверьте папку «Спам»."),
       h("div", { class: "reg-actions" },
-        h("button", { class: "reg-btn", onclick: async () => { msg.hidden = false; msg.textContent = "Проверяем…"; if (await cloudAccess()) render(); else msg.textContent = "Доступ ещё не подтверждён."; } }, "Проверить снова"),
-        h("a", { class: "reg-link", href: "#profile" }, "Сменить аккаунт"))));
-}
-// teacher's WhatsApp from VERIFY_CONTACT, shown in full; the button opens WhatsApp with a ready request (no call button: write, don't call)
-function contactBlock(contact, c, mail) {
-  contact = String(contact || "").trim();
-  if (!contact) return h("p", { class: "reg-note" }, "Номер администратора пока не указан.");
-  const m = contact.match(/\+?\d[\d\s().\/-]{5,}\d/), digits = m ? m[0].replace(/\D/g, "") : "";
-  c = c || {};
-  const text = "Hallo! Ich bitte um Zugang zum DTB-B2-Beruf-Trainer.\nName: " + [c.fam, c.vor].filter(Boolean).join(" ") + "\nE-Mail: " + (mail || "") + (c.groupName ? "\nGruppe: " + c.groupName : "") + "\nTarif: 5 € / 10 € (mit KI)";
-  return h("div", { class: "contact-box" },
-    h("div", { class: "contact-label" }, "WhatsApp администратора:"),
-    h("div", { class: "contact-num", dir: "ltr" }, contact),
-    h("div", { class: "contact-warn" }, "📵 ", h("span", null, "Только сообщения, пожалуйста, не звоните.")),
-    digits ? h("a", { class: "reg-btn wa", href: "https://wa.me/" + digits + "?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "Написать в WhatsApp") : null);
+        h("button", { class: "reg-btn", type: "button", onclick: async () => { say("Проверяем…"); await cloudAccess(); if (cloud.needMail) say("E-mail ещё не подтверждён.", "err"); else render(); } }, "Я подтвердил(а) e-mail"),
+        h("button", { class: "reg-btn ghost", type: "button", onclick: async (e) => {
+          const b = e.currentTarget; b.disabled = true; setTimeout(() => { b.disabled = false; }, 60000);
+          try { await cloudResendMail(); say("Письмо отправлено ещё раз.", "ok"); }
+          catch { say("Не получилось отправить письмо. Попробуйте через несколько минут.", "err"); }
+        } }, "Отправить письмо ещё раз")));
+    // the page opens by itself a few seconds after the link was clicked (also on another device)
+    const iv = setInterval(() => {
+      if (!card.isConnected) { clearInterval(iv); return; }
+      if (document.visibilityState !== "hidden") cloudAccess().then(() => { if (!cloud.needMail && card.isConnected) render(); });
+    }, 5000);
+    return card;
+  }
+
+  const org = c.role === "org";
+  return shell(
+    h("h1", null, "Доступ пока закрыт"),
+    h("p", { class: "reg-sub" }, h("span", null, "Вы вошли как:"), " ", h("b", { dir: "ltr" }, mail)),
+    org ? h("p", null, h("span", null, "Ваша группа ждёт одобрения главного администратора:"), " ", h("b", null, c.groupName || ""), ". ", h("span", null, "После одобрения откроется тренажёр, а кабинет группы будет по адресу /admin (вход «Организатор группы» с вашим e-mail и паролем)."))
+      : h("p", null, "Напишите администратору, и он откроет доступ."),
+    waBtn("Hallo! Ich bitte um Zugang zum DTB-B2-Beruf-Trainer." + whoText(), "Написать в WhatsApp"),
+    h("p", { class: "reg-note" }, "Только сообщения, пожалуйста, не звоните."),
+    h("div", { class: "reg-actions" },
+      h("button", { class: "reg-btn", type: "button", onclick: async () => { say("Проверяем…"); if (await cloudAccess()) render(); else say("Доступ ещё не открыт.", "err"); } }, "Проверить снова")));
 }
 // header badge: who is signed in on this device. Only the first name is shown so the header stays on one line; the full name is in the tooltip.
 function updateWho() {
@@ -670,13 +642,14 @@ function updateWho() {
   const full = `${c.vor || ""} ${c.fam || ""}`.trim();
   const short = c.vor || c.fam || String(c.email || "").split("@")[0];
   // the translator pass does not watch attributes, so the header's hints are set in the interface language right here
-  const label = trText("Данные участника", curLang());
+  const label = trText("Личный кабинет", curLang());
   a.title = [full, c.email].filter(Boolean).join(" · ") || label;
   a.setAttribute("aria-label", label);
   const kids = [h("span", { class: "who-ico", "aria-hidden": "true" }, "👤"), h("span", { class: "who-name" }, short)];
   if (cloudOn()) kids.push(h("span", { class: "who-ico who-cloud", title: "Cloud", "aria-hidden": "true" }, "☁"));
   a.replaceChildren(...kids);
   // the group cabinet link lives in the "More" menu
+  if (menu && cloudOn() && !menu.querySelector(".more-me")) menu.append(h("a", { class: "more-me", href: "#profile" }, "Личный кабинет"));
   if (c.role === "org" && cloud.ok && menu) { if (!menu.querySelector(".more-cab")) menu.append(h("a", { class: "more-cab", href: "/admin" }, "👥 ", h("span", null, "Кабинет группы"))); }
   else dropCab();
 }
@@ -686,8 +659,9 @@ function render() {
   const [sec, idx] = r.split(".");
   let v;
   if ((!cand().done || !cloudOn()) && sec !== "profile") v = viewProfile(true);
-  else if (sec === "profile") v = viewProfile(!cloudOn());
+  else if (cloud.expired) v = viewCabinet(); // the term is over: every page shows the cabinet with the payment
   else if (!cloud.ok) v = viewPending();
+  else if (sec === "profile") v = viewCabinet();
   else if (sec === "review") v = viewReview();
   else if (sec === "exam") v = viewExam();
   else if (sec === "voice") v = viewVoice();
@@ -703,7 +677,7 @@ function render() {
   if (more) { more.open = false; more.classList.toggle("on", !!more.querySelector(".more-menu a.on")); }
   // before sign-in (and while waiting for access) the sections cannot be opened: the header shows only theme and language
   document.body.classList.toggle("pre", !(cand().done && cloudOn() && cloud.ok));
-  refreshAI(); updateNav(); updateWho();
+  updateNav(); updateWho();
 }
 let lastHash = location.hash;
 window.addEventListener("hashchange", () => { render(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });

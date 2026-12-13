@@ -98,7 +98,7 @@ function dictation(ta, opts = {}) {
   return { el, stop, supported: true, seconds: spoken };
 }
 
-/* ---------- free check without AI: rules on the transcribed answer ---------- */
+/* ---------- answer check: rules on the transcribed answer ---------- */
 const SP_STOP = new Set(("aber alle allem allen aller alles als also am an andere anderen auch auf aus bei beim bin bis bist bitte da dabei dafuer damit dann darauf darueber das dass dein deine dem den denn der des dich die dies diese diesem diesen dieser dieses dir doch dort du durch ein eine einem einen einer eines er es etwas euch euer fuer gab gibt ganz gar gern gerne gewesen hab habe haben hast hat hatte hatten hier ich ihm ihn ihnen ihr ihre ihrem ihren ihrer im immer in ins ist ja jetzt kann kannst koennen koennte kein keine man mehr mein meine meinem meinen meiner mich mir mit muss muessen nach nicht nichts noch nun nur ob oder ohne schon sehr sein seine sich sie sind so soll sollen sollte sondern ueber um und uns unser unsere unter viel viele vom von vor war waren was weil wenn wer werde werden wie wieder will wir wird wo wollen wuerde wuerden zu zum zur zwar sieht macht machen gemacht geht gehen kommt finden finde sagen gut neue neuen neues erste ersten welche welcher welches woher wohin wann warum").split(" "));
 const SP_CONN = ["weil", "da", "denn", "dass", "obwohl", "trotzdem", "deshalb", "deswegen", "darum", "daher", "ausserdem", "zudem", "sodass", "so dass", "damit", "wenn", "falls", "als", "waehrend", "bevor", "nachdem", "sobald", "seitdem", "einerseits", "andererseits", "zum beispiel", "zuerst", "zunaechst", "danach", "anschliessend", "schliesslich", "zum schluss", "allerdings", "jedoch", "sondern", "ob", "statt", "ansonsten", "sonst", "dennoch", "erstens", "zweitens"];
 const SP_SUB = new Set(["weil", "da", "dass", "obwohl", "sodass", "so dass", "damit", "wenn", "falls", "als", "waehrend", "bevor", "nachdem", "sobald", "seitdem", "ob"]);
@@ -192,9 +192,9 @@ function spReport(d) {
   const sec = (title, ...kids) => h("div", { class: "stack" }, h("div", { class: "eyebrow" }, title), kids);
   const verdict = d.score >= 75 ? ["ok", "Хороший ответ"] : d.score >= 50 ? ["warn", "Можно лучше"] : ["bad", "Нужно доработать"];
   return h("div", { class: "card stack sp-report" },
-    h("div", { class: "spread" }, h("h2", null, "Бесплатная проверка"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Проверка ответа"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, d.score + "%"), chip(verdict[0], verdict[1]),
-      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, "Проверка по правилам: пункты задания, Redemittel, связки, длина, повторы и типичные ошибки. Всю грамматику она не проверяет: это делает ИИ.")),
+      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, "Проверка по правилам: пункты задания, Redemittel, связки, длина, повторы и типичные ошибки. Это ориентир, а не оценка экзаменатора.")),
     sec("Длина ответа",
       h("div", { class: "errlist" },
         row(lenSt, lenSt === "ok" ? "✓" : "!", h("b", null, String(d.n)), " ", h("span", null, "слов"), " · ", h("span", null, "цель"), " " + d.lo + "–" + d.hi),

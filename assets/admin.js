@@ -362,20 +362,8 @@ function studentCell(s) {
       isSuper() && !S.group && S.data && S.data.groups && S.data.groups.length > 1 ? el("span", { class: "adm-email" }, "👥 " + groupName(s.group)) : null));
 }
 
-/* access to the trainer (and the AI): the teacher confirms a student by hand after the WhatsApp request (stored server-side in Firestore `verified`) */
-async function toggleVerify(s, reopen) {
-  const want = !s.verified;
-  let r;
-  try {
-    r = await api("/api/admin/verify", { method: "POST", body: JSON.stringify({ uid: s.uid, verified: want }) });
-  } catch (e) { alert(e.message || "Не удалось сохранить."); return; }
-  s.verified = want;
-  setSubLocal(s, r && r.sub);
-  renderStudentList(); syncFilterButtons();
-  if (reopen) renderDrawerFor(s.uid);
-}
-// two separate things: admission to the trainer (new sign-ups wait for it; old accounts have it automatically)
-// and the paid AI (opened by hand for students who contribute)
+// admission to the trainer: new accounts get it by themselves after confirming the e-mail (one free day);
+// old accounts have it automatically. The administrator can admit or block by hand.
 async function toggleAdmit(s, reopen) {
   let r;
   try { r = await api("/api/admin/admit", { method: "POST", body: JSON.stringify({ uid: s.uid, admitted: !s.admitted }) }); }
@@ -385,11 +373,11 @@ async function toggleAdmit(s, reopen) {
   renderStudentList(); syncFilterButtons();
   if (reopen) renderDrawerFor(s.uid);
 }
-/* subscriptions: a paid month (5 € trainer, 10 € with AI) or a 2-3 day trial; the server closes access when it ends */
+/* subscriptions: a paid month (5 €) or a trial (the first day comes by itself); the server closes access when it ends */
 const DAY_MS = 24 * 3600 * 1000;
 function setSubLocal(s, t) {
   const now = Date.now();
-  s.sub = t ? { plan: t.plan, until: t.until || 0, trial: !!t.trial, trialUsed: !!t.trialUsed,
+  s.sub = t ? { until: t.until || 0, trial: !!t.trial, trialUsed: !!t.trialUsed,
     days: t.until > 0 ? Math.max(0, Math.ceil((t.until - now) / DAY_MS)) : null, expired: t.until > 0 && t.until <= now } : null;
 }
 const subDate = ms => new Date(ms).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -405,35 +393,32 @@ async function subAction(s, body, reopen) {
   try { r = await api("/api/admin/sub", { method: "POST", body: JSON.stringify(Object.assign({ uid: s.uid }, body)) }); }
   catch (e) { alert(e.message || "Не удалось сохранить."); return; }
   setSubLocal(s, r && r.sub);
-  if (body.action !== "unlimited") { s.admitted = true; s.verified = body.plan === "ai"; }
+  if (body.action !== "unlimited") s.admitted = true;
   renderStudentList(); syncFilterButtons();
   if (reopen) renderDrawerFor(s.uid);
 }
 function giveTrial(s, days, reopen) {
-  const ai = confirm("Пробный период на " + days + " дн. для " + s.name + ".\nОК: с ИИ. Отмена: без ИИ.");
-  subAction(s, { action: "trial", days, plan: ai ? "ai" : "basic" }, reopen);
+  if (confirm("Пробный период на " + days + " дн. для " + s.name + "?")) subAction(s, { action: "trial", days }, reopen);
 }
 function subBlock(s) {
   const t = s.sub, has = t && t.until > 0;
   const state = !has ? el("p", null, el("b", null, "Подписка:"), " ", el("span", null, "бессрочно"))
     : t.expired ? el("p", { class: "adm-sub-end" }, el("b", null, t.trial ? "Пробный период закончился" : "Подписка закончилась"), " ", subDate(t.until))
-    : el("p", null, el("b", null, t.trial ? "Пробный период до" : "Оплачено до"), " ", subDate(t.until), " · ",
-        el("span", null, t.plan === "ai" ? "Тренажёр + ИИ" : "Тренажёр"), " · ", el("span", null, "осталось дней:"), " " + t.days);
+    : el("p", null, el("b", null, t.trial ? "Пробный период до" : "Оплачено до"), " ", subDate(t.until), " · ", el("span", null, "осталось дней:"), " " + t.days);
   return el("div", { class: "adm-drawer-note adm-sub" }, state,
     el("div", { class: "adm-sub-btns" },
-      el("button", { class: "adm-btn primary", onclick: () => subAction(s, { action: "month", plan: "basic" }, true) }, "+1 месяц · 5 €"),
-      el("button", { class: "adm-btn primary", onclick: () => subAction(s, { action: "month", plan: "ai" }, true) }, "+1 месяц с ИИ · 10 €"),
+      el("button", { class: "adm-btn primary", onclick: () => subAction(s, { action: "month" }, true) }, "+1 месяц · 5 €"),
       t && t.trialUsed ? null : el("button", { class: "adm-btn", onclick: () => giveTrial(s, 2, true) }, "Пробный 2 дня"),
       t && t.trialUsed ? null : el("button", { class: "adm-btn", onclick: () => giveTrial(s, 3, true) }, "Пробный 3 дня"),
       has ? el("button", { class: "adm-btn", onclick: () => { if (confirm("Сделать доступ " + s.name + " бессрочным?")) subAction(s, { action: "unlimited" }, true); } }, "Бессрочно") : null),
     el("div", { class: "adm-email" }, "Оплата месяца включает доступ сразу. Когда срок кончится, доступ закроется сам, а ученику придёт письмо."));
 }
-// what the student can use right now. When the trial or the paid month is over the server closes the whole trainer
-// (not only the AI), so the list says so plainly until the administrator confirms a payment.
+// what the student can use right now. When the trial or the paid month is over the server closes the whole trainer,
+// so the list says so plainly until the administrator confirms a payment.
 function accessChip(s) {
   if (!s.admitted) return el("span", { class: "adm-chip warn" }, "Нет доступа");
   if (s.sub && s.sub.expired) return el("span", { class: "adm-chip bad" }, "⛔ ", el("span", null, "Тренажёр закрыт до оплаты"));
-  return el("span", { class: "adm-chip " + (s.verified ? "ok" : "") }, s.verified ? "ИИ открыт" : "ИИ закрыт");
+  return el("span", { class: "adm-chip ok" }, "Доступ открыт");
 }
 function verifyControl(s, reopen) {
   // a group teacher only sees the state; every change is made by the main administrator
@@ -444,8 +429,7 @@ function verifyControl(s, reopen) {
     el("button", { class: "adm-btn primary", onclick: e => { e.stopPropagation(); toggleAdmit(s, reopen); } }, "Допустить"));
   return el("span", { class: "adm-verify" },
     accessChip(s), subChip(s),
-    el("button", { class: "adm-btn", onclick: e => { e.stopPropagation(); toggleVerify(s, reopen); } }, s.verified ? "Закрыть ИИ" : "Открыть ИИ"),
-    reopen ? el("button", { class: "adm-btn danger", onclick: e => { e.stopPropagation(); if (confirm("Заблокировать " + s.name + "? Тренажёр и ИИ закроются, прогресс сохранится.")) toggleAdmit(s, reopen); } }, "Заблокировать") : null);
+    reopen ? el("button", { class: "adm-btn danger", onclick: e => { e.stopPropagation(); if (confirm("Заблокировать " + s.name + "? Тренажёр закроется, прогресс сохранится.")) toggleAdmit(s, reopen); } }, "Заблокировать") : null);
 }
 
 /* removing strangers: tick students, save a backup, then delete progress, approval and the account */
@@ -473,12 +457,12 @@ function pickAll(on) {
   document.querySelectorAll(".adm-pick:not(#adm-pick-all)").forEach(b => { b.checked = on; });
   renderStudentList(); syncPicked();
 }
-// admit many new students at once: they appear in the leaderboard and get the trainer (the AI stays closed)
+// admit many new students at once: they appear in the leaderboard and get the trainer
 async function approvePicked() {
   const all = (S.data && S.data.students) || [];
   const chosen = all.filter(s => S.picked.has(s.uid) && !s.admitted);
   if (!chosen.length) { S.picked.clear(); renderStudentList(); syncPicked(); return; }
-  if (!confirm("Допустить " + chosen.length + " учеников? Они появятся в рейтинге и получат доступ к тренажёру. ИИ останется закрытым.")) return;
+  if (!confirm("Допустить " + chosen.length + " учеников? Они появятся в рейтинге и получат доступ к тренажёру.")) return;
   const btn = document.getElementById("adm-approve"); if (btn) { btn.disabled = true; btn.textContent = "Допускаем…"; }
   let failed = 0;
   for (const s of chosen) {
@@ -488,12 +472,12 @@ async function approvePicked() {
   if (failed) alert("Не удалось допустить: " + failed);
   renderStudentList(); syncFilterButtons(); syncPicked();
 }
-// block many students: they lose the trainer and the AI, the progress stays (works for old accounts too)
+// block many students: they lose the trainer, the progress stays (works for old accounts too)
 async function blockPicked() {
   const all = (S.data && S.data.students) || [];
   const chosen = all.filter(s => S.picked.has(s.uid) && s.admitted);
   if (!chosen.length) return;
-  if (!confirm("Заблокировать " + chosen.length + " учеников? Тренажёр и ИИ закроются, прогресс сохранится. Вернуть можно кнопкой «Допустить».")) return;
+  if (!confirm("Заблокировать " + chosen.length + " учеников? Тренажёр закроется, прогресс сохранится. Вернуть можно кнопкой «Допустить».")) return;
   let failed = 0;
   for (const s of chosen) {
     try { await api("/api/admin/admit", { method: "POST", body: JSON.stringify({ uid: s.uid, admitted: false }) }); s.admitted = false; S.picked.delete(s.uid); }
@@ -784,7 +768,7 @@ function renderDashboard() {
 
   main.append(hero);
   if (isSuper()) main.append(groupsCard());
-  if (S.data && S.data.verifyError) main.append(el("div", { class: "adm-error-card", style: "margin-bottom:14px" }, el("h3", null, "Не удалось загрузить статусы верификации"), "Все ученики пока показаны как не верифицированные. Нажмите «Обновить» или проверьте ключ Firebase."));
+  if (S.data && S.data.verifyError) main.append(el("div", { class: "adm-error-card", style: "margin-bottom:14px" }, el("h3", null, "Не удалось загрузить статусы доступа"), "Статусы доступа и подписок могут быть неточными. Нажмите «Обновить» или проверьте ключ Firebase."));
   if (S.error && S.data) main.append(el("div", { class: "adm-error-card", style: "margin-bottom:14px" }, el("h3", null, "Не удалось обновить"), S.error.message || "", el("div", { style: "margin-top:8px" }, el("button", { class: "adm-btn", onclick: () => loadDashboard() }, "Повторить"))));
 
   main.append(el("div", { class: "adm-kpis" },

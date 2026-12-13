@@ -190,75 +190,6 @@ function repeatNote(changes) {
   return lines.length ? h("div", { class: "note info repeat-note" }, h("b", null, "Как закрываются ошибки"), lines) : null;
 }
 
-/* ---------- ИИ (sample capability) ---------- */
-let SAMPLE = null, sampleChecked = false;
-// Local version (no claude.ai runtime): the small server in server.js forwards requests to the ИИ API using OPENAI_API_KEY
-async function localSample() {
-  try { const st = await (await fetch("/api/status")).json(); if (!st.ready) return null; } catch { return null; }
-  const call = async (input, opts = {}) => {
-    const messages = typeof input === "string" ? [{ role: "user", content: input }] : input;
-    let r;
-    // the server lets only teacher-verified students use the AI; it recognises them by the cloud login token
-    const headers = { "Content-Type": "application/json" };
-    try { if (cloudOn()) headers.Authorization = "Bearer " + await fbToken(); } catch {}
-    try { r = await fetch("/api/ai", { method: "POST", headers, body: JSON.stringify({ messages, tier: opts.modelTier || "default" }), signal: opts.signal }); }
-    catch (e) { throw e && e.name === "AbortError" ? { code: "cancelled" } : { code: "network" }; }
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: j.code || "error", message: j.message, contact: j.contact || "" };
-    opts.onText && opts.onText({ text: j.text, delta: j.text });
-    return { text: j.text };
-  };
-  call.json = async (input, opts = {}) => { const { text } = await call(input, opts); const m = text.match(/\{[\s\S]*\}/); try { return JSON.parse(m[0]); } catch { throw { code: "invalid_json" }; } };
-  return call;
-}
-const sampleReady = (window.claude && window.claude.use ? window.claude.use("sample") : localSample())
-  .then(s => { SAMPLE = s; sampleChecked = true; refreshAI(); return s; })
-  .catch(() => { sampleChecked = true; refreshAI(); return null; });
-function refreshAI() { document.querySelectorAll("[data-ai]").forEach(el => { el.hidden = !SAMPLE; }); document.querySelectorAll("[data-noai]").forEach(el => { el.hidden = !!SAMPLE || !sampleChecked; }); }
-const ERR = {
-  not_granted: "Вы не разрешили странице обращаться к ИИ. Автоматическая проверка ответов работает и без него.",
-  sampling_disabled: "ИИ недоступен для этого аккаунта.",
-  rate_limited: "Слишком много запросов подряд или исчерпан лимит. Попробуйте немного позже.",
-  session_expired: "Сессия истекла. Войдите в claude.ai снова и обновите страницу.",
-  invalid_json: "Ответ пришёл в неожиданном формате. Нажмите кнопку ещё раз.",
-  refused: "ИИ не ответил на этот запрос. Измените текст.",
-  prompt_too_large: "Текст слишком длинный. Сократите его.",
-  cancelled: "Запрос остановлен.",
-  network: "Нет связи с локальным сервером. Запущен ли npm start?",
-  authentication_error: "Ключ API не подходит. Проверьте OPENAI_API_KEY.",
-  error: "ИИ вернул ошибку. Попробуйте ещё раз."
-};
-// shown to everybody the teacher has not verified yet; the WhatsApp number comes from the server (VERIFY_CONTACT)
-const notVerifiedText = (contact) => "Тренажёр создан волонтёрски и остаётся бесплатным. Платным здесь является только ИИ: за каждый его ответ приходится платить за API. Поэтому полный доступ к ИИ открывается тем, кто вносит символический взнос на его оплату. Чтобы получить доступ, зарегистрируйтесь в облаке (анкета: e-mail и пароль) и напишите в WhatsApp" + (contact ? ": " + contact : "") + ". Там вам расскажут, как внести взнос. После подтверждения откроются все инструменты, и вы сможете полноценно готовиться к экзамену.";
-const errText = (e) => e && e.code === "not_verified" ? notVerifiedText(e.contact) : (ERR[e && e.code] || "Не удалось связаться с ИИ. Попробуйте ещё раз.");
-function thinking(msg) { return h("div", { class: "thinking" }, h("span", { class: "dots" }, h("i"), h("i"), h("i")), msg || "ИИ думает…"); }
-async function getSample() { const s = SAMPLE || await sampleReady; if (!s) throw { code: "not_granted" }; return s; }
-const LANG_NAME = { ru: "Russian", en: "English", de: "German", fr: "French", tr: "Turkish", ar: "Arabic", it: "Italian", uk: "Ukrainian" };
-// German names for prompts written in German ("Übersetzung ins …")
-const LANG_DE = { ru: "Russische", en: "Englische", fr: "Französische", tr: "Türkische", ar: "Arabische", it: "Italienische", uk: "Ukrainische" };
-// the interface language (German by default) decides in which language the AI explains, and into which language it translates
-// "auf …" for German prompts: the language explanations are written in
-const LANG_AUF = { ru: "Russisch", en: "Englisch", de: "Deutsch", fr: "Französisch", tr: "Türkisch", ar: "Arabisch", it: "Italienisch", uk: "Ukrainisch" };
-const aufLang = () => "auf " + (LANG_AUF[aiLang()] || "Deutsch");
-const aiLang = () => (typeof curLang === "function" ? curLang() : store.get("lang", "de"));
-// rule for word lists after an AI answer: none for a German interface, otherwise translations into the interface language
-const glossaryDe = (what) => aiLang() === "de" ? "" : ` Danach eine Leerzeile und ${what} aus dem Text mit Übersetzung ins ${LANG_DE[aiLang()]}, eine pro Zeile.`;
-function langNote(prompt) {
-  const l = aiLang(), n = LANG_NAME[l];
-  const note = l === "de"
-    ? "\n\n[Interface language: German. Write every explanation, comment, tip, summary and error description in simple, clear German (level B2). Do NOT translate German words or sentences into any other language and do not add glossaries or word lists with translations. Role-play replies stay in German.]"
-    : `\n\n[Interface language: ${n}. Write every explanation, comment, tip, summary and error description in ${n}. Whenever you translate German words or sentences, translate them into ${n} only${l === "ru" ? "" : ", never into Russian or any other language"}. Keep German quotes, corrections and examples in German. Role-play replies of a conversation partner or examiner stay in German.]`;
-  if (typeof prompt === "string") return prompt + note;
-  const c = prompt.map((m) => Object.assign({}, m));
-  for (let i = c.length - 1; i >= 0; i--) if (c[i].role === "user") { c[i].content += note; break; }
-  return c;
-}
-async function askJSON(prompt, opts = {}) { const s = await getSample(); return s.json(langNote(prompt), Object.assign({ cache: false }, opts)); }
-async function askText(prompt, opts = {}) { const s = await getSample(); return s(langNote(prompt), opts); }
-function aiButton(label, onClick, cls) { return h("button", { class: "btn " + (cls || "primary"), "data-ai": "", hidden: !SAMPLE, onclick: onClick }, h("span", { class: "ai" }, "AI"), label); }
-const LOCAL = !(window.claude && window.claude.use);
-function noAiNote(text) { return h("div", { class: "note", "data-noai": "", hidden: !!SAMPLE || !sampleChecked }, LOCAL ? "Проверка ИИ выключена: не задан ключ API. Остановите сервер и запустите его так: OPENAI_API_KEY=sk-... npm start (ключ создаётся на platform.openai.com). Либо делайте письма в онлайн-версии на claude.ai, там проверка работает без ключа." : text || "Проверка через ИИ недоступна в этом просмотре. Откройте страницу на claude.ai и разрешите доступ к ИИ, когда появится запрос."); }
-
 /* ---------- speech: natural German voices, one voice per speaker ---------- */
 const TTS = window.speechSynthesis;
 let deVoices = [];
@@ -489,11 +420,8 @@ function quiz(cfg) {
 
   function build(it) {
     const s = st[it.key] = { val: null, done: false };
-    const explainBox = h("div", { class: "explain", hidden: true });
-    const why = aiButton("Почему?", () => explain(it, explainBox, why), "small");
-    why.hidden = true; why.dataset.ai = "";
     const verdict = h("span", { class: "small" });
-    const foot = h("div", { class: "qfoot" }, verdict, why);
+    const foot = h("div", { class: "qfoot" }, verdict);
     const btns = [];
     let el;
     const choose = (val) => {
@@ -512,7 +440,7 @@ function quiz(cfg) {
       sel.onchange = () => choose(sel.value || null);
       const fix = h("span", { class: "fix", hidden: true });
       el = h("span", { class: "gap" }, h("span", { class: "gn" }, it.n), sel, fix);
-      W[it.key] = { el, btns, sel, fix, why, explainBox, verdict, foot, choose: (v) => { sel.value = v; choose(v); } };
+      W[it.key] = { el, btns, sel, fix, verdict, foot, choose: (v) => { sel.value = v; choose(v); } };
       return el;
     }
     let optsEl;
@@ -523,8 +451,8 @@ function quiz(cfg) {
     } else {
       optsEl = h("div", { class: "letters" }, it.letters.map(l => { const b = h("button", { class: "lb", "data-v": l, onclick: () => choose(l), "aria-label": "Ответ " + l }, l === "x" ? "X" : l); btns.push(b); return b; }));
     }
-    el = h("div", { class: "q" }, h("div", { class: "qh" }, h("span", { class: "qn" }, it.n), h("div", { class: "qt" }, it.textEl || it.text)), optsEl, foot, explainBox);
-    W[it.key] = { el, btns, why, explainBox, verdict, foot, choose };
+    el = h("div", { class: "q" }, h("div", { class: "qh" }, h("span", { class: "qn" }, it.n), h("div", { class: "qt" }, it.textEl || it.text)), optsEl, foot);
+    W[it.key] = { el, btns, verdict, foot, choose };
     return el;
   }
 
@@ -541,7 +469,6 @@ function quiz(cfg) {
       w.btns.forEach(b => { b.disabled = true; b.classList.remove("sel"); if (b.dataset.v === it.ans) b.classList.add("good"); else if (b.dataset.v === s.val) b.classList.add("badc"); });
       w.verdict.replaceChildren(mode === "learn" ? h("span", { class: "chip ok" }, "Ответ: " + optLabel(it, it.ans)) :
         ok ? h("span", { class: "chip ok" }, "Верно") : h("span", { class: "chip bad" }, s.val ? "Неверно · правильно: " + optLabel(it, it.ans) : "Нет ответа · правильно: " + optLabel(it, it.ans)));
-      w.why.hidden = !SAMPLE;
     }
     paint(it);
     cfg.onReveal && cfg.onReveal(it, ok);
@@ -565,28 +492,6 @@ function quiz(cfg) {
     }));
   }
 
-  async function explain(it, box, btn) {
-    box.hidden = false; btn.disabled = true;
-    box.replaceChildren(thinking("ИИ разбирает вопрос…"));
-    const s = st[it.key];
-    const L = aiLang(), de = L === "de";
-    const p = `Ты — опытный преподаватель немецкого, готовишь ученика к экзамену telc DTB B2 Beruf.
-Объясни ${de ? "на простом, понятном немецком языке (уровень B2)" : "на языке интерфейса ученика: " + LANG_NAME[L]}, почему в задании ниже правильный ответ «${optLabel(it, it.ans)}».
-${s.val && s.val !== it.ans ? `Ученик выбрал «${optLabel(it, s.val)}» — объясни, почему это неверно.` : ""}
-Процитируй дословно немецкую фразу из текста, которая доказывает ответ${de ? " (без перевода на другие языки)" : ", и переведи её на " + LANG_NAME[L]}. В конце дай 2–3 полезных немецких слова или выражения из этого места${de ? " с коротким объяснением по-немецки, без переводов" : " с переводом на " + LANG_NAME[L]}.
-Пиши коротко и понятно (5–9 предложений), без Markdown-разметки, без заголовков.
-
-Часть экзамена: ${cfg.label}
-${(cfg.context ? cfg.context(it) : "").slice(0, 14000)}
-
-Вопрос ${it.n}: ${it.text || ""}
-${it.kind === "mc" ? it.opts.map((o, i) => `${LET[i]}) ${o}`).join("\n") : it.kind === "gap" ? "Варианты: " + it.opts.map(o => `${o[0]}) ${o[1]}`).join(", ") : it.kind === "rf" ? "Richtig / Falsch" : "Варианты ответа: буквы " + it.letters.join(", ")}`;
-    try {
-      await askText(p, { onText: ({ text }) => { box.textContent = text; } });
-    } catch (e) { box.textContent = e.text || errText(e); }
-    btn.disabled = false;
-  }
-
   function score() { return items.reduce((n, it) => n + (st[it.key] && st[it.key].val === it.ans ? 1 : 0), 0); }
   function showResult() {
     finished = true;
@@ -599,7 +504,7 @@ ${it.kind === "mc" ? it.opts.map((o, i) => `${LET[i]}) ${o}`).join("\n") : it.ki
     resultBox.replaceChildren(h("div", { class: "result" },
       h("span", { class: "big" }, `${sc}/${mx}`),
       h("span", { class: "chip " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad") }, `${pct}% · ${pts} из ${pmx} баллов`),
-      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и нажмите «Почему?»."),
+      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и повторите эти вопросы."),
       h("button", { class: "btn", onclick: () => cfg.restart && cfg.restart() }, "↻ Пройти заново"),
       cfg.next ? h("a", { class: "btn primary", href: cfg.next }, "Следующий вариант →") : null));
     const rn = repeatNote(changes); if (rn) resultBox.append(rn);
@@ -649,10 +554,10 @@ const SECS = [
     task: "Прочитайте протокол и выберите правильный ответ a, b или c." },
   { id: "b", grp: "Lesen", t: "Beschwerde: вопросы 19–20", ru: "Записка шефа и письмо клиента", nums: "19–20", per: 3, list: () => DB.B.filter(b => b.qs.length), label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 10,
     task: "Прочитайте записку шефа и письмо клиента и ответьте на вопросы 19 и 20." },
-  { id: "bw", grp: "Schreiben", t: "Письмо клиенту (Beschwerde)", ru: "Пишете сами, ИИ проверяет", nums: "21", list: () => DB.B, label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 25, write: true,
-    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. Проверка без ИИ покажет ошибки и структуру, а ИИ дополнительно оценит смысл и уровень B2." },
+  { id: "bw", grp: "Schreiben", t: "Письмо клиенту (Beschwerde)", ru: "Пишете сами, тренажёр проверяет", nums: "21", list: () => DB.B, label: (it) => `№${String(it.v).replace("b", " (новый)")}` + (it.topic ? ` · ${it.topic}` : ""), min: 25, write: true,
+    task: "Прочитайте записку шефа и письмо клиента и напишите ответ клиенту сами. Тренажёр проверит структуру, поручения и ошибки." },
   { id: "f", grp: "Schreiben", t: "Forumsbeitrag", ru: "Мнение на форуме: пишете сами", nums: "58", list: () => DB.F, label: (it) => `${it.n}. ${it.title}`, min: 30, write: true,
-    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. Текст можно проверить без ИИ или с ИИ." },
+    task: "Напишите сообщение на внутреннем форуме: что произошло, плюсы, минусы, ваше мнение. Тренажёр проверит структуру и ошибки." },
   { id: "s1", grp: "Schreiben", t: "Sprachbausteine 1", ru: "Пропуски: слова a–j", nums: "46–51", per: 0.5, list: () => DB.S1, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject}` : ""), min: 10,
     task: "Какое слово (a–j) подходит в пропуск? Каждое слово используется один раз, некоторые лишние." },
   { id: "s2", grp: "Schreiben", t: "Sprachbausteine 2", ru: "Пропуски: a, b или c", nums: "52–57", per: 0.5, list: () => DB.S2, label: (it) => `№${it.v}` + (it.subject ? ` · ${it.subject.slice(0, 32)}` : ""), min: 10,
@@ -668,11 +573,11 @@ const SECS = [
   { id: "n", grp: "Hören", t: "Telefonnotiz", ru: "Записка по телефонному сообщению", nums: "41–45", list: () => DB.N, label: (it) => `${it.name} · ${it.type}`, audio: true,
     task: "Прослушайте сообщение и заполните записку: имя, телефон, важная информация, что нужно сделать." },
   { id: "sp1", grp: "Sprechen", t: "Sprechen Teil 1", ru: "Презентация + вопросы (2+2 мин)", nums: "T1", list: () => DB.SP1, label: (it) => `${it.n}. ${it.title}`,
-    task: "Подготовьте и произнесите короткую презентацию по теме (около 2 минут), затем ответьте на вопросы экзаменатора. ИИ проверяет ваш текст и играет экзаменатора." },
+    task: "Подготовьте и произнесите короткую презентацию по теме (около 2 минут), затем ответьте на вопросы экзаменатора. Тренажёр проверяет ваш ответ, а виртуальный экзаменатор задаёт вопросы." },
   { id: "sp2", grp: "Sprechen", t: "Sprechen Teil 2", ru: "Smalltalk (3 мин)", nums: "T2", list: () => DB.SP2, label: (it) => `${it.n}. ${it.title}`,
     task: "Разговор с коллегой большими репликами: мнение коллеги, ваше мнение, возражение и вывод. Прочитайте и прослушайте образец, затем потренируйтесь с собеседником." },
   { id: "sp3", grp: "Sprechen", t: "Sprechen Teil 3", ru: "Вместе найти решение (4 мин)", nums: "T3", list: () => DB.SP3, label: (it) => `${it.n}. ${it.text.slice(0, 40)}…`,
-    task: "Вы с партнёром обсуждаете проблему на работе и вместе ищете решение. Посмотрите образец диалога, затем поговорите с ИИ." },
+    task: "Вы с партнёром обсуждаете проблему на работе и вместе ищете решение. Посмотрите образец диалога, затем потренируйтесь с виртуальным партнёром." },
 ];
 const SEC = Object.fromEntries(SECS.map(s => [s.id, s]));
 
@@ -803,6 +708,7 @@ const REDEMITTEL = {
 };
 const WMAX = { beschwerde: { inhalt: 7, sprache: 12 }, forum: { inhalt: 14, sprache: 15 } };
 
+// Every check here is done by the trainer's own rules in the browser; nothing is sent to an AI service.
 // the writing field looks like the Antwortbogen: page 5 (21, an e-mail form with An / Cc / Betreff) and page 7 (58, lined paper)
 function writeSheet(t, ta) {
   if (t.kind !== "beschwerde" && t.kind !== "forum") return ta;
@@ -828,16 +734,20 @@ function writeTask(t) {
   const insert = (s) => { const c = s.replace(/…/g, "").replace(/\s+/g, " ").trim(); const p = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, p) + c + " " + ta.value.slice(ta.selectionEnd ?? p); ta.focus(); ta.selectionStart = ta.selectionEnd = p + c.length + 1; upd(); };
   const rm = h("div", { class: "stack" }, h("div", { class: "eyebrow" }, "Redemittel · нажмите, чтобы вставить"), REDEMITTEL[t.kind].map((g, i) => h("details", { class: "rm", open: i < 2 }, h("summary", null, g.h), h("ul", null, g.items.map(s => h("li", { onclick: () => insert(s) }, s))))));
   const fb = h("div", { class: "stack" });
-  // Sprechen: a microphone fills the field, and a free rule-based check works without the AI
+  // Sprechen: a microphone fills the field, and the answer is checked by rules
   const dict = t.speak ? dictation(ta) : null;
   const freeBtn = t.speak ? h("button", { class: "btn", onclick: () => {
     dict.stop();
     const text = ta.value.trim();
     if (words(text) < 15) { fb.replaceChildren(h("div", { class: "note" }, "Скажите хотя бы 15 слов, тогда проверка будет полезной.")); return; }
-    fb.replaceChildren(spReport(spCheck(text, { points: t.points, rede: REDEMITTEL[t.kind], model: t.modelText, target: t.target, seconds: dict.seconds(), conn: t.conn })));
+    const d = spCheck(text, { points: t.points, rede: REDEMITTEL[t.kind], model: t.modelText, target: t.target, seconds: dict.seconds(), conn: t.conn });
+    const mx = WMAX[t.kind].inhalt + WMAX[t.kind].sprache, pts = Math.round(d.score / 100 * mx);
+    fb.replaceChildren(spReport(d));
+    saveRes(t.id, pts, mx);
+    t.onDone && t.onDone(pts, mx);
     fb.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, "Проверить бесплатно") : null;
-  // letters: a rule check in the browser, without AI; in the mock exam its estimate counts as the points
+  } }, "Проверить ответ") : null;
+  // letters: a rule check in the browser; its estimate is saved in the progress and counts in the mock exam
   const letter = !t.speak && (t.kind === "beschwerde" || t.kind === "forum");
   const lt = h("div", { class: "stack" });
   const chars = h("span", { class: "small mono muted" });
@@ -845,137 +755,37 @@ function writeTask(t) {
   chars.append(charN, " ", h("span", null, "знаков"));
   const updChars = () => { charN.textContent = String(ta.value.length); };
   ta.addEventListener("input", updChars); updChars();
-  let aiScored = false;
   const runLetter = () => ltCheck(ta.value.trim(), { kind: t.kind, id: t.id.slice(2), target: t.target, topic: t.topic, known: t.context, rede: REDEMITTEL[t.kind].flatMap(g => g.items) });
-  const grade = (d) => { if (!aiScored && t.onDone) t.onDone(d.total, d.max, { letter: d }); };
+  const grade = (d) => { saveRes(t.id, d.total, d.max); if (t.onDone) t.onDone(d.total, d.max, { letter: d }); };
   const ltBtn = letter ? h("button", { class: "btn primary", onclick: () => {
     if (words(ta.value) < 15) { lt.replaceChildren(h("div", { class: "note" }, "Напишите хотя бы 15 слов, тогда проверка будет полезной.")); return; }
     const d = runLetter();
     lt.replaceChildren(ltReport(d)); grade(d);
     lt.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, "Проверить письмо без ИИ") : null;
+  } }, "Проверить письмо") : null;
   // leaving the exam step checks the letter by itself, but only one written now: an untouched older draft earns nothing
   const draftBefore = ta.value;
   if (letter && t.onLeave) t.onLeave(() => { if (ta.value !== draftBefore && words(ta.value) >= 15) grade(runLetter()); });
-  const prev = store.get("feedback", {})[t.id];
-  if (prev && prev.data) fb.append(renderFeedback(prev.data, prev.text, t.kind));
-  let ctl = null;
-  const stopBtn = h("button", { class: "btn", hidden: true, onclick: () => ctl && ctl.abort() }, "Остановить");
-  const checkBtn = aiButton("Проверить с ИИ", async () => {
-    if (dict) dict.stop();
-    const text = ta.value.trim();
-    if (t.speak && words(text) < 25) { fb.replaceChildren(h("div", { class: "note" }, "Скажите хотя бы 25 слов, тогда проверка ИИ будет полезной.")); return; }
-    if (!t.speak && words(text) < 40) { fb.replaceChildren(h("div", { class: "note" }, "Напишите хотя бы 40 слов, тогда проверка будет полезной.")); return; }
-    checkBtn.disabled = true; stopBtn.hidden = false; ctl = new AbortController();
-    fb.replaceChildren(thinking(t.speak ? "ИИ проверяет ответ по критериям экзамена… обычно 30–90 секунд" : "ИИ проверяет письмо по критериям экзамена… обычно 30–90 секунд"));
-    try {
-      const d = await askJSON(feedbackPrompt(t, text), { signal: ctl.signal });
-      if (!d || !d.inhalt || !d.sprache) throw { code: "invalid_json" };
-      const f = store.get("feedback", {}); f[t.id] = { data: d, text }; store.set("feedback", f);
-      const mx = WMAX[t.kind], pts = Math.min(+d.inhalt.punkte || 0, mx.inhalt) + Math.min(+d.sprache.punkte || 0, mx.sprache);
-      saveRes(t.id, pts, mx.inhalt + mx.sprache);
-      fb.replaceChildren(renderFeedback(d, text, t.kind));
-      aiScored = true;
-      t.onDone && t.onDone(pts, mx.inhalt + mx.sprache);
-    } catch (e) { fb.replaceChildren(h("div", { class: "note" }, errText(e))); }
-    checkBtn.disabled = false; stopBtn.hidden = true;
-  });
   const models = h("div", { class: "stack", hidden: true }, t.modelNote ? h("p", { class: "small muted", style: "margin:0" }, t.modelNote) : null, (t.models || []).map(m => h("div", { class: "letterview" }, m)));
   const modelBtn = t.models && t.models.length ? h("button", { class: "btn" }, "Показать образец") : null;
   if (modelBtn) modelBtn.onclick = () => { models.hidden = !models.hidden; modelBtn.textContent = models.hidden ? "Показать образец" : "Скрыть образец"; };
-  const genBox = h("div", { class: "letterview", hidden: true });
-  const genBtn = t.gen ? aiButton("Пример от ИИ", async () => {
-    genBox.hidden = false; genBox.replaceChildren(thinking("ИИ пишет пример…")); genBtn.disabled = true;
-    try { await askText(t.gen, { cache: false, onText: ({ text }) => { genBox.textContent = text; } }); } catch (e) { genBox.textContent = e.text || errText(e); }
-    genBtn.disabled = false;
-  }, "") : null;
   const skip = t.onSkip ? h("button", { class: "btn ghost", onclick: t.onSkip }, "Пропустить письмо") : null;
   return h("div", { class: "stack" },
     h("div", { class: "card stack" }, h("div", { class: "spread" }, h("h2", null, t.title), h("div", { class: "row" }, tb, tl)), t.taskEl),
     h("div", { class: "two" },
-      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, h("div", { class: "row" }, counter, chars), h("div", { class: "row" }, freeBtn, ltBtn, checkBtn, stopBtn, modelBtn, genBtn, skip)),
-        letter ? h("p", { class: "small muted", style: "margin:0" }, "Проверка без ИИ работает у всех: структура, поручения, орфография, грамматика и пунктуация. ИИ дополнительно оценивает смысл и переписывает текст.") : null,
-        t.speak ? h("p", { class: "small muted", style: "margin:0" }, "Бесплатная проверка работает у всех и без ИИ. Проверка ИИ (грамматика, уровень B2, исправленный вариант) входит в тариф «Тренажёр + ИИ», 10 € в месяц.") : null,
-        noAiNote(t.speak ? "Проверка ответа через ИИ недоступна в этом просмотре. Используйте бесплатную проверку и сравните ответ с образцом." : "Проверка письма через ИИ недоступна в этом просмотре. Используйте проверку без ИИ и сравните текст с образцом."), models, genBox),
+      h("div", { class: "stack" }, dict ? dict.el : null, writeSheet(t, ta), h("div", { class: "spread" }, h("div", { class: "row" }, counter, chars), h("div", { class: "row" }, freeBtn, ltBtn, modelBtn, skip)),
+        letter ? h("p", { class: "small muted", style: "margin:0" }, "Тренажёр проверяет структуру, выполнение поручений, орфографию, грамматику и пунктуацию. Оценка ориентировочная.") : null,
+        t.speak ? h("p", { class: "small muted", style: "margin:0" }, "Тренажёр проверяет пункты задания, Redemittel, связки, длину и типичные ошибки. Оценка ориентировочная.") : null,
+        models),
       h("div", { class: "card sticky" }, rm)),
     lt, fb);
 }
-function feedbackPrompt(t, text) {
-  const mx = WMAX[t.kind];
-  const task = t.kind === "praesentation" ? (t.speak ? PRAES_TASK_SPOKEN + "\n\n" + t.context : PRAES_TASK) : t.kind === "smalltalk" ? SMALLTALK_TASK + "\n\n" + t.context : t.kind === "loesung" ? LOESUNG_TASK + "\n\n" + t.context : t.kind === "beschwerde"
-    ? `Aufgabe 21 (DTB B2 Beruf): Antwort auf eine Kundenbeschwerde im Auftrag der Vorgesetzten. Bewertet wird vor allem, ob ALLE Aufträge aus der Notiz der Vorgesetzten umgesetzt sind, ob nichts Unpassendes versprochen wird (z. B. kein Rabatt, wenn er nicht erwähnt ist), ob das Register formell und höflich ist und ob die Textsorte stimmt (Anrede, Bezug, Entschuldigung, Erklärung, Lösung, Schluss, Gruß).\n\n${t.context}`
-    : `Aufgabe 58 (DTB B2 Beruf): Forumsbeitrag im Intranet zu folgender Situation. Erwartet werden: kurze Einleitung zum Thema, Vorteile, Nachteile, eigene begründete Meinung, passender Schluss; einheitliches Register (du/ihr oder Sie, nicht gemischt); ca. 150 Wörter.\n\n${t.context}`;
-  return `Du bist ein erfahrener, strenger, aber ermutigender Prüfer für telc Deutsch B2 Beruf (DTB). Bewerte den Text eines Lernenden.
-
-${task}${t.speak ? "\n\n" + SPOKEN_NOTE : ""}
-
-Text des Lernenden:
-"""
-${text}
-"""
-
-Vergib Punkte:
-- inhalt (Aufgabenerfüllung, alle Punkte behandelt): 0 bis ${mx.inhalt}
-- sprache (Kommunikative Gestaltung, Wortschatz, Grammatik, Rechtschreibung): 0 bis ${mx.sprache}
-
-Antworte NUR mit JSON in genau diesem Format:
-{"inhalt":{"punkte":0,"kommentar":"..."},"sprache":{"punkte":0,"kommentar":"..."},
-"leitpunkte":[{"punkt":"...","status":"ja","kommentar":"..."}],
-"fehler":[{"original":"...","korrektur":"...","erklaerung":"...","typ":"Grammatik"}],
-"niveau":{"stufe":"B1","kommentar":"..."},
-"satzbau":[{"original":"...","besser":"...","warum":"..."}],
-"verbesserter_text":"...","fazit":"...","tipps":["..."]}
-
-Regeln:
-- Alle Kommentare, Erklärungen, das Fazit und die Tipps auf ${aiLang() === "de" ? "Deutsch (einfach und klar, ohne Übersetzungen in andere Sprachen)" : LANG_NAME[aiLang()] + " (Sprache der Benutzeroberfläche)"}.
-- "leitpunkte": ${t.kind === "beschwerde" ? "jeder einzelne Auftrag aus der Notiz der Vorgesetzten als eigener Punkt (auf Deutsch kurz benannt)" : t.kind === "smalltalk" ? "jeder Aspekt des Themas, Gegenfragen an den Partner, eigene Erfahrungen" : t.kind === "loesung" ? "jeder Stichpunkt der Aufgabe als eigener Punkt, dann Einigung / gemeinsame Lösung" : t.kind === "praesentation" ? "Einleitung mit Gliederung, jeder Stichpunkt des Themas, eigene Meinung, Schluss" : "Einleitung, Vorteile, Nachteile, eigene Meinung, Schluss"}; "status" ist "ja", "teilweise" oder "nein".
-- "original" muss wörtlich und exakt im Text des Lernenden vorkommen (1–6 Wörter), "korrektur" ist die korrigierte Form desselben Ausschnitts.
-- "typ" ist eines von: Grammatik, Wortschatz, Rechtschreibung, Zeichensetzung, Stil.
-- Alle echten Fehler auflisten (höchstens 30), keine Geschmacksfragen.
-- "niveau": ehrliche Einschätzung, auf welchem GER-Niveau der Text insgesamt geschrieben ist (A2, B1, B2 oder C1) und warum: Satzbau (Nebensätze, Konnektoren, Satzvielfalt), Wortschatz, Register, Textaufbau. Kommentar ${aufLang()}.
-- "satzbau": 3–6 Sätze aus dem Text, die grammatisch richtig, aber zu einfach für B2 sind (nur Hauptsätze, Wiederholungen, einfache Wörter). "original" wörtlich aus dem Text, "besser" eine elegantere B2-Formulierung (z. B. Nebensatz, Passiv, Nominalisierung, Konnektor), "warum" kurz ${aufLang()}.
-- "verbesserter_text": vollständige korrigierte Fassung auf B2-Niveau, nah am Original, mit Absätzen (\\n).
-- 3–5 konkrete Tipps mit deutschen Beispielformulierungen.`;
-}
-function renderFeedback(d, text, kind) {
-  const mx = WMAX[kind];
-  const pi = Math.min(+d.inhalt.punkte || 0, mx.inhalt), ps = Math.min(+d.sprache.punkte || 0, mx.sprache);
-  const total = pi + ps, max = mx.inhalt + mx.sprache, pct = total / max;
-  const errs = (d.fehler || []).filter(e => e && e.original);
-  const view = h("div", { class: "letterview" });
-  const used = [], spans = [], rows = [];
-  errs.forEach((e, i) => { let from = 0, at; while ((at = text.indexOf(e.original, from)) >= 0) { if (!used.some(u => at < u[1] && at + e.original.length > u[0])) { used.push([at, at + e.original.length, i]); break; } from = at + 1; } });
-  used.sort((a, b) => a[0] - b[0]);
-  let p = 0;
-  used.forEach(([s, e2, i]) => { view.append(text.slice(p, s)); const m = h("mark", { title: errs[i].korrektur, onclick: () => rows[i] && rows[i].scrollIntoView({ behavior: "smooth", block: "center" }) }, text.slice(s, e2)); spans[i] = m; view.append(m); p = e2; });
-  view.append(text.slice(p));
-  const st = { ja: "ok", teilweise: "warn", nein: "bad" }, stRu = { ja: "выполнено", teilweise: "частично", nein: "нет" };
-  const corrected = h("div", { class: "letterview", hidden: true }, d.verbesserter_text || "");
-  const cbtn = h("button", { class: "btn" }, "Показать исправленный текст");
-  cbtn.onclick = () => { corrected.hidden = !corrected.hidden; cbtn.textContent = corrected.hidden ? "Показать исправленный текст" : "Скрыть исправленный текст"; };
-  return h("div", { class: "card stack" },
-    h("div", { class: "spread" }, h("h2", null, "Оценка ИИ"), h("span", { class: "ai" }, "ориентировочно")),
-    h("div", { class: "result" }, h("span", { class: "big" }, `${total}/${max}`), h("span", { class: "chip " + (pct >= .6 ? "ok" : pct >= .4 ? "warn" : "bad") }, pct >= .6 ? "на уровне сдачи" : "пока ниже 60%"), d.fazit ? h("span", { style: "flex:1;min-width:220px" }, d.fazit) : null),
-    h("div", { class: "crit" },
-      h("div", null, h("span", { class: "small muted" }, "Содержание (все пункты)"), h("b", { class: "mono" }, `${pi} / ${mx.inhalt}`), h("span", { class: "small" }, d.inhalt.kommentar)),
-      h("div", null, h("span", { class: "small muted" }, "Язык и оформление"), h("b", { class: "mono" }, `${ps} / ${mx.sprache}`), h("span", { class: "small" }, d.sprache.kommentar))),
-    d.leitpunkte && d.leitpunkte.length ? h("div", { class: "stack" }, h("div", { class: "eyebrow" }, kind === "beschwerde" ? "Поручения шефа" : "Структура"), h("div", { class: "errlist" }, d.leitpunkte.map(l => h("div", { class: "err" }, h("div", { class: "row" }, h("span", { class: "chip " + (st[l.status] || "") }, stRu[l.status] || l.status), h("b", null, l.punkt)), h("span", { class: "small" }, l.kommentar))))) : null,
-    d.niveau && d.niveau.stufe ? h("div", { class: "row", style: "align-items:flex-start" }, h("span", { class: "chip " + (/B2|C1/.test(d.niveau.stufe) ? "ok" : "warn") }, "Уровень текста: " + d.niveau.stufe), h("span", { class: "small", style: "flex:1;min-width:200px" }, d.niveau.kommentar || "")) : null,
-    h("div", { class: "stack" }, h("div", { class: "eyebrow" }, `Ваш текст · ошибок: ${errs.length}`), view),
-    errs.length ? h("div", { class: "errlist" }, errs.map((e, i) => (rows[i] = h("div", { class: "err", onmouseenter: () => spans[i] && spans[i].classList.add("on"), onmouseleave: () => spans[i] && spans[i].classList.remove("on") },
-      h("div", { class: "row" }, h("span", { class: "chip" }, e.typ || "Fehler"), h("span", null, h("s", null, e.original), "  →  ", h("ins", null, e.korrektur))), h("span", { class: "small muted" }, e.erklaerung))))) : null,
-    d.satzbau && d.satzbau.length ? h("div", { class: "stack" }, h("div", { class: "eyebrow" }, "Как сказать на уровне B2"), h("div", { class: "errlist" }, d.satzbau.map(s => h("div", { class: "err" }, h("span", null, h("s", null, s.original), "  →  ", h("ins", null, s.besser)), h("span", { class: "small muted" }, s.warum))))) : null,
-    d.tipps && d.tipps.length ? h("div", null, h("div", { class: "eyebrow" }, "Советы"), h("ul", { style: "margin:6px 0 0;padding-left:20px" }, d.tipps.map(x => h("li", null, x)))) : null,
-    h("div", { class: "row" }, cbtn), corrected);
-}
-
 function rForum(it, mode, ctx) {
   return writeTask({ id: "w-F" + it.n, kind: "forum", title: "Aufgabe 58 · " + it.title, minutes: 30, target: [130, 190],
     taskEl: h("div", { class: "stack" }, h("p", { class: "doc", style: "margin:0;padding:14px 16px" }, it.desc || it.title),
       h("p", { class: "small muted", style: "margin:0" }, "Напишите сообщение коллегам на форуме: что планируется, плюсы, минусы, ваше мнение с обоснованием. Выберите один стиль: ihr/euch или Sie, и не смешивайте их.")),
     context: `Thema: ${it.title}\nSituation: ${it.desc || it.title}`,
     topic: it.title + " " + (it.desc || ""), onLeave: ctx.onLeave,
-    gen: `Schreibe einen Musterbeitrag (ca. 150 Wörter, Niveau B2) für ein firmeninternes Forum zum Thema "${it.title}": ${it.desc || ""}\nAufbau: Anrede (Liebe Kolleginnen und Kollegen,), Einleitung, Vorteile, Nachteile, eigene Meinung mit Begründung, Schluss, Gruß. Einheitlich ihr/euch. Nur der Text, ohne Überschrift, ohne Markdown. ${glossaryDe("5 nützliche Wendungen")}`,
     models: [DB.F_MODEL], modelNote: null,
     onDone: ctx.onWriteDone, onSkip: ctx.onSkip });
 }
@@ -1069,11 +879,6 @@ const SP_REDE = {
 };
 REDEMITTEL.praesentation = SP_REDE.sp1;
 WMAX.praesentation = { inhalt: 6, sprache: 6 };
-const PRAES_TASK = `Sprechen Teil 1 (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten (etwa 180–250 Wörter), danach 2 Minuten Fragen. Der Text wurde hier schriftlich vorbereitet. Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung, Schluss (Zusammenfassung und Dank), einheitlicher, gut sprechbarer Stil (keine zu langen Schachtelsätze). Bewertet werden Inhalt und Sprache.`;
-const PRAES_TASK_SPOKEN = `Sprechen Teil 1A (DTB B2 Beruf): Präsentation zu einem Thema, ca. 2 Minuten frei gesprochen (etwa 180–250 Wörter). Erwartet werden: Einleitung mit Gliederung, Hauptteil mit allen Stichpunkten und konkreten Beispielen, eigene Meinung und Erfahrung, Schluss (Zusammenfassung und Dank). Bewertet werden Inhalt und Sprache.`;
-const SMALLTALK_TASK = `Sprechen Teil 2 (DTB B2 Beruf): Smalltalk mit einer Kollegin oder einem Kollegen, ca. 3 Minuten, lockerer Ton (meist du, bei Sie-Fragen Sie). Die Kollegin eröffnet das Gespräch mit einer Frage und ihrer Meinung. Der Lernende spricht hier seinen eigenen Teil als längere, zusammenhängende Beiträge: eigene Meinung mit Begründung und Beispiel aus der Erfahrung, dann auf einen Einwand eingehen und zu einem Fazit oder Vorschlag kommen.`;
-const LOESUNG_TASK = `Sprechen Teil 3 (DTB B2 Beruf): gemeinsam mit einer Kollegin eine Lösung für ein Problem am Arbeitsplatz finden, ca. 4 Minuten, du-Form. Der Lernende spricht hier seinen eigenen Teil: zu jedem Stichpunkt einen konkreten Vorschlag mit Begründung, Reaktion auf mögliche Einwände (zustimmen, nachfragen, höflich widersprechen), kurzfristige und langfristige Maßnahmen, am Ende ein Vorschlag zur Einigung.`;
-const SPOKEN_NOTE = `Wichtig: Der Text wurde frei gesprochen und vom Browser automatisch in Text umgewandelt (Spracherkennung). Ignoriere fehlende oder falsche Zeichensetzung, Groß- und Kleinschreibung und offensichtliche Erkennungsfehler (ähnlich klingende Wörter) und liste sie nicht als Fehler auf (keine Fehler vom Typ Rechtschreibung oder Zeichensetzung). Bewerte die gesprochene Sprache: Aufgabenerfüllung, Grammatik, Wortschatz, Satzbau, Redemittel, Kohärenz. "verbesserter_text" ist eine korrigierte, gut sprechbare Fassung auf B2-Niveau mit Satzzeichen.`;
 REDEMITTEL.smalltalk = SP_REDE.sp2; REDEMITTEL.loesung = SP_REDE.sp3;
 WMAX.smalltalk = { inhalt: 4, sprache: 4 }; WMAX.loesung = { inhalt: 5, sprache: 5 };
 
@@ -1085,53 +890,6 @@ function modelBlock(segs, title, hint) {
   btn.onclick = () => { box.hidden = !box.hidden; btn.textContent = box.hidden ? "Показать образец" : "Скрыть образец"; };
   return { btn, box };
 }
-
-// generic practice chat: ИИ plays the partner / examiner, then rates the learner's contributions
-function chatPartner(cfg) {
-  const turns = [];
-  const chat = h("div", { class: "chat" });
-  const box = h("textarea", { class: "in", id: "sp-in-" + cfg.id, rows: 3, lang: "de", placeholder: "Sagen oder schreiben Sie Ihre Antwort auf Deutsch…" });
-  const mic = dictation(box, { compact: true });
-  const fb = h("div", { class: "stack" });
-  const autoSpeak = h("input", { type: "checkbox", id: "sp-voice-" + cfg.id, checked: store.get("spVoice", true) });
-  autoSpeak.onchange = () => store.set("spVoice", autoSpeak.checked);
-  let ctl = null, first = null;
-  const bubble = (who, text) => { const m = h("div", { class: "msg " + (who === "me" ? "me" : "cl") }, h("span", { class: "who" }, who === "me" ? "Вы" : cfg.partnerName), h("span", null, text)); chat.append(m); return m.lastChild; };
-  const say = (t) => { if (autoSpeak.checked) speakText(t, "f"); };
-  async function partner() {
-    const b = bubble("cl", ""); b.replaceChildren(thinking("…"));
-    sendBtn.disabled = true; ctl = new AbortController();
-    try {
-      const { text } = await askText([{ role: "user", content: first }, ...turns], { cache: false, signal: ctl.signal, modelTier: "quick", onText: ({ text }) => { b.textContent = text; } });
-      turns.push({ role: "assistant", content: text }); say(text);
-    } catch (e) { b.textContent = e.text || errText(e); }
-    sendBtn.disabled = false;
-  }
-  const startBtn = aiButton(cfg.startLabel, () => { first = cfg.rules() + "\n" + cfg.start; startBtn.hidden = true; partner(); });
-  const sendBtn = h("button", { class: "btn primary", onclick: () => { mic.stop(); const v = box.value.trim(); if (!v || !first) return; bubble("me", v); turns.push({ role: "user", content: v }); box.value = ""; partner(); } }, "Отправить");
-  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendBtn.click(); });
-  const rateBtn = aiButton("Оценить мой разговор", async () => {
-    const mine = turns.filter(t => t.role === "user").map(t => t.content);
-    if (mine.length < 2) { fb.replaceChildren(h("div", { class: "note" }, "Сначала ответьте хотя бы 2–3 раза.")); return; }
-    fb.replaceChildren(thinking("ИИ оценивает разговор…")); rateBtn.disabled = true;
-    try {
-      const d = await askJSON(`${cfg.rateIntro}\nGesprächsverlauf (A = ich, der Lernende; B = Gesprächspartner/in):\n${turns.map(t => (t.role === "user" ? "A: " : "B: ") + t.content).join("\n")}\n\nBewerte nur die Beiträge von A. Antworte NUR mit JSON: {"punkte":0,"max":${cfg.max},"fazit":"...","niveau":{"stufe":"B1","kommentar":"..."},"staerken":["..."],"fehler":[{"original":"...","korrektur":"...","erklaerung":"..."}],"satzbau":[{"original":"...","besser":"...","warum":"..."}],"redemittel":["..."]}\nRegeln: Kommentare, Fazit, Erklärungen und Stärken ${aufLang()}. "original" wörtlich aus A. "niveau" = geschätztes GER-Niveau von A (A2, B1, B2, C1). "satzbau" = 2–4 richtige, aber zu einfache Sätze von A mit besserer B2-Formulierung. "redemittel" = 3–5 nützliche deutsche Wendungen für dieses Thema.`);
-      fb.replaceChildren(h("div", { class: "card stack" }, h("div", { class: "result" }, h("span", { class: "big" }, `${d.punkte}/${d.max || cfg.max}`), h("span", { style: "flex:1;min-width:200px" }, d.fazit || "")),
-        d.niveau && d.niveau.stufe ? h("div", { class: "row", style: "align-items:flex-start" }, h("span", { class: "chip " + (/B2|C1/.test(d.niveau.stufe) ? "ok" : "warn") }, "Уровень: " + d.niveau.stufe), h("span", { class: "small", style: "flex:1;min-width:200px" }, d.niveau.kommentar || "")) : null,
-        d.staerken && d.staerken.length ? h("div", null, h("div", { class: "eyebrow" }, "Хорошо получилось"), h("ul", null, d.staerken.map(s => h("li", null, s)))) : null,
-        d.fehler && d.fehler.length ? h("div", { class: "errlist" }, d.fehler.map(e => h("div", { class: "err" }, h("span", null, h("s", null, e.original), "  →  ", h("ins", null, e.korrektur)), h("span", { class: "small muted" }, e.erklaerung)))) : null,
-        d.satzbau && d.satzbau.length ? h("div", { class: "stack" }, h("div", { class: "eyebrow" }, "Как сказать на уровне B2"), h("div", { class: "errlist" }, d.satzbau.map(s => h("div", { class: "err" }, h("span", null, h("s", null, s.original), "  →  ", h("ins", null, s.besser)), h("span", { class: "small muted" }, s.warum))))) : null,
-        d.redemittel && d.redemittel.length ? h("div", null, h("div", { class: "eyebrow" }, "Полезные фразы"), h("ul", null, d.redemittel.map(s => h("li", null, s)))) : null));
-      saveRes(cfg.id, +d.punkte || 0, +d.max || cfg.max);
-    } catch (e) { fb.replaceChildren(h("div", { class: "note" }, errText(e))); }
-    rateBtn.disabled = false;
-  }, "");
-  const el = h("div", { class: "card stack" }, h("div", { class: "spread" }, h("h3", null, cfg.title), h("label", { class: "row small", for: "sp-voice-" + cfg.id }, autoSpeak, "озвучивать ответы")),
-    noAiNote("Разговор с ИИ здесь недоступен. Потренируйтесь вслух по пунктам и Redemittel и сравните с образцом."),
-    startBtn, chat, h("div", { class: "stack", "data-ai": "", hidden: !SAMPLE }, mic.el, box, h("div", { class: "row" }, sendBtn, rateBtn, h("span", { class: "small muted" }, "Ctrl+Enter — отправить"))), fb);
-  return el;
-}
-const RULES_COMMON = "Antworte immer nur auf Deutsch, in 2–4 kurzen Sätzen, natürlich gesprochen auf B2-Niveau. Keine Korrekturen, keine Erklärungen, keine Aufzählungen, nur das Gespräch.";
 
 // strip in the style of the "Aufgabenblätter" of the oral exam (pair exam, about 16 minutes, no preparation time)
 const SP_HEAD = {
@@ -1150,22 +908,16 @@ const spList = (points) => h("ul", { style: "margin:0;padding-left:20px" }, poin
 function rSprechen3(it, mode, ctx) {
   if (mode === "exam") return spExam("sp3", it, ctx, h("p", { class: "qt", style: "margin:0" }, it.text), h("div", { class: "eyebrow" }, T("Эти пункты помогут вам")), spList(it.points));
   const m = modelBlock(it.model, "Образец диалога", "A — это вы, B — ваш партнёр. Это один из возможных вариантов: берите структуру и фразы, но говорите своими словами.");
-  // first the learner speaks their own part (free check or AI check), then can train the dialogue with the AI partner
+  // first the learner speaks their own part and checks it, then trains the dialogue with the virtual partner
   const speak = writeTask({
     id: "w-" + it.id, kind: "loesung", speak: true, title: "Teil 3 · " + T("Ситуация") + " " + it.n, minutes: 4, target: [100, 220], conn: 4,
     taskEl: h("div", { class: "stack" }, h("p", { class: "qt", style: "margin:0" }, it.text), h("div", { class: "eyebrow" }, T("Эти пункты помогут вам")), h("ul", { style: "margin:0;padding-left:20px" }, it.points.map(p => h("li", null, p))),
-      h("p", { class: "small muted", style: "margin:0" }, "Скажите свою часть разговора: предложение по каждому пункту, причину, ответ на возможное возражение и в конце предложение договориться. Ниже можно потренировать диалог с ИИ-партнёром."),
+      h("p", { class: "small muted", style: "margin:0" }, "Скажите свою часть разговора: предложение по каждому пункту, причину, ответ на возможное возражение и в конце предложение договориться. Ниже можно потренировать диалог с виртуальным партнёром."),
       h("div", { class: "row" }, m.btn)),
     context: `Situation: ${it.text}\nStichpunkte: ${it.points.join("; ")}`,
     points: it.points, modelText: spModel(it.model, "A"),
   });
-  const chat = chatPartner({
-    id: it.id, title: "Разговор с партнёром (ИИ)", partnerName: "Партнёр (ИИ)", startLabel: "Начать разговор", max: 10,
-    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 3 ("Gemeinsam eine Lösung finden"). Du bist meine Gesprächspartnerin, eine freundliche Kollegin. Situation: ${it.text}\nStichpunkte: ${it.points.join("; ")}\nRegeln: ${RULES_COMMON} Mach eigene konkrete Vorschläge, reagiere auf meine Ideen (zustimmen, nachfragen oder höflich widersprechen) und bringe das Gespräch Schritt für Schritt zu einer gemeinsamen Lösung, sodass alle Stichpunkte besprochen werden. Wenn wir uns einigen, bestätige das kurz.`,
-    start: "Beginne du das Gespräch: Begrüße mich kurz, beschreibe das Problem in 2 Sätzen und frage mich, was wir tun sollen.",
-    rateIntro: `Bewerte meine Beiträge in einem Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 3 (gemeinsam Lösungen finden, 10 Punkte). Situation: ${it.text}. Stichpunkte: ${it.points.join("; ")}. Kriterien: alle Stichpunkte behandelt, eigene Vorschläge, auf die Partnerin eingehen, Einigung erzielen, Sprache.`,
-  });
-  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, partnerTalk({ part: "sp3", it }), chat);
+  return h("div", { class: "stack" }, spHead("sp3"), speak, m.box, partnerTalk({ part: "sp3", it }));
 }
 
 function rSprechen2(it, mode, ctx) {
@@ -1183,13 +935,7 @@ function rSprechen2(it, mode, ctx) {
     context: `Thema: ${it.title}\nSo eröffnet die Kollegin das Gespräch: ${first}\nIhr späterer Einwand: ${objection}`,
     points: [], modelText: spModel(it.model, "B"),
   });
-  const chat = chatPartner({
-    id: it.id, title: "Разговор с собеседником (ИИ)", partnerName: "Собеседник (ИИ)", startLabel: "Начать разговор", max: 8,
-    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 2 (Smalltalk unter Kollegen, ca. 3 Minuten). Du bist mein Gesprächspartner / meine Gesprächspartnerin. Thema: ${it.title}.\nDas Gespräch hat wenige, aber längere Beiträge: 1. Du eröffnest mit der Frage und deiner Meinung (4–5 Sätze). 2. Ich antworte ausführlich. 3. Du gehst darauf ein und bringst ein Gegenargument (3–4 Sätze). 4. Ich ziehe ein Fazit. Danach verabschiedest du dich kurz.\nBeispiel für deinen Einstieg: ${first}\nRegeln: ${RULES_COMMON} Halte dich an diese Reihenfolge und unterbrich mich nicht mit vielen kurzen Fragen.`,
-    start: "Beginne du das Gespräch mit der Eröffnungsfrage und deiner Meinung.",
-    rateIntro: `Bewerte meine Beiträge in einem Smalltalk-Übungsgespräch für telc DTB B2 Beruf, Sprechen Teil 2 (8 Punkte). Thema: ${it.title}. Kriterien: ausführliche eigene Meinung mit Begründung und Beispiel, auf Meinung und Gegenargument eingehen, zu einem Fazit kommen, Wortschatz und Grammatik.`,
-  });
-  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }), chat);
+  return h("div", { class: "stack" }, spHead("sp2"), speak, m.box, partnerTalk({ part: "sp2", it }));
 }
 
 function rSprechen1(it, mode, ctx) {
@@ -1197,21 +943,14 @@ function rSprechen1(it, mode, ctx) {
   const m = modelBlock(it.model, "Образец презентации", "Пример структуры: приветствие и план, основная часть с примерами, мнение, заключение. Ваш текст должен быть про вас.");
   const write = writeTask({
     id: "w-" + it.id, kind: "praesentation", speak: true, title: "Teil 1 · " + it.title, minutes: 2, target: [150, 260], conn: 5,
-    taskEl: h("div", { class: "stack" }, h("p", { style: "margin:0" }, "Расскажите о теме примерно 2 минуты (150–260 слов) по этим пунктам. Нажмите «Говорить» и говорите свободно, как на экзамене: речь превратится в текст. Потом проверьте ответ бесплатно или с ИИ, а ИИ-экзаменатор задаст вопросы."),
+    taskEl: h("div", { class: "stack" }, h("p", { style: "margin:0" }, "Расскажите о теме примерно 2 минуты (150–260 слов) по этим пунктам. Нажмите «Говорить» и говорите свободно, как на экзамене: речь превратится в текст. Потом проверьте ответ, а виртуальный экзаменатор ниже задаст вопросы."),
       h("ul", { style: "margin:0;padding-left:20px" }, it.points.map(p => h("li", null, p)))),
     context: `Thema: ${it.title}\nStichpunkte: ${it.points.join("; ")}`,
     points: it.points, modelText: spModel(it.model),
     models: [it.model.map(s => s.t).join("\n\n")], modelNote: "Один из возможных вариантов. Ниже можно ещё послушать его.", onDone: ctx && ctx.onWriteDone,
   });
-  const ta = () => (document.getElementById("ta-w-" + it.id) || {}).value || "";
-  const qa = chatPartner({
-    id: it.id + "-q", title: "Вопросы экзаменатора (2 минуты)", partnerName: "Экзаменатор (ИИ)", startLabel: "Задать вопросы по моей презентации", max: 6,
-    rules: () => `Wir üben die mündliche Prüfung telc DTB B2 Beruf, Teil 1: Der Prüfling hat eine Präsentation gehalten, danach stellt die Prüferin zwei bis drei Fragen. Du bist die freundliche Prüferin. Thema: ${it.title}. Text der Präsentation:\n"""\n${ta() || "(Der Prüfling hat keinen Text eingegeben; stelle allgemeine Fragen zum Thema.)"}\n"""\nRegeln: ${RULES_COMMON} Stelle genau eine Frage pro Nachricht, die sich auf die Präsentation bezieht, und reagiere kurz auf meine Antwort, bevor du die nächste Frage stellst. Nach drei Fragen bedanke dich und beende das Gespräch.`,
-    start: "Stelle jetzt die erste Frage zur Präsentation.",
-    rateIntro: `Bewerte meine Antworten auf die Fragen nach einer Präsentation (telc DTB B2 Beruf, Sprechen Teil 1, Thema: ${it.title}). Kriterien: Frage beantwortet, Begründung und Beispiele, flüssig und verständlich, Wortschatz und Grammatik.`,
-  });
   const audio = h("div", { class: "stack" }, h("div", { class: "row" }, m.btn), m.box);
-  return h("div", { class: "stack" }, spHead("sp1"), write, audio, partnerTalk({ part: "sp1", it }), qa);
+  return h("div", { class: "stack" }, spHead("sp1"), write, audio, partnerTalk({ part: "sp1", it }));
 }
 /* ---------- Sprechen: speak the answer, the browser turns it into text (Web Speech API, de-DE) ----------
    The recognition runs in the browser and its own service (Google in Chrome, Microsoft in Edge, Apple in Safari).
@@ -1313,7 +1052,7 @@ function dictation(ta, opts = {}) {
   return { el, stop, supported: true, seconds: spoken };
 }
 
-/* ---------- free check without AI: rules on the transcribed answer ---------- */
+/* ---------- answer check: rules on the transcribed answer ---------- */
 const SP_STOP = new Set(("aber alle allem allen aller alles als also am an andere anderen auch auf aus bei beim bin bis bist bitte da dabei dafuer damit dann darauf darueber das dass dein deine dem den denn der des dich die dies diese diesem diesen dieser dieses dir doch dort du durch ein eine einem einen einer eines er es etwas euch euer fuer gab gibt ganz gar gern gerne gewesen hab habe haben hast hat hatte hatten hier ich ihm ihn ihnen ihr ihre ihrem ihren ihrer im immer in ins ist ja jetzt kann kannst koennen koennte kein keine man mehr mein meine meinem meinen meiner mich mir mit muss muessen nach nicht nichts noch nun nur ob oder ohne schon sehr sein seine sich sie sind so soll sollen sollte sondern ueber um und uns unser unsere unter viel viele vom von vor war waren was weil wenn wer werde werden wie wieder will wir wird wo wollen wuerde wuerden zu zum zur zwar sieht macht machen gemacht geht gehen kommt finden finde sagen gut neue neuen neues erste ersten welche welcher welches woher wohin wann warum").split(" "));
 const SP_CONN = ["weil", "da", "denn", "dass", "obwohl", "trotzdem", "deshalb", "deswegen", "darum", "daher", "ausserdem", "zudem", "sodass", "so dass", "damit", "wenn", "falls", "als", "waehrend", "bevor", "nachdem", "sobald", "seitdem", "einerseits", "andererseits", "zum beispiel", "zuerst", "zunaechst", "danach", "anschliessend", "schliesslich", "zum schluss", "allerdings", "jedoch", "sondern", "ob", "statt", "ansonsten", "sonst", "dennoch", "erstens", "zweitens"];
 const SP_SUB = new Set(["weil", "da", "dass", "obwohl", "sodass", "so dass", "damit", "wenn", "falls", "als", "waehrend", "bevor", "nachdem", "sobald", "seitdem", "ob"]);
@@ -1407,9 +1146,9 @@ function spReport(d) {
   const sec = (title, ...kids) => h("div", { class: "stack" }, h("div", { class: "eyebrow" }, title), kids);
   const verdict = d.score >= 75 ? ["ok", "Хороший ответ"] : d.score >= 50 ? ["warn", "Можно лучше"] : ["bad", "Нужно доработать"];
   return h("div", { class: "card stack sp-report" },
-    h("div", { class: "spread" }, h("h2", null, "Бесплатная проверка"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Проверка ответа"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, d.score + "%"), chip(verdict[0], verdict[1]),
-      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, "Проверка по правилам: пункты задания, Redemittel, связки, длина, повторы и типичные ошибки. Всю грамматику она не проверяет: это делает ИИ.")),
+      h("span", { class: "small muted", style: "flex:1;min-width:200px" }, "Проверка по правилам: пункты задания, Redemittel, связки, длина, повторы и типичные ошибки. Это ориентир, а не оценка экзаменатора.")),
     sec("Длина ответа",
       h("div", { class: "errlist" },
         row(lenSt, lenSt === "ok" ? "✓" : "!", h("b", null, String(d.n)), " ", h("span", null, "слов"), " · ", h("span", null, "цель"), " " + d.lo + "–" + d.hi),
@@ -1440,7 +1179,7 @@ function spReport(d) {
 
 // the model answer as plain text: the whole monologue (Teil 1) or the lines of speaker A (Teil 2 and 3)
 const spModel = (model, who) => (model || []).filter(s => !who || s.who === who).map(s => s.t).join(" ");
-/* ---------- free letter check without AI: Aufgabe 21 (Beschwerde) and 58 (Forum) ----------
+/* ---------- letter check: Aufgabe 21 (Beschwerde) and 58 (Forum) ----------
    Everything runs in the browser: rules for structure, the chef's instructions, spelling, grammar, punctuation and register,
    plus a dictionary built from the German texts of the trainer. It is a rule check, so it cannot judge the meaning. */
 
@@ -1874,7 +1613,7 @@ function ltReport(d) {
   const crit = ["I · Выполнение задания", "II · Связность и оформление", "III · Грамматика и правописание", "IV · Словарный запас и предложения"];
   const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
   return h("div", { class: "card stack sp-report lt-report" },
-    h("div", { class: "spread" }, h("h2", null, "Проверка письма без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Проверка письма"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, `${d.total}/${d.max}`), chip(pct >= .6 ? "ok" : pct >= .4 ? "warn" : "bad", pct >= .6 ? "на уровне сдачи" : "пока ниже 60%"),
       h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Проверка по правилам и словарю. Смысл и все возможные ошибки она не оценивает: экзаменатор может поставить другие баллы.")),
     h("div", { class: "crit" }, crit.map((c, i) => h("div", null, h("span", { class: "small muted" }, c), h("span", null, chip(lvSt(d.levels[i]), d.levels[i]))))),
@@ -1896,7 +1635,7 @@ function ltReport(d) {
       row(d.avg >= 10 && d.avg <= 24 ? "ok" : "warn", String(d.avg), h("span", null, "Слов в предложении в среднем")),
       d.reps.map(([w, c]) => row("warn", "×" + c, h("b", { lang: "de" }, w), ltOwn(SP_SYN, w) ? h("div", { class: "small muted" }, h("span", null, "Синонимы:"), " ", h("span", { lang: "de" }, SP_SYN[w])) : null)))));
 }
-/* ---------- virtual conversation partner for Sprechen without AI ----------
+/* ---------- virtual conversation partner for Sprechen ----------
    A scripted partner in the browser: it leads through the task, asks again, objects, answers questions and at the end rates
    the learner by rules (content, interaction, grammar, vocabulary). No AI service is called. */
 
@@ -2322,7 +2061,7 @@ function pxReport(d) {
   const stat = (v, l) => h("div", { class: "stat" }, h("div", { class: "v" }, String(v)), h("div", { class: "l" }, l));
   const checks = d.items.flatMap(x => x.checks);
   return h("div", { class: "card stack sp-report px-report" },
-    h("div", { class: "spread" }, h("h2", null, "Оценка разговора без ИИ"), h("span", { class: "chip" }, "без ИИ · ориентировочно")),
+    h("div", { class: "spread" }, h("h2", null, "Оценка разговора"), h("span", { class: "chip" }, "ориентировочно")),
     h("div", { class: "result" }, h("span", { class: "big" }, d.pct + "%"), chip(verdict[0], verdict[1]),
       h("span", { class: "small muted", style: "flex:1;min-width:220px" }, "Оценка по правилам: произношение и смысл ответов она не проверяет. Экзаменатор может поставить другие баллы.")),
     h("div", { class: "crit" },
@@ -2405,7 +2144,7 @@ function partnerTalk(cfg) {
     if (engine.turns.length) finish();
   });
   return h("div", { class: "card stack px-talk" },
-    h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник (без ИИ)"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
+    h("div", { class: "spread" }, h("h3", null, "Виртуальный собеседник"), h("label", { class: "row small", for: "px-voice-" + it.id }, autoSpeak, "озвучивать ответы")),
     h("p", { class: "small muted", style: "margin:0" }, about),
     h("div", { class: "row" }, startBtn, againBtn), chat, area, fb);
 }
@@ -2709,7 +2448,7 @@ async function cloudConnect(c, password, opt) {
   if (legacy) {
     try { await fetch("/api/link-email", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.idToken }, body: JSON.stringify({ email }) }); } catch {}
   }
-  // confirmation letter; its link leads back to the waiting screen with the WhatsApp request and the prices
+  // confirmation letter; its link leads back to the site, which then opens
   if (created) {
     const send = extra => fbReq("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: a.idToken, ...extra });
     try { await send({ continueUrl: location.origin + "/#home" }); store.set("mailsent", email); }
@@ -2730,9 +2469,16 @@ async function cloudGroupRequest(name, email) {
 }
 async function cloudResetPw(email) { await fbReq("sendOobCode", { requestType: "PASSWORD_RESET", email }); }
 
-// access to the trainer: only after the teacher approved the account in /admin (server checks Firestore `verified`)
+// access to the trainer: the server decides (GET /api/access): confirmed e-mail, then one free day, then paid months
 cloud.ok = store.get("approved", false) === true; cloud.contact = store.get("contact", ""); cloud.pay = store.get("pay", "");
-cloud.sub = store.get("sub", null); cloud.expired = false;
+cloud.sub = store.get("sub", null); cloud.expired = false; cloud.needMail = false; cloud.owner = false;
+// the confirmation letter once more (the link leads back to the site)
+async function cloudResendMail() {
+  const idToken = await fbToken();
+  const send = extra => fbReq("sendOobCode", { requestType: "VERIFY_EMAIL", idToken, ...extra });
+  try { await send({ continueUrl: location.origin + "/#home" }); }
+  catch (e) { if (/TOO_MANY_ATTEMPTS/.test(e.msg || "")) throw e; await send({}); }
+}
 // a paid month or a trial that ran out closes the trainer at once, even offline or in a tab that stayed open
 function cloudTermOver() {
   const t = cloud.sub;
@@ -2751,6 +2497,7 @@ async function cloudAccess() {
     if (j.verified === true || j.verified === false) {
       cloud.ok = j.verified; store.set("approved", j.verified); cloud.expired = j.expired === true;
       cloud.sub = j.sub || null; store.set("sub", cloud.sub);
+      cloud.needMail = j.needMail === true; cloud.owner = j.owner === true;
     }
   } catch {} // offline: keep the last known answer (but a known end date still closes the trainer)
   cloudTermOver();
@@ -2767,10 +2514,11 @@ function cloudWatch(onChange) {
   let endTimer = null;
   const recheck = async () => {
     if (!cloud.s) return;
-    const was = cloud.ok;
+    const state = () => [cloud.ok, cloud.expired, cloud.needMail, cloud.sub && cloud.sub.until].join("|");
+    const was = state();
     await cloudAccess();
     plan();
-    if (cloud.ok !== was) onChange();
+    if (state() !== was) onChange();
   };
   // a timer exactly at the end of the term (setTimeout is limited to ~24 days; the periodic check covers the rest)
   const plan = () => {
@@ -2791,7 +2539,7 @@ function cloudOff(wipe) {
   if (wipe) SYNC_KEYS.forEach(k => { try { localStorage.removeItem("dtb." + k); } catch {} });
   try { localStorage.removeItem("dtb.cloud"); localStorage.removeItem("dtb.syncts"); } catch {}
   try { localStorage.removeItem("dtb.approved"); localStorage.removeItem("dtb.sub"); } catch {}
-  cloud.s = null; cloud.id = null; cloud.ok = false; cloud.sub = null; cloud.expired = false;
+  cloud.s = null; cloud.id = null; cloud.ok = false; cloud.sub = null; cloud.expired = false; cloud.needMail = false; cloud.owner = false; cloud.checked = false;
 }
 function cloudBoot(then) {
   if (!cloud.s) return;
@@ -3328,6 +3076,145 @@ function initTheme() {
   top.append(btn);
   paint();
 }
+/* ---------- personal cabinet ----------
+   Called from: e_main.js (render: #profile and every page after the term has ended; viewHome: the term strip) and
+   build_web.py (concatenated before e_main.js). Uses cand/viewProfile/waBtn/payMe/whoText/SECS of e_main.js and c_parts.js. */
+const CAB_DAY = 86400000;
+const cabLocale = () => curLang() === "ru" ? "ru-RU" : curLang() === "de" ? "de-DE" : curLang();
+const cabDate = (ms, time) => new Date(ms).toLocaleString(cabLocale(), Object.assign({ day: "2-digit", month: "2-digit", year: "numeric" }, time ? { hour: "2-digit", minute: "2-digit" } : {}));
+const cab2 = n => String(n).padStart(2, "0");
+
+// what the counter shows right now: {value, label, share of the ring 0..1, tone}
+function cabTerm(now = Date.now()) {
+  const t = cloud.sub;
+  if (cloud.expired) return { value: "0", label: "Доступ закрыт", share: 0, tone: "bad" };
+  if (!t || !(t.until > 0)) return cloud.checked || cloud.owner ? { value: "∞", label: "Бессрочный доступ", share: 1, tone: "ok" } : { value: "…", label: "Проверяем доступ…", share: 0, tone: "ok" };
+  const left = Math.max(0, t.until - now);
+  if (t.trial && left < 2 * CAB_DAY) { // the free day is counted in hours and minutes
+    const min = Math.ceil(left / 60000);
+    return { value: `${cab2(Math.floor(min / 60))}:${cab2(min % 60)}`, label: "Часов и минут осталось", share: Math.min(1, left / CAB_DAY), tone: left < 3 * 3600000 ? "warn" : "ok", until: t.until, trial: true };
+  }
+  const days = Math.ceil(left / CAB_DAY);
+  return { value: String(days), label: "Дней осталось", share: Math.min(1, left / (31 * CAB_DAY)), tone: days <= 3 ? "warn" : "ok", until: t.until, days, trial: t.trial };
+}
+
+// the glowing ring with the counter; it keeps counting while the page is open
+function cabOrb() {
+  const R = 86, C = 2 * Math.PI * R;
+  const grad = svgEl("linearGradient", { id: "cab-grad", x1: "0", y1: "0", x2: "1", y2: "1" },
+    svgEl("stop", { offset: "0", class: "cab-s1" }), svgEl("stop", { offset: "1", class: "cab-s2" }));
+  const arc = svgEl("circle", { class: "cab-arc", cx: 100, cy: 100, r: R, stroke: "url(#cab-grad)", "stroke-dasharray": `0 ${C}` });
+  const value = h("b", { class: "cab-value", dir: "ltr" }), label = h("span", { class: "cab-label" });
+  const until = h("div", { class: "cab-until" });
+  const box = h("div", { class: "cab-orb" },
+    h("div", { class: "cab-ring" },
+      svgEl("svg", { viewBox: "0 0 200 200", "aria-hidden": "true" }, svgEl("defs", {}, grad), svgEl("circle", { class: "cab-track", cx: 100, cy: 100, r: R }), arc),
+      h("div", { class: "cab-center" }, value, label)),
+    until);
+  const paint = () => {
+    const s = cabTerm();
+    box.dataset.tone = s.tone;
+    value.textContent = s.value;
+    if (label.dataset.k !== s.label) { label.dataset.k = s.label; label.textContent = T(s.label); }
+    arc.setAttribute("stroke-dasharray", `${s.share * C} ${C}`);
+    const key = s.until ? `${s.until}|${!!s.trial}` : "";
+    if (until.dataset.k !== key) {
+      until.dataset.k = key;
+      until.replaceChildren(...(s.until ? [h("span", null, s.trial ? T("Пробный доступ до") : T("Подписка действует до")), " ", h("b", { dir: "ltr" }, cabDate(s.until, s.trial))] : []));
+    }
+  };
+  paint();
+  const iv = setInterval(() => { if (!box.isConnected) { clearInterval(iv); return; } paint(); }, 15000);
+  return box;
+}
+
+// after the term (and shortly before the end of a paid month): the only place where the price is shown
+function cabPay() {
+  const expired = cloud.expired;
+  const msg = h("p", { class: "cab-msg", hidden: true });
+  return h("section", { class: "cab-pay" + (expired ? "" : " soft") },
+    h("div", { class: "cab-pay-main" },
+      h("h2", null, !expired ? "Срок подписки подходит к концу" : cloud.sub && cloud.sub.trial ? "Пробный день закончился" : "Подписка закончилась"),
+      h("p", null, expired ? "Чтобы дальше пользоваться платформой, пополните счёт на 5 €. Ваш прогресс сохранён." : "Чтобы доступ не прервался, пополните счёт на 5 € заранее."),
+      h("ol", null,
+        h("li", null, "Оплатите 5 € через PayPal: сумма уже подставлена."),
+        h("li", null, "Отправьте администратору скриншот оплаты в WhatsApp. Пожалуйста, только сообщение, не звоните."),
+        h("li", null, "Администратор проверит оплату и откроет доступ на 1 месяц."))),
+    h("div", { class: "cab-pay-side" },
+      h("div", { class: "cab-price" }, h("b", { dir: "ltr" }, "5 €"), h("span", null, "1 месяц")),
+      h("a", { class: "reg-btn pay-link", href: payMe() + "/5EUR", target: "_blank", rel: "noopener" }, "Пополнить на 5 €"),
+      waBtn("Hallo! Ich habe 5 € per PayPal bezahlt. Bitte schalten Sie meinen Zugang frei, der Beleg ist im Anhang." + whoText(), "Я оплатил(а)", "ghost"),
+      expired ? h("button", { class: "reg-link", type: "button", onclick: async () => { msg.hidden = false; msg.textContent = T("Проверяем…"); if (await cloudAccess()) render(); else msg.textContent = T("Оплата ещё не подтверждена."); } }, "Проверить снова") : null,
+      msg));
+}
+
+const CAB_GROUPS = [["Lesen", "📖", "lesen"], ["Hören", "🎧", "hoeren"], ["Schreiben", "✍️", "schreiben"], ["Sprechen", "🎙️", "sprechen"]];
+
+function viewCabinet() {
+  const c = cand(), d = pgData(), expired = cloud.expired;
+  const mail = (cloud.s && cloud.s.email) || c.email || "";
+  const name = [c.vor, c.fam].filter(Boolean).join(" ") || mail;
+  const initials = ((c.vor || "").charAt(0) + (c.fam || "").charAt(0)).toUpperCase() || mail.charAt(0).toUpperCase() || "?";
+  const term = cabTerm();
+
+  const hero = h("section", { class: "cab-hero" },
+    h("div", { class: "cab-sky", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("span", { class: "cab-planet" }), h("span", { class: "cab-comet" })),
+    h("div", { class: "cab-id" },
+      h("div", { class: "cab-avatar", "aria-hidden": "true" }, h("span", null, initials)),
+      h("div", { class: "cab-who" },
+        h("div", { class: "cab-eyebrow" }, "Личный кабинет"),
+        h("h1", null, name),
+        h("div", { class: "cab-chips" },
+          c.groupName ? h("span", { class: "cab-chip" }, "👥 ", h("span", null, c.groupName)) : null,
+          mail ? h("span", { class: "cab-chip", dir: "ltr" }, "✉️ " + mail) : null,
+          h("span", { class: "cab-chip " + (expired ? "bad" : "ok") }, expired ? "Ожидает оплаты" : term.trial ? "Пробный доступ" : "Доступ открыт")),
+        expired ? null : h("div", { class: "cab-cta" },
+          h("a", { class: "cab-btn main", href: "#home" }, "🚀 ", h("span", null, "Продолжить тренировку")),
+          h("a", { class: "cab-btn", href: "#exam" }, "Пробный экзамен")))),
+    cabOrb());
+
+  const stat = (icon, value, label) => h("div", { class: "cab-stat" }, h("i", { "aria-hidden": "true" }, icon), h("b", { dir: "ltr" }, value), h("span", null, label));
+  const stats = h("div", { class: "cab-stats" },
+    stat("🔥", String(d.streak.current), "Серия дней"),
+    stat("📅", String(d.days), "Дней занятий"),
+    stat("🎯", String(d.tasks), "Заданий решено"),
+    stat("📈", d.scorePct == null ? "—" : Math.round(d.scorePct) + "%", "Средний результат"),
+    stat("❗", String(d.failures), "Ошибок к повтору"),
+    stat("🏅", `${d.earned}/${d.achievements.length}`, "Достижения"));
+
+  const sections = h("div", { class: "cab-sections" }, CAB_GROUPS.map(([grp, icon, id]) => {
+    const s = d.sections[id], first = SECS.find(x => x.grp === grp), pct = s.pct == null ? 0 : Math.round(s.pct);
+    return h(expired ? "div" : "a", { class: "cab-sec " + id, href: expired ? null : "#" + first.id, style: `--p:${pct}` },
+      h("div", { class: "cab-sec-ring" }, h("span", { "aria-hidden": "true" }, icon)),
+      h("b", null, grp),
+      h("span", null, s.pct == null ? "—" : pct + "%"));
+  }));
+
+  const links = expired ? null : h("div", { class: "cab-links" },
+    [["#review", "🔁", "Мои ошибки"], ["#progress", "📊", "Прогресс"], ["#leaderboard", "🏆", "Рейтинг"], ["#learn", "📖", "Учить наизусть"], ["#voice", "🔊", "Голос"]]
+      .map(([href, icon, label]) => h("a", { href }, h("i", { "aria-hidden": "true" }, icon), h("span", null, label))),
+    c.role === "org" ? h("a", { href: "/admin" }, h("i", { "aria-hidden": "true" }, "👥"), h("span", null, "Кабинет группы")) : null);
+
+  const badges = h("section", { class: "cab-panel" },
+    h("h2", null, "Достижения"),
+    h("div", { class: "pg-badge-grid" }, d.achievements.map(a => h("div", { class: "pg-badge" + (a.earned ? " on" : ""), title: T(a.hint) }, h("b", null, a.icon), h("span", null, a.label)))));
+
+  return h("div", { class: "cab" },
+    hero,
+    expired || (term.days != null && !term.trial && term.days <= 3) ? cabPay() : null,
+    stats,
+    h("section", { class: "cab-panel" }, h("h2", null, "Мои разделы экзамена"), sections, links),
+    badges,
+    h("details", { class: "cab-panel cab-data" }, h("summary", null, "Мои данные и выход из аккаунта"), viewProfile(false)));
+}
+
+// a small strip on the start page: how long the access still lasts
+function cabStrip() {
+  const s = cabTerm();
+  if (!s.until) return null;
+  return h("a", { class: "cab-strip " + s.tone, href: "#profile" },
+    h("span", { "aria-hidden": "true" }, "⏳"), h("span", null, s.label), h("b", { dir: "ltr" }, s.value), h("span", { class: "cab-strip-go" }, "Личный кабинет"));
+}
 
 /* ---------- pages ---------- */
 const RENDER = {
@@ -3338,7 +3225,7 @@ const NO_MODE = { f: 1, bw: 1, sp1: 1, sp2: 1, sp3: 1 };
 const vidOf = (sec, it) => sec === "bw" || sec === "sp1" ? "w-" + it.id : it.id || "w-F" + it.n;
 function bestOf(sec, it) {
   const ids = [vidOf(sec, it)];
-  if (sec === "sp2" || sec === "sp3") ids.push("w-" + it.id); // spoken answer checked by the AI (the chat rating keeps the plain id)
+  if (sec === "sp2" || sec === "sp3") ids.push("w-" + it.id); // the checked spoken answer (the talk with the partner keeps the plain id)
   let r = null;
   ids.forEach(id => { const x = resOf(id); if (x && x.max && (!r || x.best / x.max > r)) r = x.best / x.max; });
   return r;
@@ -3381,7 +3268,8 @@ function viewHome() {
       h("div", { class: "card stack" },
         h("div", { class: "eyebrow" }, "telc Deutsch B2 · Beruf"),
         h("h1", null, "Тренажёр по билетам экзамена"),
-        h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с проверкой ИИ и Sprechen с партнёром."),
+        cabStrip(),
+        h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с автоматической проверкой и Sprechen с виртуальным партнёром."),
         h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), h("a", { class: "btn", href: "#learn" }, "📖 Учить наизусть"), h("a", { class: "btn", href: "#exam" }, "Пробный экзамен"), h("a", { class: "btn", href: "#review" }, `Мои ошибки${wrong ? " · " + wrong : ""}`), rndBtn),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("div", { class: "v" }, days), h("div", { class: "l" }, "дней занятий")),
@@ -3684,7 +3572,7 @@ function viewExam() {
     return h("div", { class: "wrap narrow" },
       crumbs(h("a", { href: "#home" }, "Главная"), "Пробный экзамен"),
       h("h1", null, "Пробный экзамен"),
-      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются без ИИ или с ИИ, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
+      h("p", { class: "lead", style: "margin:0" }, "Случайный вариант каждой части, как на настоящем экзамене: ответы проверяются в конце части, каждое аудио звучит один раз, транскрипт скрыт. Письма проверяются автоматически, а в части Sprechen с вами говорит виртуальный собеседник. Любую часть можно пропустить."),
       steps,
       h("div", { class: "card stack" }, h("div", { class: "eyebrow" }, "Время на экзамене"),
         h("p", { style: "margin:0" }, "Lesen + Lesen und Schreiben: 65 минут · Hören + Hören und Schreiben: 25 минут · Sprachbausteine + Schreiben: 35 минут. Всего 125 минут. Таймер блока идёт с первой части блока, паузу между блоками можно делать."),
@@ -3744,7 +3632,7 @@ function examResult(E, steps) {
         " ", h("span", { class: "mono" }, `${sum} / ${parts.length * 60}`), " ",
         pass ? null : h("span", null, full ? "Нужно от 144 баллов из 240 и от 36 в каждой части (одна может быть 24–36). Посмотрите разбор и повторите слабые части." : "Нужно от 36 баллов в каждой части (одна может быть 24–36). Посмотрите «Ошибки» и повторите слабые части.")),
       notes.length ? h("p", { class: "small muted", style: "margin:0" }, notes.map(x => [h("span", null, x), ": ", h("span", null, "не оценено"), ". "]), h("span", null, "Неоценённые части считаются как 0.")) : null,
-      h("p", { class: "small muted", style: "margin:0" }, full ? "Проверка без ИИ и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
+      h("p", { class: "small muted", style: "margin:0" }, full ? "Тренажёр и виртуальный собеседник считают баллы по правилам: это ориентир, а не оценка экзаменатора." : "Sprechen (ещё 60 баллов) не пройден, поэтому результат посчитан только по письменной части.")),
     h("div", { class: "card tw" }, h("table", { class: "score" }, h("tr", null, h("th", null, "Часть"), h("th", null, "Вариант"), h("th", null, "Баллы")), rows)),
     reviews,
     h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { EXAM = newExam(); render(); } }, "Новый пробный экзамен"), h("a", { class: "btn", href: "#review" }, "Мои ошибки")));
@@ -3838,8 +3726,7 @@ function viewProfile(first) {
     mode === "login"
       ? h("div", { class: "reg-grid" }, field("E-mail *", emailIn, true), field("Пароль *", pwIn, true))
       : h("div", null, roleSeg, person, reg ? h("div", { class: "reg-grid" }, field("Пароль * (минимум 6 символов)", pwIn, true)) : null, grpRow, orgRow, sheet),
-    reg ? priceBox() : null,
-    reg ? h("p", { class: "reg-note" }, "После регистрации на e-mail придёт письмо с подтверждением. Доступ откроется после разрешения администратора: напишите ему в WhatsApp. Пожалуйста, только сообщение, не звоните.") : null,
+    reg ? h("p", { class: "reg-note" }, "После регистрации на e-mail придёт письмо. Нажмите на ссылку в нём, и тренажёр откроется.") : null,
     err,
     h("button", { class: "reg-btn", type: "submit" }, mode === "login" ? "Войти" : reg ? "Зарегистрироваться" : "Сохранить"));
 
@@ -3897,9 +3784,6 @@ function viewProfile(first) {
       form,
       h("div", { class: "reg-links" }, mode === "edit" ? null : reset, out, first || signedIn ? null : h("a", { class: "reg-link", href: "#home" }, "Назад"))));
 }
-// prices: the trainer alone, or the trainer with the AI that checks homework
-// payment under a price card: the PayPal.me link with the amount filled in, then the receipt to the administrator on
-// WhatsApp. The administrator checks the payment and opens access by hand; the month starts then.
 // the administrator's PayPal.me (the server may send another one as `pay`, PAYPAL_ME) and WhatsApp with a ready text
 const PAY_ME = "https://paypal.me/RustemDzhuraiev";
 const payMe = () => cloud.pay || PAY_ME;
@@ -3916,77 +3800,52 @@ function waBtn(text, label, cls) {
   return href ? h("a", { class: "reg-btn wa " + (cls || ""), href, target: "_blank", rel: "noopener" }, label)
     : h("p", { class: "reg-note" }, "Номер администратора пока не указан.");
 }
-// the first thing a new student sees: pay now, ask for a free trial, or say "I have paid, please activate"
-function accessChoice(expired) {
-  const opt = (n, title, note, ...body) => h("div", { class: "choice-card" },
-    h("div", { class: "choice-head" }, h("span", { class: "choice-num" }, String(n)), h("b", null, title)),
-    note ? h("p", { class: "reg-note" }, note) : null, ...body);
-  let n = 0;
-  return h("div", { class: "choice" },
-    h("div", { class: "price-head" }, "Как получить доступ"),
-    opt(++n, "Оплатить подписку", "Оплата через PayPal. Сумма уже подставлена.",
-      h("div", { class: "choice-pay" },
-        h("a", { class: "reg-btn pay-link", href: payMe() + "/5EUR", target: "_blank", rel: "noopener" }, h("span", null, "Тренажёр"), " · 5 €"),
-        h("a", { class: "reg-btn pay-link best", href: payMe() + "/10EUR", target: "_blank", rel: "noopener" }, h("span", null, "Тренажёр + ИИ"), " · 10 €"))),
-    expired ? null : opt(++n, "Попробовать бесплатно 3 дня", "Напишите администратору, и он включит пробный период.",
-      waBtn("Hallo! Ich möchte den DTB-B2-Beruf-Trainer 3 Tage kostenlos testen." + whoText(), "Запросить пробный период", "ghost")),
-    opt(++n, "Я уже оплатил(а)", "Отправьте скриншот оплаты. Администратор проверит его и откроет доступ, с этого дня начнётся месяц подписки.",
-      waBtn("Hallo! Ich habe per PayPal bezahlt. Bitte schalten Sie meinen Zugang frei, der Beleg ist im Anhang." + whoText(), "Активируйте мой доступ", "ghost")),
-    h("p", { class: "contact-warn" }, "📵 ", h("span", null, "Только сообщения, пожалуйста, не звоните.")));
-}
-function priceBox(pay) {
-  return h("div", { class: "price" },
-    h("div", { class: "price-head" }, "Стоимость подписки"),
-    h("div", { class: "price-grid" },
-      h("div", { class: "price-card" },
-        h("div", { class: "price-name" }, "Тренажёр"),
-        h("div", { class: "price-sum", dir: "ltr" }, h("b", null, "5 €"), h("span", null, " / ", h("span", null, "месяц"))),
-        h("p", null, "Все задания экзамена, проверка ответов, работа над ошибками и рейтинг группы. Без ИИ."),
-        null),
-      h("div", { class: "price-card best" },
-        h("span", { class: "price-tag" }, "Лучшая подготовка"),
-        h("div", { class: "price-name" }, "Тренажёр + ИИ"),
-        h("div", { class: "price-sum", dir: "ltr" }, h("b", null, "10 €"), h("span", null, " / ", h("span", null, "месяц"))),
-        h("p", null, "Всё из тарифа «Тренажёр» и ИИ, который проверяет домашние задания, письма и устные ответы и помогает лучше подготовиться к экзамену."),
-        null)));
-}
-// waiting room: the account exists, but the teacher has not admitted it yet
+// the account exists, but the trainer is not open yet: the e-mail is not confirmed, or the administrator has not opened it
 function viewPending() {
   const c = cand(), mail = (cloud.s && cloud.s.email) || c.email || "";
-  const sent = store.get("mailsent", "") === mail;
-  const msg = h("p", { class: "reg-note", hidden: true });
   if (!cloud.checked) { cloudAccess().then(() => { cloud.checked = true; render(); }); return h("div", { class: "wrap narrow" }, h("p", { class: "lead" }, "Проверяем доступ…")); }
-  const org = c.role === "org";
-  return h("div", { class: "reg" },
-    h("div", { class: "reg-card wide" },
-      h("div", { class: "reg-top" }, h("span", { class: "reg-mark" }, "DTB"), h("span", { class: "reg-brand" }, h("b", null, "DTB B2 Beruf"), h("span", null, "Тренажёр к экзамену telc"))),
-      h("h1", null, cloud.expired ? (cloud.sub && cloud.sub.trial ? "Пробный период закончился" : "Подписка закончилась") : "Ожидает разрешения"),
-      cloud.expired ? h("p", { class: "reg-sub" }, "Доступ закрыт, ваш прогресс сохранён.") : null,
-      h("p", { class: "reg-sub" }, h("span", null, sent ? "Регистрация прошла. Мы отправили письмо с подтверждением на адрес:" : "Вы вошли как:"), " ", h("b", { dir: "ltr" }, mail)),
-      cloud.expired ? h("p", null, "Чтобы продолжить, оплатите 5 € в месяц (без ИИ) или 10 € в месяц (с ИИ) и напишите администратору в WhatsApp.") : null,
-      org ? h("p", null, h("span", null, "Ваша группа ждёт одобрения главного администратора:"), " ", h("b", null, c.groupName || ""), ". ", h("span", null, "После одобрения откроется тренажёр, а кабинет группы будет по адресу /admin (вход «Организатор группы» с вашим e-mail и паролем)."))
-        : accessChoice(cloud.expired),
-      !org && !cloud.expired && sent ? h("p", { class: "reg-note" }, "Подтвердите e-mail: откройте письмо и нажмите на ссылку.") : null,
-      !org && c.groupName ? h("p", { class: "reg-note" }, h("span", null, "Ваша группа:"), " ", h("b", null, c.groupName)) : null,
-      contactBlock(cloud.contact, c, mail),
-      org ? null : priceBox(),
-      msg,
+  const msg = h("p", { class: "reg-note", hidden: true });
+  const say = (t, kind) => { msg.hidden = false; msg.className = "reg-note " + (kind || ""); msg.textContent = T(t); };
+  const logout = h("button", { type: "button", class: "reg-link", onclick: () => { cloudOff(true); store.set("cand", { fam: "", vor: "" }); regMode = "login"; location.hash = "#home"; render(); } }, "Выйти / сменить аккаунт");
+  const shell = (...kids) => h("div", { class: "reg" }, h("div", { class: "reg-card" },
+    h("div", { class: "reg-top" }, h("span", { class: "reg-mark" }, "DTB"), h("span", { class: "reg-brand" }, h("b", null, "DTB B2 Beruf"), h("span", null, "Тренажёр к экзамену telc"))),
+    ...kids, msg, h("div", { class: "reg-links" }, logout)));
+
+  if (cloud.needMail) {
+    const card = shell(
+      h("div", { class: "mail-hero", "aria-hidden": "true" }, h("span", null, "✉️")),
+      h("h1", null, "Подтвердите e-mail"),
+      h("p", { class: "reg-sub" }, h("span", null, "Мы отправили письмо на адрес:"), " ", h("b", { dir: "ltr" }, mail)),
+      h("ol", { class: "reg-steps" },
+        h("li", null, "Откройте почту и найдите наше письмо."),
+        h("li", null, "Нажмите на ссылку в письме."),
+        h("li", null, "Вернитесь сюда: тренажёр откроется сам.")),
+      h("p", { class: "reg-note" }, "Письма нет? Проверьте папку «Спам»."),
       h("div", { class: "reg-actions" },
-        h("button", { class: "reg-btn", onclick: async () => { msg.hidden = false; msg.textContent = "Проверяем…"; if (await cloudAccess()) render(); else msg.textContent = "Доступ ещё не подтверждён."; } }, "Проверить снова"),
-        h("a", { class: "reg-link", href: "#profile" }, "Сменить аккаунт"))));
-}
-// teacher's WhatsApp from VERIFY_CONTACT, shown in full; the button opens WhatsApp with a ready request (no call button: write, don't call)
-function contactBlock(contact, c, mail) {
-  contact = String(contact || "").trim();
-  if (!contact) return h("p", { class: "reg-note" }, "Номер администратора пока не указан.");
-  const m = contact.match(/\+?\d[\d\s().\/-]{5,}\d/), digits = m ? m[0].replace(/\D/g, "") : "";
-  c = c || {};
-  const text = "Hallo! Ich bitte um Zugang zum DTB-B2-Beruf-Trainer.\nName: " + [c.fam, c.vor].filter(Boolean).join(" ") + "\nE-Mail: " + (mail || "") + (c.groupName ? "\nGruppe: " + c.groupName : "") + "\nTarif: 5 € / 10 € (mit KI)";
-  return h("div", { class: "contact-box" },
-    h("div", { class: "contact-label" }, "WhatsApp администратора:"),
-    h("div", { class: "contact-num", dir: "ltr" }, contact),
-    h("div", { class: "contact-warn" }, "📵 ", h("span", null, "Только сообщения, пожалуйста, не звоните.")),
-    digits ? h("a", { class: "reg-btn wa", href: "https://wa.me/" + digits + "?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "Написать в WhatsApp") : null);
+        h("button", { class: "reg-btn", type: "button", onclick: async () => { say("Проверяем…"); await cloudAccess(); if (cloud.needMail) say("E-mail ещё не подтверждён.", "err"); else render(); } }, "Я подтвердил(а) e-mail"),
+        h("button", { class: "reg-btn ghost", type: "button", onclick: async (e) => {
+          const b = e.currentTarget; b.disabled = true; setTimeout(() => { b.disabled = false; }, 60000);
+          try { await cloudResendMail(); say("Письмо отправлено ещё раз.", "ok"); }
+          catch { say("Не получилось отправить письмо. Попробуйте через несколько минут.", "err"); }
+        } }, "Отправить письмо ещё раз")));
+    // the page opens by itself a few seconds after the link was clicked (also on another device)
+    const iv = setInterval(() => {
+      if (!card.isConnected) { clearInterval(iv); return; }
+      if (document.visibilityState !== "hidden") cloudAccess().then(() => { if (!cloud.needMail && card.isConnected) render(); });
+    }, 5000);
+    return card;
+  }
+
+  const org = c.role === "org";
+  return shell(
+    h("h1", null, "Доступ пока закрыт"),
+    h("p", { class: "reg-sub" }, h("span", null, "Вы вошли как:"), " ", h("b", { dir: "ltr" }, mail)),
+    org ? h("p", null, h("span", null, "Ваша группа ждёт одобрения главного администратора:"), " ", h("b", null, c.groupName || ""), ". ", h("span", null, "После одобрения откроется тренажёр, а кабинет группы будет по адресу /admin (вход «Организатор группы» с вашим e-mail и паролем)."))
+      : h("p", null, "Напишите администратору, и он откроет доступ."),
+    waBtn("Hallo! Ich bitte um Zugang zum DTB-B2-Beruf-Trainer." + whoText(), "Написать в WhatsApp"),
+    h("p", { class: "reg-note" }, "Только сообщения, пожалуйста, не звоните."),
+    h("div", { class: "reg-actions" },
+      h("button", { class: "reg-btn", type: "button", onclick: async () => { say("Проверяем…"); if (await cloudAccess()) render(); else say("Доступ ещё не открыт.", "err"); } }, "Проверить снова")));
 }
 // header badge: who is signed in on this device. Only the first name is shown so the header stays on one line; the full name is in the tooltip.
 function updateWho() {
@@ -4000,13 +3859,14 @@ function updateWho() {
   const full = `${c.vor || ""} ${c.fam || ""}`.trim();
   const short = c.vor || c.fam || String(c.email || "").split("@")[0];
   // the translator pass does not watch attributes, so the header's hints are set in the interface language right here
-  const label = trText("Данные участника", curLang());
+  const label = trText("Личный кабинет", curLang());
   a.title = [full, c.email].filter(Boolean).join(" · ") || label;
   a.setAttribute("aria-label", label);
   const kids = [h("span", { class: "who-ico", "aria-hidden": "true" }, "👤"), h("span", { class: "who-name" }, short)];
   if (cloudOn()) kids.push(h("span", { class: "who-ico who-cloud", title: "Cloud", "aria-hidden": "true" }, "☁"));
   a.replaceChildren(...kids);
   // the group cabinet link lives in the "More" menu
+  if (menu && cloudOn() && !menu.querySelector(".more-me")) menu.append(h("a", { class: "more-me", href: "#profile" }, "Личный кабинет"));
   if (c.role === "org" && cloud.ok && menu) { if (!menu.querySelector(".more-cab")) menu.append(h("a", { class: "more-cab", href: "/admin" }, "👥 ", h("span", null, "Кабинет группы"))); }
   else dropCab();
 }
@@ -4016,8 +3876,9 @@ function render() {
   const [sec, idx] = r.split(".");
   let v;
   if ((!cand().done || !cloudOn()) && sec !== "profile") v = viewProfile(true);
-  else if (sec === "profile") v = viewProfile(!cloudOn());
+  else if (cloud.expired) v = viewCabinet(); // the term is over: every page shows the cabinet with the payment
   else if (!cloud.ok) v = viewPending();
+  else if (sec === "profile") v = viewCabinet();
   else if (sec === "review") v = viewReview();
   else if (sec === "exam") v = viewExam();
   else if (sec === "voice") v = viewVoice();
@@ -4033,7 +3894,7 @@ function render() {
   if (more) { more.open = false; more.classList.toggle("on", !!more.querySelector(".more-menu a.on")); }
   // before sign-in (and while waiting for access) the sections cannot be opened: the header shows only theme and language
   document.body.classList.toggle("pre", !(cand().done && cloudOn() && cloud.ok));
-  refreshAI(); updateNav(); updateWho();
+  updateNav(); updateWho();
 }
 let lastHash = location.hash;
 window.addEventListener("hashchange", () => { render(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
