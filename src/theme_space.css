@@ -140,3 +140,4 @@ a.btn { text-decoration: none; }
 .reg::before, .reg::after { display: none; }
 .reg-seg button.on { background: var(--grad); color: #fff; }
 @media (max-width: 800px) { .top .top-in .nav { width: auto; order: 0; flex: none; margin: 0; overflow: visible; } .top .brand { flex: 1 1 0; } }
+.reg { background: none; }
