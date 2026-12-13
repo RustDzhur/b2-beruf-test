@@ -431,6 +431,7 @@ function quiz(cfg) {
       if (it.kind === "gap") sel.classList.toggle("chosen", !!val);
       if (mode === "train") { reveal(it); afterTrain(); }
       paint(it);
+      paintProgress();
       cfg.onChange && cfg.onChange();
     };
     let sel = null;
@@ -502,14 +503,23 @@ function quiz(cfg) {
     const changes = trackItems(items.map(it => ({ key: `${vid}:${it.key}`, n: it.n, ok: st[it.key].val === it.ans, vid, sec })));
     const pts = Math.round(sc * per * 10) / 10, pmx = Math.round(mx * per * 10) / 10;
     resultBox.replaceChildren(h("div", { class: "result" },
-      h("span", { class: "big" }, `${sc}/${mx}`),
+      h("div", { class: "sp-ring sp-score " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad"), style: `--p:${pct}` }, h("i", { dir: "ltr" }, `${sc}/${mx}`)),
       h("span", { class: "chip " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad") }, `${pct}% · ${pts} из ${pmx} баллов`),
       h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и повторите эти вопросы."),
       h("button", { class: "btn", onclick: () => cfg.restart && cfg.restart() }, "↻ Пройти заново"),
       cfg.next ? h("a", { class: "btn primary", href: cfg.next }, "Следующий вариант →") : null));
     const rn = repeatNote(changes); if (rn) resultBox.append(rn);
     checkBtn.hidden = true;
+    bar.hidden = true;
+    if (pct >= 60 && mode !== "learn") spBurst();
     cfg.onDone && cfg.onDone(sc, mx);
+  }
+  // progress of this task, always in reach at the bottom of the screen
+  const count = h("span", { class: "qcount", dir: "ltr" }), fill = h("i");
+  function paintProgress() {
+    const n = items.filter(it => st[it.key] && st[it.key].val).length;
+    count.textContent = `${n}/${items.length}`;
+    fill.style.width = `${items.length ? Math.round(n / items.length * 100) : 0}%`;
   }
   function afterTrain() { if (items.every(it => st[it.key].done)) showResult(); }
 
@@ -522,7 +532,9 @@ function quiz(cfg) {
   const els = {};
   items.forEach(it => { els[it.key] = build(it); });
   if (mode === "learn") items.forEach(it => { st[it.key].val = it.ans; if (W[it.key].sel) W[it.key].sel.value = it.ans; reveal(it); });
-  const footer = h("div", { class: "stack" }, h("div", { class: "footer-bar" }, checkBtn), resultBox);
+  const bar = h("div", { class: "qbar", hidden: mode === "learn" }, count, h("div", { class: "bar" }, fill), checkBtn);
+  paintProgress();
+  const footer = h("div", { class: "stack" }, bar, resultBox);
   const api = { el: (k) => els[k], footer, items, state: st, bogen };
   LAST_QZ = api;
   return api;
@@ -3215,6 +3227,105 @@ function cabStrip() {
   return h("a", { class: "cab-strip " + s.tone, href: "#profile" },
     h("span", { "aria-hidden": "true" }, "⏳"), h("span", null, s.label), h("b", { dir: "ltr" }, s.value), h("span", { class: "cab-strip-go" }, "Личный кабинет"));
 }
+/* ---------- space design: start page, reading settings, phone menu, result effects ----------
+   Concatenated before e_main.js by build_web.py. Uses h/store of a_util.js, pgData of d6_progress.js, SECS/SEC of c_parts.js. */
+const SP_GOAL = 3; // tasks a day
+const SP_GROUPS = [["Lesen", "📖", "lesen"], ["Hören", "🎧", "hoeren"], ["Schreiben", "✍️", "schreiben"], ["Sprechen", "🎙️", "sprechen"]];
+
+function spToday(now = new Date()) {
+  const day = now.toDateString();
+  return new Set((store.get("log", []) || []).filter(x => x && new Date(x.t).toDateString() === day).map(x => x.vid)).size;
+}
+
+// where "continue" leads: the last opened task while it is unsolved, then the next unsolved one of that part
+function spNext() {
+  const [sec, n] = String(store.get("last", "")).slice(1).split(".");
+  const open = (s, i) => bestOf(s.id, s.list()[i]) == null;
+  const from = SEC[sec] ? [SEC[sec], ...SECS.filter(s => s.id !== sec)] : SECS;
+  for (const s of from) {
+    const len = s.list().length, start = s.id === sec ? Math.max(0, (+n || 1) - 1) : 0;
+    for (let k = 0; k < len; k++) { const i = (start + k) % len; if (open(s, i)) return { s, i }; }
+  }
+  return { s: SECS[0], i: 0 };
+}
+
+function spHero() {
+  const c = cand(), d = pgData(), done = spToday(), next = spNext();
+  return h("section", { class: "sp-hero" },
+    h("div", { class: "sp-hero-main" },
+      h("div", { class: "sp-eyebrow" }, "telc Deutsch B2 · Beruf"),
+      h("h1", null, h("span", null, "Привет"), c.vor ? ", " + c.vor : "", " 👋"),
+      h("p", null, h("span", null, "Дальше по плану"), ": ", h("b", null, next.s.t + " · " + next.s.label(next.s.list()[next.i]))),
+      h("div", { class: "row" },
+        h("a", { class: "btn primary", href: `#${next.s.id}.${next.i + 1}` }, "🚀 ", h("span", null, "Продолжить тренировку")),
+        h("a", { class: "btn", href: "#exam" }, "Пробный экзамен"),
+        h("a", { class: "btn", href: "#learn" }, "📖 ", h("span", null, "Учить наизусть")))),
+    h("div", { class: "sp-goal" },
+      h("div", { class: "sp-ring", style: `--p:${Math.min(100, done / SP_GOAL * 100)}` }, h("i", { dir: "ltr" }, done >= SP_GOAL ? "✓" : `${done}/${SP_GOAL}`)),
+      h("div", null, h("b", null, done >= SP_GOAL ? "Цель дня выполнена" : "Цель на сегодня"),
+        h("span", null, "Серия дней"), h("span", { dir: "ltr" }, ` 🔥 ${d.streak.current}`))));
+}
+
+function spPlanets() {
+  const d = pgData();
+  return h("div", { class: "sp-planets" }, SP_GROUPS.map(([grp, icon, id]) => {
+    const s = d.sections[id], pct = s.pct == null ? 0 : Math.round(s.pct);
+    return h("button", { type: "button", class: "sp-planet " + id, onclick: () => { const el = document.getElementById("grp-" + grp); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      h("span", { class: "sp-ring", style: `--p:${pct}` }, h("i", { "aria-hidden": "true" }, icon)),
+      h("b", null, grp), h("small", { dir: "ltr" }, s.pct == null ? "—" : pct + "%"));
+  }));
+}
+
+function spBurst() {
+  if (document.documentElement.hasAttribute("data-calm") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = h("div", { class: "sp-burst", "aria-hidden": "true" }, Array.from({ length: 28 }, (_, i) => {
+    const a = i / 28 * Math.PI * 2, r = 140 + Math.random() * 220;
+    return h("i", { style: `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r)}px;font-size:${12 + i % 4 * 5}px;color:${["#ffd36e", "#6ee7ff", "#ff7ac8", "#8b7bff"][i % 4]}` }, "★");
+  }));
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1500);
+}
+
+/* reading settings: text size, line spacing, warm background, no animations */
+function spApplyRead() {
+  const r = store.get("read", {}) || {}, root = document.documentElement;
+  root.style.setProperty("--rs", [1, 1.15, 1.3][r.size] || 1);
+  for (const k of ["air", "warm", "calm"]) root.toggleAttribute("data-" + k, !!r[k]);
+}
+const spSetRead = (patch) => { store.set("read", Object.assign({}, store.get("read", {}), patch)); spApplyRead(); };
+
+function spReadPanel() {
+  const r = store.get("read", {}) || {};
+  const step = (d) => spSetRead({ size: Math.max(0, Math.min(2, ((store.get("read", {}) || {}).size || 0) + d)) });
+  const flag = (k, label) => h("label", null, h("span", null, label), h("input", { type: "checkbox", checked: !!r[k], onchange: (e) => spSetRead({ [k]: e.target.checked }) }));
+  return h("div", { class: "sp-panel", role: "dialog" },
+    h("b", null, "Настройки чтения"),
+    h("div", { class: "sp-line" }, h("span", null, "Размер текста"), h("span", { class: "row", dir: "ltr" },
+      h("button", { type: "button", class: "btn small", onclick: () => step(-1) }, "A−"), h("button", { type: "button", class: "btn small", onclick: () => step(1) }, "A+"))),
+    flag("air", "Больше расстояние между строками"),
+    flag("warm", "Тёплый фон"),
+    flag("calm", "Без анимаций"));
+}
+
+function spInit() {
+  spApplyRead();
+  const top = document.querySelector(".top-in");
+  if (!top || top.querySelector(".sp-read")) return;
+  const close = () => { const p = document.querySelector(".sp-panel"); if (p) p.remove(); };
+  const btn = h("button", { class: "sp-read", type: "button", onclick: (e) => { e.stopPropagation(); if (document.querySelector(".sp-panel")) close(); else document.body.append(spReadPanel()); } }, "Aa");
+  top.insertBefore(btn, top.querySelector(".theme-toggle"));
+  document.addEventListener("click", (e) => { if (!e.target.closest(".sp-panel")) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  document.body.append(h("nav", { class: "sp-tabs" },
+    [["#home", "🚀", "Главная"], ["#exam", "📝", "Экзамен"], ["#review", "🔁", "Ошибки"], ["#progress", "📊", "Прогресс"], ["#profile", "👤", "Кабинет"]]
+      .map(([href, icon, label]) => h("a", { href }, h("i", { "aria-hidden": "true" }, icon), h("span", null, label)))));
+}
+
+// called after every render: which menu item is lit and whether this page is a task (focus mode)
+function spAfterRender(sec, task) {
+  document.body.classList.toggle("focus", !!task);
+  document.querySelectorAll(".sp-tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (sec || "home")));
+}
 
 /* ---------- pages ---------- */
 const RENDER = {
@@ -3256,7 +3367,7 @@ function viewHome() {
   loadVoices();
   const voiceWarn = TTS && deVoices.length && !deVoices.some(isNatural) ? h("div", { class: "note" }, "В этом браузере нет естественного немецкого голоса, поэтому Hören может звучать по-роботски. На Mac скачайте голос Anna или Petra (Premium), на Windows лучше всего Microsoft Edge (голоса Katja, Conrad «Natural»). ", h("a", { href: "#voice" }, "Настроить голос →"))
     : TTS && !deVoices.length ? h("div", { class: "note" }, "Браузер не нашёл немецкий голос. Откройте страницу в Microsoft Edge или Chrome. ", h("a", { href: "#voice" }, "Подробнее →")) : null;
-  const groups = ["Lesen", "Hören", "Schreiben", "Sprechen"].map(g => h("div", { class: "card group" }, h("h2", null, g),
+  const groups = ["Lesen", "Hören", "Schreiben", "Sprechen"].map(g => h("div", { class: "card group", id: "grp-" + g }, h("h2", null, g),
     SECS.filter(s => s.grp === g).map(s => {
       const list = s.list(); const done = list.filter(it => bestOf(s.id, it) != null).length;
       return h("a", { class: "part", href: "#" + s.id }, h("span", { class: "num" }, s.nums),
@@ -3264,13 +3375,13 @@ function viewHome() {
     })));
   const rndBtn = h("button", { class: "btn", onclick: () => { const s = rnd(SECS.filter(s => !s.id.startsWith("sp") && s.id !== "f")); location.hash = `#${s.id}.${1 + Math.floor(Math.random() * s.list().length)}`; } }, "🎲 Случайное задание");
   return h("div", { class: "wrap" },
+    spHero(),
+    cabStrip(),
+    spPlanets(),
     h("div", { class: "hero" },
       h("div", { class: "card stack" },
-        h("div", { class: "eyebrow" }, "telc Deutsch B2 · Beruf"),
-        h("h1", null, "Тренажёр по билетам экзамена"),
-        cabStrip(),
         h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с автоматической проверкой и Sprechen с виртуальным партнёром."),
-        h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), h("a", { class: "btn", href: "#learn" }, "📖 Учить наизусть"), h("a", { class: "btn", href: "#exam" }, "Пробный экзамен"), h("a", { class: "btn", href: "#review" }, `Мои ошибки${wrong ? " · " + wrong : ""}`), rndBtn),
+        h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), rndBtn),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("div", { class: "v" }, days), h("div", { class: "l" }, "дней занятий")),
           h("div", { class: "stat" }, h("div", { class: "v" }, tried), h("div", { class: "l" }, "заданий пройдено")),
@@ -3323,6 +3434,7 @@ function variantPicker(sec, idx) {
 function viewItem(sec, idx) {
   const s = SEC[sec]; const list = s.list(); const it = list[idx - 1];
   if (!it) return viewSec(sec);
+  store.set("last", `#${sec}.${idx}`);
   const mode = modeStore.get();
   const next = idx < list.length ? `#${sec}.${idx + 1}` : null;
   const vid = vidOf(sec, it);
@@ -3894,12 +4006,14 @@ function render() {
   if (more) { more.open = false; more.classList.toggle("on", !!more.querySelector(".more-menu a.on")); }
   // before sign-in (and while waiting for access) the sections cannot be opened: the header shows only theme and language
   document.body.classList.toggle("pre", !(cand().done && cloudOn() && cloud.ok));
+  spAfterRender(sec, SEC[sec] && idx && cloud.ok);
   updateNav(); updateWho();
 }
 let lastHash = location.hash;
 window.addEventListener("hashchange", () => { render(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
 try { localStorage.removeItem("dtb.mode"); } catch {}
 initTheme();
+spInit();
 initLang();
 // "More" menu in the header: closes on a click outside or on Escape
 document.addEventListener("click", (e) => { const m = document.querySelector(".nav .more[open]"); if (m && !m.contains(e.target)) m.open = false; });

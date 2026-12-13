@@ -5,11 +5,12 @@ OUT = os.path.join(H, '..')
 subprocess.run(['python3', 'build.py'], check=True, cwd=H)
 subprocess.run(['python3', 'build_i18n.py'], check=True, cwd=H)
 os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
-shutil.copy(os.path.join(H, 'style.css'), os.path.join(OUT, 'assets', 'style.css'))
+with open(os.path.join(OUT, 'assets', 'style.css'), 'w', encoding='utf-8') as f:
+    f.write(''.join(open(os.path.join(H, n), encoding='utf-8').read() for n in ('style.css', 'theme_space.css')))
 shutil.copy(os.path.join(H, 'data.js'), os.path.join(OUT, 'assets', 'data.js'))
 with open(os.path.join(OUT, 'assets', 'data.js'), 'a', encoding='utf-8') as f:
     f.write(open(os.path.join(H, 'i18n.js'), encoding='utf-8').read())
-js = ''.join(open(os.path.join(H, f), encoding='utf-8').read() for f in ['a0_repeat.js', 'a_util.js', 'b_quiz.js', 'c_parts.js', 'd_pages.js', 'd4_speak.js', 'd7_check.js', 'd8_partner.js', 'd2_learn.js', 'd3_i18n.js', 'd5_cloud.js', 'd6_progress.js', 'd9_cabinet.js', 'e_main.js'])
+js = ''.join(open(os.path.join(H, f), encoding='utf-8').read() for f in ['a0_repeat.js', 'a_util.js', 'b_quiz.js', 'c_parts.js', 'd_pages.js', 'd4_speak.js', 'd7_check.js', 'd8_partner.js', 'd2_learn.js', 'd3_i18n.js', 'd5_cloud.js', 'd6_progress.js', 'd9_cabinet.js', 'd10_space.js', 'e_main.js'])
 open(os.path.join(OUT, 'assets', 'app.js'), 'w', encoding='utf-8').write(js)
 # teacher cabinet: standalone page at /admin (server.js rewrite locally, vercel.json in production)
 shutil.copy(os.path.join(H, 'admin.css'), os.path.join(OUT, 'assets', 'admin.css'))
@@ -52,7 +53,7 @@ html = '''<!doctype html>
 <body>
 <header class="top"><div class="top-in">
 <a class="brand" href="#home"><b>DTB B2 Beruf</b><span>Prüfungstrainer</span></a>
-<nav class="nav"><a href="#home">Главная</a><a href="#progress">Прогресс</a><a href="#leaderboard">Рейтинг</a><a href="#review">Ошибки</a><a href="#learn" class="nav-wide">Учить наизусть</a><a href="#exam">Пробный экзамен</a><details class="more"><summary>Ещё</summary><div class="more-menu"><a href="#learn" class="nav-narrow">Учить наизусть</a><a href="#voice">Голос</a></div></details></nav>
+<nav class="nav"><a href="#home">Главная</a><a href="#progress">Прогресс</a><a href="#leaderboard">Рейтинг</a><a href="#review">Ошибки</a><a href="#learn" class="nav-wide">Учить наизусть</a><a href="#exam">Пробный экзамен</a><details class="more"><summary>Ещё</summary><div class="more-menu"><a href="#learn" class="nav-narrow">Учить наизусть</a><a href="#leaderboard" class="nav-narrow">Рейтинг</a><a href="#voice">Голос</a></div></details></nav>
 </div></header>
 <main id="app"></main>
 <script src="assets/data.js"></script>

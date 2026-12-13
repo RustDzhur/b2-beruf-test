@@ -879,3 +879,13 @@ x505|E-postayı tekrar gönder
 x506|Erişim şimdilik kapalı
 x507|Yöneticiye yazın, erişimi açsın.
 x508|Erişim henüz açılmadı.
+x509|Merhaba
+x510|Sırada
+x511|Günlük hedef tamam
+x512|Bugünkü hedef
+x513|Okuma ayarları
+x514|Yazı boyutu
+x515|Satır arası daha geniş
+x516|Sıcak arka plan
+x517|Animasyonsuz
+x518|Hesabım

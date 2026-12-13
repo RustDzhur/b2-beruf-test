@@ -879,3 +879,13 @@ x505|Renvoyer l'e-mail
 x506|L'accès est encore fermé
 x507|Écrivez à l'administrateur pour qu'il ouvre l'accès.
 x508|L'accès n'est pas encore ouvert.
+x509|Salut
+x510|Ensuite
+x511|Objectif du jour atteint
+x512|Objectif du jour
+x513|Réglages de lecture
+x514|Taille du texte
+x515|Plus d’espace entre les lignes
+x516|Fond chaud
+x517|Sans animations
+x518|Compte

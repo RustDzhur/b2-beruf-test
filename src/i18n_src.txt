@@ -879,3 +879,13 @@ x505|Send the e-mail again|E-Mail erneut senden
 x506|Access is closed for now|Der Zugang ist noch geschlossen
 x507|Write to the administrator, who will open access.|Schreiben Sie dem Administrator, dann wird der Zugang geöffnet.
 x508|Access is not open yet.|Der Zugang ist noch nicht geöffnet.
+x509|Hi|Hallo
+x510|Next up|Als Nächstes
+x511|Daily goal reached|Tagesziel erreicht
+x512|Goal for today|Ziel für heute
+x513|Reading settings|Leseeinstellungen
+x514|Text size|Schriftgröße
+x515|More space between lines|Größerer Zeilenabstand
+x516|Warm background|Warmer Hintergrund
+x517|No animations|Ohne Animationen
+x518|Account|Konto

@@ -38,6 +38,7 @@ function quiz(cfg) {
       if (it.kind === "gap") sel.classList.toggle("chosen", !!val);
       if (mode === "train") { reveal(it); afterTrain(); }
       paint(it);
+      paintProgress();
       cfg.onChange && cfg.onChange();
     };
     let sel = null;
@@ -109,14 +110,23 @@ function quiz(cfg) {
     const changes = trackItems(items.map(it => ({ key: `${vid}:${it.key}`, n: it.n, ok: st[it.key].val === it.ans, vid, sec })));
     const pts = Math.round(sc * per * 10) / 10, pmx = Math.round(mx * per * 10) / 10;
     resultBox.replaceChildren(h("div", { class: "result" },
-      h("span", { class: "big" }, `${sc}/${mx}`),
+      h("div", { class: "sp-ring sp-score " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad"), style: `--p:${pct}` }, h("i", { dir: "ltr" }, `${sc}/${mx}`)),
       h("span", { class: "chip " + (pct >= 60 ? "ok" : pct >= 40 ? "warn" : "bad") }, `${pct}% · ${pts} из ${pmx} баллов`),
       h("span", { class: "small muted", style: "flex:1;min-width:200px" }, pct >= 60 ? "Это уровень сдачи (60% и выше)." : "Пока ниже 60%. Посмотрите ошибки и повторите эти вопросы."),
       h("button", { class: "btn", onclick: () => cfg.restart && cfg.restart() }, "↻ Пройти заново"),
       cfg.next ? h("a", { class: "btn primary", href: cfg.next }, "Следующий вариант →") : null));
     const rn = repeatNote(changes); if (rn) resultBox.append(rn);
     checkBtn.hidden = true;
+    bar.hidden = true;
+    if (pct >= 60 && mode !== "learn") spBurst();
     cfg.onDone && cfg.onDone(sc, mx);
+  }
+  // progress of this task, always in reach at the bottom of the screen
+  const count = h("span", { class: "qcount", dir: "ltr" }), fill = h("i");
+  function paintProgress() {
+    const n = items.filter(it => st[it.key] && st[it.key].val).length;
+    count.textContent = `${n}/${items.length}`;
+    fill.style.width = `${items.length ? Math.round(n / items.length * 100) : 0}%`;
   }
   function afterTrain() { if (items.every(it => st[it.key].done)) showResult(); }
 
@@ -129,7 +139,9 @@ function quiz(cfg) {
   const els = {};
   items.forEach(it => { els[it.key] = build(it); });
   if (mode === "learn") items.forEach(it => { st[it.key].val = it.ans; if (W[it.key].sel) W[it.key].sel.value = it.ans; reveal(it); });
-  const footer = h("div", { class: "stack" }, h("div", { class: "footer-bar" }, checkBtn), resultBox);
+  const bar = h("div", { class: "qbar", hidden: mode === "learn" }, count, h("div", { class: "bar" }, fill), checkBtn);
+  paintProgress();
+  const footer = h("div", { class: "stack" }, bar, resultBox);
   const api = { el: (k) => els[k], footer, items, state: st, bogen };
   LAST_QZ = api;
   return api;

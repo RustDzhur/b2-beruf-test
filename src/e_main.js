@@ -39,7 +39,7 @@ function viewHome() {
   loadVoices();
   const voiceWarn = TTS && deVoices.length && !deVoices.some(isNatural) ? h("div", { class: "note" }, "В этом браузере нет естественного немецкого голоса, поэтому Hören может звучать по-роботски. На Mac скачайте голос Anna или Petra (Premium), на Windows лучше всего Microsoft Edge (голоса Katja, Conrad «Natural»). ", h("a", { href: "#voice" }, "Настроить голос →"))
     : TTS && !deVoices.length ? h("div", { class: "note" }, "Браузер не нашёл немецкий голос. Откройте страницу в Microsoft Edge или Chrome. ", h("a", { href: "#voice" }, "Подробнее →")) : null;
-  const groups = ["Lesen", "Hören", "Schreiben", "Sprechen"].map(g => h("div", { class: "card group" }, h("h2", null, g),
+  const groups = ["Lesen", "Hören", "Schreiben", "Sprechen"].map(g => h("div", { class: "card group", id: "grp-" + g }, h("h2", null, g),
     SECS.filter(s => s.grp === g).map(s => {
       const list = s.list(); const done = list.filter(it => bestOf(s.id, it) != null).length;
       return h("a", { class: "part", href: "#" + s.id }, h("span", { class: "num" }, s.nums),
@@ -47,13 +47,13 @@ function viewHome() {
     })));
   const rndBtn = h("button", { class: "btn", onclick: () => { const s = rnd(SECS.filter(s => !s.id.startsWith("sp") && s.id !== "f")); location.hash = `#${s.id}.${1 + Math.floor(Math.random() * s.list().length)}`; } }, "🎲 Случайное задание");
   return h("div", { class: "wrap" },
+    spHero(),
+    cabStrip(),
+    spPlanets(),
     h("div", { class: "hero" },
       h("div", { class: "card stack" },
-        h("div", { class: "eyebrow" }, "telc Deutsch B2 · Beruf"),
-        h("h1", null, "Тренажёр по билетам экзамена"),
-        cabStrip(),
         h("p", { class: "lead", style: "margin:0" }, "Все варианты по частям экзамена: Lesen, Hören с озвучкой, Sprachbausteine, Telefonnotiz, письма с автоматической проверкой и Sprechen с виртуальным партнёром."),
-        h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), h("a", { class: "btn", href: "#learn" }, "📖 Учить наизусть"), h("a", { class: "btn", href: "#exam" }, "Пробный экзамен"), h("a", { class: "btn", href: "#review" }, `Мои ошибки${wrong ? " · " + wrong : ""}`), rndBtn),
+        h("div", { class: "row" }, h("a", { class: "btn primary", href: "#bw" }, "✍ Писать письма"), rndBtn),
         h("div", { class: "stats" },
           h("div", { class: "stat" }, h("div", { class: "v" }, days), h("div", { class: "l" }, "дней занятий")),
           h("div", { class: "stat" }, h("div", { class: "v" }, tried), h("div", { class: "l" }, "заданий пройдено")),
@@ -106,6 +106,7 @@ function variantPicker(sec, idx) {
 function viewItem(sec, idx) {
   const s = SEC[sec]; const list = s.list(); const it = list[idx - 1];
   if (!it) return viewSec(sec);
+  store.set("last", `#${sec}.${idx}`);
   const mode = modeStore.get();
   const next = idx < list.length ? `#${sec}.${idx + 1}` : null;
   const vid = vidOf(sec, it);
@@ -677,12 +678,14 @@ function render() {
   if (more) { more.open = false; more.classList.toggle("on", !!more.querySelector(".more-menu a.on")); }
   // before sign-in (and while waiting for access) the sections cannot be opened: the header shows only theme and language
   document.body.classList.toggle("pre", !(cand().done && cloudOn() && cloud.ok));
+  spAfterRender(sec, SEC[sec] && idx && cloud.ok);
   updateNav(); updateWho();
 }
 let lastHash = location.hash;
 window.addEventListener("hashchange", () => { render(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
 try { localStorage.removeItem("dtb.mode"); } catch {}
 initTheme();
+spInit();
 initLang();
 // "More" menu in the header: closes on a click outside or on Escape
 document.addEventListener("click", (e) => { const m = document.querySelector(".nav .more[open]"); if (m && !m.contains(e.target)) m.open = false; });
