@@ -118,7 +118,8 @@ function shuffleForAttempt(sec, it, seed) {
   if (sec === "s1" && Array.isArray(d.opts) && Array.isArray(d.opts[0])) {
     const old = d.opts.slice();
     const order = shuffleArr(old.map((_, i) => i), rand);
-    const map = new Map(order.map((oldI, newI) => [LET[oldI], LET[newI]]));
+    // map by the option's own letter: a word list may skip letters (a–h, j, k)
+    const map = new Map(order.map((oldI, newI) => [old[oldI][0], LET[newI]]));
     d.opts = order.map((oldI, newI) => [LET[newI], old[oldI][1]]);
     d.ans = d.ans.map(a => map.get(a) || a);
     return d;
